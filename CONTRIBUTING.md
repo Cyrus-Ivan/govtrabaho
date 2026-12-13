@@ -70,8 +70,8 @@ How it works:
 
 - **Merge into `main`** → Cloudflare runs `npm run build` then `npx wrangler deploy` → production at
   https://govtrabaho.govtrabaho.workers.dev.
-- **Merge into `staging`** (or push any other branch) → Cloudflare runs `npx wrangler versions upload` →
-  a preview at `https://<branch>-govtrabaho.govtrabaho.workers.dev`, for example
+- **Merge into `staging`** (or push any other branch) → Cloudflare runs `npx wrangler preview` (Worker
+  Previews, enabled by the empty `[previews]` block in `wrangler.toml`) → a preview at `https://<branch>-govtrabaho.govtrabaho.workers.dev`, for example
   https://staging-govtrabaho.govtrabaho.workers.dev. Cloudflare reports the build on the commit or pull
   request.
 - Check a deployment with the end-to-end tests: `npm run test:e2e:prod` (production),
@@ -80,12 +80,12 @@ How it works:
 
 Configuration in this repo:
 
-| File              | Purpose                                                                                                    |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `wrangler.toml`   | Worker name (`govtrabaho`, must match the Cloudflare project), serves `dist/` with single-page-app routing |
-| `public/_headers` | Security headers: Content-Security-Policy, frame, referrer and permissions policies                        |
-| `.env.production` | Production build settings (Cloudflare Web Analytics site token)                                            |
-| `.nvmrc`          | Node.js version used by CI and Cloudflare builds                                                           |
+| File              | Purpose                                                                                                                                            |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wrangler.toml`   | Worker name (`govtrabaho`, must match the Cloudflare project), serves `dist/` with single-page-app routing, enables Worker Previews (`[previews]`) |
+| `public/_headers` | Security headers: Content-Security-Policy, frame, referrer and permissions policies                                                                |
+| `.env.production` | Production build settings (Cloudflare Web Analytics site token)                                                                                    |
+| `.nvmrc`          | Node.js version used by CI and Cloudflare builds                                                                                                   |
 
 Cookieless **Cloudflare Web Analytics** is on. Its site token is in `.env.production`
 (`VITE_CF_ANALYTICS_TOKEN`). The token is not a secret: it is visible in every visitor's browser. The
@@ -101,6 +101,6 @@ Workers **Observability** (logs) does not apply: the site has no server code to 
 
 Create a Worker from your fork in the Cloudflare dashboard (Workers & Pages → Create → Import a
 repository) with build command `npm run build`, deploy command `npx wrangler deploy`, and non-production
-deploy command `npx wrangler versions upload`. If you choose a different project name, change `name` in
+deploy command `npx wrangler preview`. If you choose a different project name, change `name` in
 `wrangler.toml` to match. Replace the token in `.env.production` with your own Web Analytics token, or
 remove it, so your visits are not counted in this project's analytics.

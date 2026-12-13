@@ -126,8 +126,10 @@ Local commands:
 Cloudflare's Git integration (project `govtrabaho`) deploys:
 
 - **`main` → production** with `npx wrangler deploy`
-- **other branches → preview versions** with `npx wrangler versions upload`. The preview address is
-  `<branch>-govtrabaho.govtrabaho.workers.dev`, for example `staging-govtrabaho.govtrabaho.workers.dev`.
+- **other branches → Worker Previews** with `npx wrangler preview`. Each branch gets a Preview named after
+  it, at `<branch>-govtrabaho.govtrabaho.workers.dev`, for example `staging-govtrabaho.govtrabaho.workers.dev`.
+  A Preview URL always serves that branch's latest deploy. This needs the (empty) `[previews]` block in
+  `wrangler.toml`. The free plan keeps up to 100 Previews and removes the least recently deployed automatically.
 
 **Recommended setting:** by default every pushed work branch also gets a Cloudflare preview build. To save
 build time, limit previews to `staging`:
