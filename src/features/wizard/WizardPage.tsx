@@ -10,7 +10,8 @@ import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
 import { PersonalStep } from './PersonalStep';
 import { PreviewPanel } from './PreviewPanel';
 import { SectionNav } from './SectionNav';
-import { STEPS, isStepId, stepIndex, type StepId } from './steps';
+import { overallProgress } from './progress';
+import { GROUPS, STEPS, groupOf, isStepId, stepIndex, type StepId } from './steps';
 
 /**
  * Wizard shell. Responsive layout (plan §6.3):
@@ -57,6 +58,9 @@ export function WizardPage() {
   const next = index < total - 1 ? STEPS[index + 1]!.id : null;
   const meta = STEPS[index]!;
   const title = t(`steps.${step}.title`);
+  const group = groupOf(step);
+  const groupIndex = GROUPS.indexOf(group);
+  const overall = Math.round(overallProgress(profile) * 100);
 
   const go = (id: StepId) => {
     setMobileView('form');
@@ -105,7 +109,11 @@ export function WizardPage() {
               <ListOrdered className="text-brand-text size-5 shrink-0" aria-hidden />
               <span className="min-w-0">
                 <span className="text-support block text-xs">
-                  {t('wizard.stepOf', { current: index + 1, total })}
+                  {t('wizard.partOf', {
+                    current: groupIndex + 1,
+                    total: GROUPS.length,
+                    group: t(`groups.${group.id}`),
+                  })}
                 </span>
                 <span className="block truncate text-sm font-semibold">{title}</span>
               </span>
@@ -124,15 +132,12 @@ export function WizardPage() {
           <div
             className="bg-hover h-1"
             role="progressbar"
-            aria-label={t('wizard.stepOf', { current: index + 1, total })}
-            aria-valuemin={1}
-            aria-valuemax={total}
-            aria-valuenow={index + 1}
+            aria-label={t('wizard.percentComplete', { percent: overall })}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={overall}
           >
-            <div
-              className="bg-brand h-full transition-all"
-              style={{ width: `${((index + 1) / total) * 100}%` }}
-            />
+            <div className="bg-brand h-full transition-all" style={{ width: `${overall}%` }} />
           </div>
           {/* <640: Form / Preview tabs */}
           <div

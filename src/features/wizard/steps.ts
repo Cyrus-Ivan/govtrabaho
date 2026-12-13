@@ -43,3 +43,18 @@ export function isStepId(value: string): value is StepId {
 export function stepIndex(id: StepId): number {
   return STEP_IDS.indexOf(id);
 }
+
+/** Sections grouped into a few parts so the navigation is not overwhelming. */
+export const GROUPS = [
+  { id: 'about', steps: ['personal', 'family'] },
+  { id: 'education', steps: ['education', 'eligibility'] },
+  { id: 'experience', steps: ['work', 'voluntary', 'learning', 'other'] },
+  { id: 'declarations', steps: ['questions', 'references', 'signature'] },
+  { id: 'finish', steps: ['wes', 'review'] },
+] as const satisfies ReadonlyArray<{ id: string; steps: readonly StepId[] }>;
+
+export type GroupId = (typeof GROUPS)[number]['id'];
+
+export function groupOf(step: StepId): (typeof GROUPS)[number] {
+  return GROUPS.find((g) => (g.steps as readonly StepId[]).includes(step))!;
+}

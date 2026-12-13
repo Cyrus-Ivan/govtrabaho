@@ -138,6 +138,9 @@ const fil: Messages = {
   },
   wizard: {
     stepOf: 'Hakbang {{current}} sa {{total}}',
+    partOf: 'Bahagi {{current}} sa {{total}}: {{group}}',
+    percentComplete: '{{percent}}% tapos na',
+    groupProgress: '{{group}}: {{percent}}% tapos na',
     back: 'Bumalik',
     next: 'I-save at magpatuloy',
     finish: 'Pumunta sa review',
@@ -146,6 +149,13 @@ const fil: Messages = {
     previewPlaceholder: 'Dito lalabas ang live preview ng opisyal na form.',
     noProfileTitle: 'Magsimula ng bagong PDS',
     noProfileBody: 'Wala pang PDS sa device na ito.',
+  },
+  groups: {
+    about: 'Tungkol sa iyo',
+    education: 'Edukasyon at eligibility',
+    experience: 'Karanasan',
+    declarations: 'Mga deklarasyon at ID',
+    finish: 'Pagtatapos',
   },
   steps: {
     personal: {

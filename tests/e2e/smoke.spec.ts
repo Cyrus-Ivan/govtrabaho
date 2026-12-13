@@ -60,18 +60,20 @@ test('navigate between wizard sections at every screen size', async ({ page }) =
   await page.getByRole('button', { name: 'Start my PDS' }).click();
   await expect(page).toHaveURL(/\/pds\/personal$/);
 
-  if (isNarrow(page)) {
-    await page.getByRole('button', { name: /Step 1 of 13/ }).click();
-    const sheet = page.getByRole('dialog', { name: 'Sections' });
-    await expect(sheet).toBeVisible();
-    await sheet.getByRole('link', { name: /Work experience/ }).click();
-    await expect(sheet).toBeHidden();
-  } else {
-    await page
-      .getByRole('navigation', { name: 'Sections' })
-      .getByRole('link', { name: /Work experience/ })
-      .click();
-  }
+  const nav = isNarrow(page)
+    ? (await page.getByRole('button', { name: /Part 1 of 5: About you/ }).click(),
+      page.getByRole('dialog', { name: 'Sections' }))
+    : page.getByRole('navigation', { name: 'Sections' });
+
+  // Only the part being worked on is expanded; others open on demand.
+  await expect(nav.getByRole('link', { name: 'Family background' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Work experience' })).toHaveCount(0);
+  const experience = nav.getByRole('button', { name: /Experience/ });
+  await expect(experience).toHaveAttribute('aria-expanded', 'false');
+  await experience.click();
+  await expect(experience).toHaveAttribute('aria-expanded', 'true');
+  await nav.getByRole('link', { name: 'Work experience' }).click();
+
   await expect(page).toHaveURL(/\/pds\/work$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Work experience' })).toBeVisible();
 
@@ -80,6 +82,29 @@ test('navigate between wizard sections at every screen size', async ({ page }) =
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL(/\/pds\/work$/);
   await expectNoHorizontalScroll(page);
+});
+
+test('part progress bars fill as sections are filled in', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  const nav = isNarrow(page)
+    ? (await page.getByRole('button', { name: /Part 1 of 5/ }).click(),
+      page.getByRole('dialog', { name: 'Sections' }))
+    : page.getByRole('navigation', { name: 'Sections' });
+  const about = nav.getByRole('progressbar', { name: /About you/ });
+  await expect(about).toHaveAttribute('aria-valuenow', '0');
+  if (isNarrow(page)) await page.keyboard.press('Escape');
+
+  await page.getByLabel('Surname').fill('Dela Cruz');
+  await page.getByLabel('First name').fill('Juan');
+  if (isNarrow(page)) await page.getByRole('button', { name: /Part 1 of 5/ }).click();
+  // Personal information: 2 of 13 items → 15%; About you averages it with Family (0%) → 8%.
+  await expect(about).toHaveAttribute('aria-valuenow', '8');
+  await expect(nav.getByRole('progressbar', { name: /Experience/ })).toHaveAttribute(
+    'aria-valuenow',
+    '0',
+  );
+  await expectAccessible(page);
 });
 
 test('switch the PDS version without losing data', async ({ page }) => {

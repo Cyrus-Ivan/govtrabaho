@@ -133,6 +133,9 @@ const en = {
   },
   wizard: {
     stepOf: 'Step {{current}} of {{total}}',
+    partOf: 'Part {{current}} of {{total}}: {{group}}',
+    percentComplete: '{{percent}}% complete',
+    groupProgress: '{{group}}: {{percent}}% complete',
     back: 'Back',
     next: 'Save & continue',
     finish: 'Go to review',
@@ -141,6 +144,13 @@ const en = {
     previewPlaceholder: 'A live preview of the official form will appear here.',
     noProfileTitle: 'Start a new PDS',
     noProfileBody: 'There is no PDS on this device yet.',
+  },
+  groups: {
+    about: 'About you',
+    education: 'Education & eligibility',
+    experience: 'Experience',
+    declarations: 'Declarations & ID',
+    finish: 'Finish',
   },
   steps: {
     personal: {
