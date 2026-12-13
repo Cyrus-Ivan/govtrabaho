@@ -1,0 +1,97 @@
+import { create } from 'zustand';
+import type { FileErrorCode } from '@/session/codec';
+
+/** Preference key recording that the save reminder was dismissed for a profile. */
+export const saveNudgeTip = (profileId: string) => `save-nudge:${profileId}`;
+
+export type ConflictChoice = 'file' | 'device' | 'copy';
+export type FileProblem = FileErrorCode | 'save-failed';
+
+export type FileDialog =
+  | { kind: 'save' }
+  | { kind: 'passphrase'; fileName: string; attempt: number; resolve: (v: string | null) => void }
+  | {
+      kind: 'conflict';
+      fileName: string;
+      deviceUpdatedAt: string;
+      fileUpdatedAt: string;
+      resolve: (c: ConflictChoice | null) => void;
+    }
+  | { kind: 'error'; problem: FileProblem };
+
+interface FileUiState {
+  dialog: FileDialog | null;
+  busy: boolean;
+  dragging: boolean;
+  show: (dialog: FileDialog) => void;
+  close: () => void;
+  setBusy: (busy: boolean) => void;
+  setDragging: (dragging: boolean) => void;
+}
+
+/** UI state for Open/Save dialogs. Kept tiny: the dialogs themselves are lazy-loaded. */
+export const useFileUi = create<FileUiState>((set, get) => ({
+  dialog: null,
+  busy: false,
+  dragging: false,
+  show: (dialog) => set({ dialog }),
+  close: () => {
+    const d = get().dialog;
+    set({ dialog: null });
+    // Closing a question without answering counts as "cancel".
+    if (d?.kind === 'passphrase') d.resolve(null);
+    if (d?.kind === 'conflict') d.resolve(null);
+  },
+  setBusy: (busy) => set({ busy }),
+  setDragging: (dragging) => set({ dragging }),
+}));
+
+export function askPassphrase(fileName: string, attempt: number): Promise<string | null> {
+  return new Promise((resolve) =>
+    useFileUi.getState().show({
+      kind: 'passphrase',
+      fileName,
+      attempt,
+      resolve: (v) => {
+        useFileUi.setState({ dialog: null });
+        resolve(v);
+      },
+    }),
+  );
+}
+
+export function askConflict(
+  fileName: string,
+  deviceUpdatedAt: string,
+  fileUpdatedAt: string,
+): Promise<ConflictChoice | null> {
+  return new Promise((resolve) =>
+    useFileUi.getState().show({
+      kind: 'conflict',
+      fileName,
+      deviceUpdatedAt,
+      fileUpdatedAt,
+      resolve: (c) => {
+        useFileUi.setState({ dialog: null });
+        resolve(c);
+      },
+    }),
+  );
+}
+
+export function showFileProblem(problem: FileProblem): void {
+  useFileUi.getState().show({ kind: 'error', problem });
+}
+
+/** Open the Save dialog, or save straight to the current file (loaded lazily). */
+export function requestSave(mode: 'save' | 'saveAs' = 'save'): void {
+  void import('@/session/actions').then((a) => (mode === 'save' ? a.save() : a.openSaveDialog()));
+}
+
+export function requestOpen(): void {
+  void import('@/session/actions').then((a) => a.openFromPicker());
+}
+
+export function requestOpenFile(file: File): void {
+  void import('@/session/actions').then((a) => a.openBlob(file, file.name));
+}

@@ -1,7 +1,7 @@
 {
   "name": "govtrabaho",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Free, open-source, privacy-first builder for the Philippine Personal Data Sheet (CS Form No. 212) and Work Experience Sheet.",
   "license": "MIT",
   "author": "Cyrus Ivan H. Cruz",
@@ -55,6 +55,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/wicg-file-system-access": "^2023.10.7",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",

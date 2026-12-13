@@ -1,4 +1,4 @@
-import { getDb } from './db';
+import { getDb, type FileRow } from './db';
 import { profileSchema, type Profile } from '@/model/schema';
 
 /** Profile repository on top of IndexedDB (plan §5.6). */
@@ -25,18 +25,60 @@ export async function saveProfile(profile: Profile): Promise<void> {
 
 export async function deleteProfile(id: string): Promise<void> {
   const db = getDb();
-  await db.transaction('rw', db.profiles, db.assets, async () => {
+  await db.transaction('rw', db.profiles, db.assets, db.files, async () => {
     await db.profiles.delete(id);
     await db.assets.where('profileId').equals(id).delete();
+    await db.files.delete(id);
   });
+}
+
+/** Images (photo, e-signature) belonging to a profile, keyed by asset id. */
+export async function getAssets(profileId: string): Promise<Record<string, Blob>> {
+  const rows = await getDb().assets.where('profileId').equals(profileId).toArray();
+  return Object.fromEntries(rows.map((r) => [r.assetId, r.blob]));
+}
+
+/** Replace all assets of a profile. */
+export async function replaceAssets(
+  profileId: string,
+  assets: Record<string, Blob>,
+): Promise<void> {
+  const db = getDb();
+  await db.transaction('rw', db.assets, async () => {
+    await db.assets.where('profileId').equals(profileId).delete();
+    await db.assets.bulkPut(
+      Object.entries(assets).map(([assetId, blob]) => ({
+        key: `${profileId}/${assetId}`,
+        profileId,
+        assetId,
+        type: blob.type,
+        blob,
+      })),
+    );
+  });
+}
+
+export async function getFileRecord(profileId: string): Promise<FileRow | null> {
+  return (await getDb().files.get(profileId)) ?? null;
+}
+
+export async function putFileRecord(record: FileRow): Promise<void> {
+  try {
+    await getDb().files.put(record);
+  } catch {
+    // Some browsers cannot store file handles; keep the metadata without it.
+    const { handle: _handle, ...rest } = record;
+    await getDb().files.put(rest);
+  }
 }
 
 /** "Delete all my data on this device" (plan FR-8.3). */
 export async function deleteAllData(): Promise<void> {
   const db = getDb();
-  await db.transaction('rw', db.profiles, db.assets, async () => {
+  await db.transaction('rw', db.profiles, db.assets, db.files, async () => {
     await db.profiles.clear();
     await db.assets.clear();
+    await db.files.clear();
   });
 }
 

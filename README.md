@@ -10,18 +10,28 @@ Enter your data once with a guided, mobile-friendly form, then export the offici
 
 ## Status
 
-**Phase 1 (foundation) is done.** The responsive app shell, wizard navigation, version switching, automatic saving to the device, English/Filipino, dark mode, and the privacy page are in place. Form sections, save files, and exports are coming in the next phases.
+**Phases 1–2 are done.** The responsive app shell, wizard navigation, version switching, automatic saving to the device, `.govtrabaho` save files (open and continue anywhere), English/Filipino, dark mode, and the privacy page are in place. Form sections and exports are coming next.
 
-| Feature                                                    | Status  |
-| ---------------------------------------------------------- | ------- |
-| Responsive app shell (phone → desktop), EN/FIL, light/dark | ✅      |
-| Wizard navigation, version switch (2026/2025/2017)         | ✅      |
-| Autosave to this device (IndexedDB)                        | ✅      |
-| `.govtrabaho` save files (open/save anywhere)              | Phase 2 |
-| All PDS sections, validation, photo and e-signature        | Phase 3 |
-| Live preview + PDF export (user-selectable paper size)     | Phase 4 |
-| Excel and Word export in the official layout               | Phase 5 |
-| Work Experience Sheet builder                              | Phase 6 |
+| Feature                                                            | Status  |
+| ------------------------------------------------------------------ | ------- |
+| Responsive app shell (phone → desktop), EN/FIL, light/dark         | ✅      |
+| Wizard navigation, version switch (2026/2025/2017)                 | ✅      |
+| Autosave to this device (IndexedDB)                                | ✅      |
+| `.govtrabaho` save files (open/save anywhere, optional passphrase) | ✅      |
+| All PDS sections, validation, photo and e-signature                | Phase 3 |
+| Live preview + PDF export (user-selectable paper size)             | Phase 4 |
+| Excel and Word export in the official layout                       | Phase 5 |
+| Work Experience Sheet builder                                      | Phase 6 |
+
+## Continue anywhere
+
+GovTrabaho has no accounts, so your PDS travels in a file you keep:
+
+1. **File → Save** (Ctrl/⌘+S) saves a `.govtrabaho` file. On Chrome or Edge desktop, later saves go straight back to the same file. On phones you can share it to Drive, Files or Messenger. Other browsers download it.
+2. Optionally **protect it with a passphrase** (AES-256-GCM encryption in your browser). There is no way to recover a forgotten passphrase.
+3. On any device, **File → Open** (Ctrl/⌘+O), the **Open a saved file** button, or drag the file onto the page.
+
+If this browser has newer changes than the file you open, GovTrabaho asks whether to use the file, keep this device's version, or open the file as a separate copy.
 
 ## Privacy
 

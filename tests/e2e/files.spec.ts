@@ -1,0 +1,221 @@
+import AxeBuilder from '@axe-core/playwright';
+import { readFile } from 'node:fs/promises';
+import type { Browser, Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+/**
+ * Save and open `.govtrabaho` files. The File System Access API and Web Share are removed so the
+ * universal download/upload path is exercised on every screen size.
+ */
+async function disableNativeFilePickers(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    delete w.showSaveFilePicker;
+    delete w.showOpenFilePicker;
+    Object.defineProperty(navigator, 'canShare', { value: undefined });
+  });
+}
+
+/** A second "device": a fresh browser context with its own storage. */
+async function otherDevice(browser: Browser) {
+  const context = await browser.newContext();
+  await context.route('https://static.cloudflareinsights.com/**', (r) => r.fulfill({ body: '' }));
+  const page = await context.newPage();
+  await disableNativeFilePickers(page);
+  return { context, page };
+}
+
+test.beforeEach(async ({ page }) => {
+  await disableNativeFilePickers(page);
+});
+
+async function setSurname(page: Page, surname: string) {
+  await page.getByLabel('Surname').fill(surname);
+  await expect(page.getByRole('status').first()).toContainText('Saved on this device');
+}
+
+async function startPds(page: Page, surname: string) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await expect(page).toHaveURL(/\/pds\/personal$/);
+  await setSurname(page, surname);
+}
+
+/** Save through the dialog and return the downloaded file's contents. */
+async function saveFile(
+  page: Page,
+  opts: { passphrase?: string } = {},
+): Promise<{ name: string; content: string }> {
+  await page.getByTestId('file-status').click();
+  const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
+  await expect(dialog).toBeVisible();
+  if (opts.passphrase) {
+    await dialog.getByLabel('Protect with a passphrase').check();
+    await dialog.getByLabel('Passphrase', { exact: true }).fill(opts.passphrase);
+    await dialog.getByLabel('Confirm passphrase').fill(opts.passphrase);
+  }
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: 'Download file' }).click(),
+  ]);
+  await expect(dialog).toBeHidden();
+  const path = await download.path();
+  return { name: download.suggestedFilename(), content: await readFile(path, 'utf8') };
+}
+
+async function openFile(page: Page, file: { name: string; content: string }) {
+  await page.goto('/');
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', { name: 'Open a saved file' }).click(),
+  ]);
+  await chooser.setFiles({
+    name: file.name,
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(file.content),
+  });
+}
+
+test('save to a file, start over, and open the file again', async ({ page }) => {
+  await startPds(page, 'Dela Cruz');
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/Not saved to a file/);
+
+  const first = await saveFile(page);
+  expect(first.name).toBe('PDS_DELA-CRUZ.govtrabaho');
+  const json = JSON.parse(first.content);
+  expect(json.format).toBe('govtrabaho');
+  expect(json.profile.personal.name.surname).toBe('Dela Cruz');
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName(
+    /Saved in PDS_DELA-CRUZ\.govtrabaho/,
+  );
+
+  await setSurname(page, 'Dela Cruz Jr');
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/Unsaved changes/);
+  const second = await saveFile(page);
+  expect(second.name).toBe('PDS_DELA-CRUZ.govtrabaho');
+  expect(JSON.parse(second.content).profile.personal.name.surname).toBe('Dela Cruz Jr');
+
+  await startPds(page, 'Someone Else');
+  await openFile(page, second);
+  await expect(page).toHaveURL(/\/pds\/personal$/);
+  await expect(page.getByLabel('Surname')).toHaveValue('Dela Cruz Jr');
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/Saved in/);
+});
+
+test('a file from another device opens as-is', async ({ page, browser }) => {
+  await startPds(page, 'Santos');
+  const file = await saveFile(page);
+
+  const { context: other, page: otherPage } = await otherDevice(browser);
+  await openFile(otherPage, file);
+  await expect(otherPage.getByLabel('Surname')).toHaveValue('Santos');
+  await expect(otherPage.getByTestId('file-status')).toHaveAccessibleName(
+    /Saved in PDS_SANTOS\.govtrabaho/,
+  );
+  await other.close();
+});
+
+test('passphrase-protected files ask for the passphrase', async ({ page, browser }) => {
+  await startPds(page, 'Reyes');
+  const file = await saveFile(page, { passphrase: 'tama-ang-passphrase' });
+  expect(file.content).not.toContain('Reyes');
+
+  const { context: other, page: p } = await otherDevice(browser);
+  await openFile(p, file);
+  const dialog = p.getByRole('dialog', { name: 'This file is protected' });
+  await dialog.getByLabel('Passphrase').fill('mali');
+  await dialog.getByRole('button', { name: 'Open' }).click();
+  await expect(dialog.getByText('Wrong passphrase. Try again.')).toBeVisible();
+  await dialog.getByLabel('Passphrase').fill('tama-ang-passphrase');
+  await dialog.getByRole('button', { name: 'Open' }).click();
+  await expect(p.getByLabel('Surname')).toHaveValue('Reyes');
+  await other.close();
+});
+
+test('files that are not GovTrabaho files show a clear error', async ({ page }) => {
+  await openFile(page, { name: 'notes.govtrabaho', content: 'hello world' });
+  const dialog = page.getByRole('dialog', { name: 'Could not open this file' });
+  await expect(dialog).toContainText('This is not a GovTrabaho file');
+  await dialog.getByRole('button', { name: 'Close' }).last().click();
+  await expect(dialog).toBeHidden();
+});
+
+test('opening an older file asks what to do with newer changes on this device', async ({
+  page,
+}) => {
+  await startPds(page, 'Garcia');
+  const file = await saveFile(page);
+  await setSurname(page, 'Garcia-Lim');
+
+  // Keep this device's version.
+  await openFile(page, file);
+  let dialog = page.getByRole('dialog', { name: 'This device has newer changes' });
+  await dialog.getByRole('button', { name: /Keep this device’s version/ }).click();
+  await expect(page.getByLabel('Surname')).toHaveValue('Garcia-Lim');
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/Unsaved changes/);
+
+  // Open as a separate copy.
+  await openFile(page, file);
+  dialog = page.getByRole('dialog', { name: 'This device has newer changes' });
+  await dialog.getByRole('button', { name: /Open as a separate copy/ }).click();
+  await expect(page.getByLabel('Surname')).toHaveValue('Garcia');
+
+  // The original is still here; switching back and using the file replaces it.
+  await openFile(page, file);
+  dialog = page.getByRole('dialog', { name: 'This device has newer changes' });
+  await dialog.getByRole('button', { name: /Use the file/ }).click();
+  await expect(page.getByLabel('Surname')).toHaveValue('Garcia');
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/Saved in/);
+});
+
+test('drag and drop a file anywhere to open it', async ({ page, browser }) => {
+  await startPds(page, 'Bautista');
+  const file = await saveFile(page);
+
+  const { context: other, page: p } = await otherDevice(browser);
+  await p.goto('/');
+  await p.evaluate(({ name, content }) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([content], name));
+    for (const type of ['dragenter', 'dragover', 'drop']) {
+      window.dispatchEvent(
+        new DragEvent(type, { dataTransfer: dt, bubbles: true, cancelable: true }),
+      );
+    }
+  }, file);
+  await expect(p.getByLabel('Surname')).toHaveValue('Bautista');
+  await other.close();
+});
+
+test('keyboard shortcut opens Save, and the dialog is accessible', async ({ page }) => {
+  await startPds(page, 'Mendoza');
+  await page.keyboard.press('ControlOrMeta+s');
+  const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel('File name')).toHaveValue('PDS_MENDOZA.govtrabaho');
+
+  await dialog.getByLabel('Protect with a passphrase').check();
+  await dialog.getByLabel('Passphrase', { exact: true }).fill('short');
+  await dialog.getByRole('button', { name: 'Download file' }).click();
+  await expect(dialog.getByText('Use at least 8 characters.')).toBeVisible();
+
+  const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
+  expect(
+    results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+  ).toEqual([]);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('a gentle reminder appears after a few minutes of unsaved changes', async ({ page }) => {
+  await page.clock.install();
+  await startPds(page, 'Aquino');
+  const banner = page.getByRole('complementary', { name: 'Keep a copy of your PDS' });
+  await expect(banner).toHaveCount(0);
+  await page.clock.fastForward('03:20');
+  await expect(banner).toBeVisible();
+  await banner.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(banner).toHaveCount(0);
+});

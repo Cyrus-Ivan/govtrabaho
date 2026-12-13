@@ -29,6 +29,7 @@ src/
   i18n/           English and Filipino strings (fil.ts must match en.ts)
   lib/            storage (IndexedDB, localStorage), theme, analytics
   model/          profile model, Zod schemas, paper sizes
+  session/        .govtrabaho save files: format, codec, encryption, migrations, browser file access
   stores/         Zustand stores (session autosave, preferences)
 tests/e2e/        Playwright tests (device matrix in playwright.config.ts)
 ```
@@ -39,6 +40,15 @@ tests/e2e/        Playwright tests (device matrix in playwright.config.ts)
 - Style with the semantic Tailwind utilities in `src/styles/app.css` (`bg-surface`, `text-support`, `border-line`…), not raw hex colours. They map to Kapwa tokens and handle dark mode.
 - Every user-facing string goes in `src/i18n/en.ts` **and** `src/i18n/fil.ts`.
 - Keep the first-load bundle small. Load heavy libraries (storage, exporters) with `import()`.
+
+### Save file format
+
+`.govtrabaho` files are documented in `src/session/format.ts` and encoded/decoded in `src/session/codec.ts`.
+Old files must always open:
+
+- Never change the meaning of an existing field.
+- When you change the profile model, bump `PROFILE_SCHEMA_VERSION` (`src/model/constants.ts`) and add a
+  migration in `src/session/migrations.ts`, with a test.
 
 ## Pull requests
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AppBar } from './AppBar';
 import { Footer } from './Footer';
 import { InfoStrip } from './InfoStrip';
+import { FileLayer } from '@/features/session/FileLayer';
 
 export function RootLayout() {
   const { t } = useTranslation();
@@ -21,6 +22,7 @@ export function RootLayout() {
         <Outlet />
       </div>
       {!inWizard && <Footer />}
+      <FileLayer />
     </div>
   );
 }

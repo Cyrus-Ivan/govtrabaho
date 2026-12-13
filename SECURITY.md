@@ -15,6 +15,20 @@ Include steps to reproduce and the impact. You can expect an acknowledgement wit
 - Content Security Policy or header weaknesses (`public/_headers`)
 - Malicious save files (`.govtrabaho`) or imported files that execute code or corrupt data
 
+## How save files are opened
+
+`.govtrabaho` files are untrusted input. When opening one, GovTrabaho:
+
+- rejects files over 20 MB before reading them
+- parses them with `JSON.parse` only. Nothing in a file is ever executed.
+- validates the structure and the full profile with strict schemas (`src/session/format.ts`, `src/model/schema.ts`)
+- verifies a SHA-256 checksum, so damaged or edited files are refused
+- accepts only base64 JPEG, PNG or WebP images (max 5 MB each), never SVG or HTML
+- refuses files from a newer app version instead of guessing
+
+Passphrase-protected files use PBKDF2-SHA-256 (600,000 iterations) and AES-256-GCM through the browser's
+WebCrypto API. Passphrases are kept in memory only, never stored.
+
 ## Supported versions
 
 Only the latest deployed version is supported.

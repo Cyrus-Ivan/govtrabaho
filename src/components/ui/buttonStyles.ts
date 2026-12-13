@@ -24,7 +24,7 @@ export function buttonClasses(
   extra?: string,
 ) {
   return cn(
-    'inline-flex items-center justify-center rounded-lg font-semibold transition-colors select-none',
+    'inline-flex items-center justify-center rounded-lg font-semibold whitespace-nowrap transition-colors select-none',
     'disabled:pointer-events-none disabled:opacity-50',
     variants[variant],
     sizes[size],

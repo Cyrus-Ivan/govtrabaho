@@ -8,23 +8,46 @@ export interface ProfileRow {
   profile: Profile;
 }
 
-/** Binary assets (photo, e-signature) kept out of the profile JSON. */
+/** Binary assets (photo, e-signature) kept out of the profile JSON. Key: `${profileId}/${assetId}`. */
 export interface AssetRow {
-  id: string;
+  key: string;
   profileId: string;
+  assetId: string;
   type: string;
   blob: Blob;
 }
 
+/** The `.govtrabaho` file a profile was last saved to or opened from. */
+export interface FileRow {
+  profileId: string;
+  name: string;
+  /** profile.meta.updatedAt at the moment of the last file save/open; later edits mean "unsaved". */
+  profileUpdatedAt: string;
+  savedAt: string;
+  encrypted: boolean;
+  /** File System Access handle (Chrome/Edge desktop) so Save can write back to the same file. */
+  handle?: FileSystemFileHandle;
+}
+
 export class GovTrabahoDB extends Dexie {
   profiles!: EntityTable<ProfileRow, 'id'>;
-  assets!: EntityTable<AssetRow, 'id'>;
+  assets!: EntityTable<AssetRow, 'key'>;
+  files!: EntityTable<FileRow, 'profileId'>;
 
   constructor(name = 'govtrabaho') {
     super(name);
     this.version(1).stores({
       profiles: 'id, updatedAt',
       assets: 'id, profileId',
+    });
+    // v2: assets keyed per profile (no rows existed in v1), and saved-file metadata.
+    this.version(2).stores({
+      assets: null,
+    });
+    this.version(3).stores({
+      profiles: 'id, updatedAt',
+      assets: 'key, profileId',
+      files: 'profileId',
     });
   }
 }

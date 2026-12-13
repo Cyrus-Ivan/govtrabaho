@@ -6,17 +6,34 @@ import { loadPrefs, updatePrefs } from '@/lib/prefs';
 
 export type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
+/** The `.govtrabaho` file the active profile was last saved to or opened from. */
+export interface FileState {
+  name: string;
+  /** profile.meta.updatedAt when the file was last written or opened. */
+  profileUpdatedAt: string;
+  encrypted: boolean;
+  /** Save can write straight back to this file (File System Access API). */
+  hasHandle: boolean;
+}
+
 interface SessionState {
   status: 'loading' | 'ready';
   profile: Profile | null;
   saveState: SaveState;
   lastSavedAt: string | null;
-  /** True when there are changes not yet written to a .govtrabaho file (file saving arrives in Phase 2). */
+  file: FileState | null;
+  /** True when the profile has changes not yet written to a .govtrabaho file. */
   fileDirty: boolean;
+  /** When the profile first had unsaved file changes (drives the gentle save reminder). */
+  dirtySince: number | null;
   init: () => Promise<void>;
   startNew: () => Promise<Profile>;
+  /** Make a stored profile the active one. */
+  load: (profile: Profile, file: FileState | null) => void;
+  switchProfile: (id: string) => Promise<boolean>;
   update: (recipe: (draft: Profile) => void) => void;
   setPdsVersion: (version: PdsVersionId) => void;
+  markFileSaved: (file: FileState) => void;
   flush: () => Promise<void>;
   reset: () => void;
 }
@@ -28,6 +45,22 @@ const repo = () => import('@/lib/profiles');
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 let persistRequested = false;
+
+export function isFileDirty(profile: Profile, file: FileState | null): boolean {
+  return !file || profile.meta.updatedAt > file.profileUpdatedAt;
+}
+
+async function readFileState(profileId: string): Promise<FileState | null> {
+  const { getFileRecord } = await repo();
+  const row = await getFileRecord(profileId);
+  if (!row) return null;
+  return {
+    name: row.name,
+    profileUpdatedAt: row.profileUpdatedAt,
+    encrypted: row.encrypted,
+    hasHandle: !!row.handle,
+  };
+}
 
 export const useSession = create<SessionState>((set, get) => {
   async function persist(): Promise<void> {
@@ -55,34 +88,66 @@ export const useSession = create<SessionState>((set, get) => {
     }, AUTOSAVE_DELAY_MS);
   }
 
+  function activate(profile: Profile, file: FileState | null) {
+    const dirty = isFileDirty(profile, file);
+    set({
+      status: 'ready',
+      profile,
+      file,
+      fileDirty: dirty,
+      dirtySince: dirty ? Date.now() : null,
+      saveState: 'saved',
+      lastSavedAt: profile.meta.updatedAt,
+    });
+    updatePrefs({ lastProfileId: profile.id });
+  }
+
   return {
     status: 'loading',
     profile: null,
     saveState: 'idle',
     lastSavedAt: null,
+    file: null,
     fileDirty: false,
+    dirtySince: null,
 
     async init() {
       const { getProfile, listProfiles } = await repo();
       const { lastProfileId } = loadPrefs();
       let profile = lastProfileId ? await getProfile(lastProfileId) : null;
       if (!profile) profile = (await listProfiles())[0] ?? null;
-      set({
-        status: 'ready',
-        profile,
-        saveState: profile ? 'saved' : 'idle',
-        lastSavedAt: profile?.meta.updatedAt ?? null,
-      });
-      if (profile) updatePrefs({ lastProfileId: profile.id });
+      if (!profile) {
+        set({ status: 'ready', profile: null, saveState: 'idle', lastSavedAt: null });
+        return;
+      }
+      activate(profile, await readFileState(profile.id));
     },
 
     async startNew() {
+      await get().flush();
       const profile = createEmptyProfile();
       profile.meta.paper = structuredClone(loadPrefs().paper);
-      set({ profile, status: 'ready', fileDirty: true });
+      set({ profile, status: 'ready', file: null, fileDirty: true, dirtySince: Date.now() });
       updatePrefs({ lastProfileId: profile.id });
       await persist();
       return profile;
+    },
+
+    load(profile, file) {
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      activate(profile, file);
+    },
+
+    async switchProfile(id) {
+      await get().flush();
+      const { getProfile } = await repo();
+      const profile = await getProfile(id);
+      if (!profile) return false;
+      activate(profile, await readFileState(id));
+      return true;
     },
 
     update(recipe) {
@@ -91,7 +156,12 @@ export const useSession = create<SessionState>((set, get) => {
       const draft = structuredClone(current);
       recipe(draft);
       draft.meta.updatedAt = new Date().toISOString();
-      set({ profile: draft, fileDirty: true, saveState: 'saving' });
+      set((s) => ({
+        profile: draft,
+        fileDirty: true,
+        dirtySince: s.dirtySince ?? Date.now(),
+        saveState: 'saving',
+      }));
       schedule();
     },
 
@@ -100,6 +170,12 @@ export const useSession = create<SessionState>((set, get) => {
         p.meta.pdsVersion = version;
         p.meta.wesVersion = VERSION_INFO[version].wes ?? p.meta.wesVersion;
       });
+    },
+
+    markFileSaved(file) {
+      const { profile } = get();
+      const dirty = profile ? isFileDirty(profile, file) : false;
+      set({ file, fileDirty: dirty, dirtySince: dirty ? get().dirtySince : null });
     },
 
     async flush() {
@@ -118,7 +194,9 @@ export const useSession = create<SessionState>((set, get) => {
         profile: null,
         saveState: 'idle',
         lastSavedAt: null,
+        file: null,
         fileDirty: false,
+        dirtySince: null,
       });
     },
   };

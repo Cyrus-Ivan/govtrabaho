@@ -50,12 +50,18 @@
 }
 
 /*
- * Accessibility override: Kapwa's light-mode link token (blue-500, #0c83eb) is 3.84:1 on white,
- * below WCAG AA (4.5:1). Use blue-600 (#006ac7, ~5.3:1) instead. Dark mode keeps Kapwa's value.
+ * Accessibility overrides (WCAG AA needs 4.5:1 for normal text). Some Kapwa light-mode text tokens
+ * fall short on white or the grey page background, so use darker steps from Kapwa's own palette.
+ * Dark mode keeps Kapwa's values.
+ *   link:    blue-500   #0c83eb 3.8:1 → blue-600   #006ac7 5.4:1
+ *   warning: orange-600 #ed7609 2.9:1 → orange-800 #9c4610 6.4:1
+ *   danger:  red-600    #e9192f 4.2:1 (on grey) → red-700 #ce1226 5.3:1
  */
 :root:not(.dark) {
   --color-kapwa-text-link: var(--color-kapwa-blue-600);
   --color-kapwa-text-link-hover: var(--color-kapwa-blue-700);
+  --color-kapwa-text-warning: var(--color-kapwa-orange-800);
+  --color-kapwa-text-danger: var(--color-kapwa-red-700);
 }
 
 @layer base {

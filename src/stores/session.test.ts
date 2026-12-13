@@ -40,3 +40,65 @@ describe('session store autosave', () => {
     await useSession.getState().flush();
   });
 });
+
+describe('session store: file state', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    setDb(new GovTrabahoDB(`test-${crypto.randomUUID()}`));
+    useSession.getState().reset();
+  });
+
+  it('a new PDS is not saved to a file; saving clears it; editing sets it again', async () => {
+    const profile = await useSession.getState().startNew();
+    expect(useSession.getState().fileDirty).toBe(true);
+    expect(useSession.getState().file).toBeNull();
+
+    useSession.getState().markFileSaved({
+      name: 'PDS.govtrabaho',
+      profileUpdatedAt: profile.meta.updatedAt,
+      encrypted: false,
+      hasHandle: false,
+    });
+    expect(useSession.getState().fileDirty).toBe(false);
+    expect(useSession.getState().dirtySince).toBeNull();
+
+    await new Promise((r) => setTimeout(r, 5));
+    useSession.getState().update((p) => {
+      p.personal.birthPlace = 'Quezon City';
+    });
+    expect(useSession.getState().fileDirty).toBe(true);
+    expect(useSession.getState().dirtySince).not.toBeNull();
+    await useSession.getState().flush();
+  });
+
+  it('remembers the file link across reloads', async () => {
+    const profile = await useSession.getState().startNew();
+    const { putFileRecord } = await import('@/lib/profiles');
+    await putFileRecord({
+      profileId: profile.id,
+      name: 'Juan.govtrabaho',
+      profileUpdatedAt: profile.meta.updatedAt,
+      savedAt: new Date().toISOString(),
+      encrypted: true,
+    });
+    useSession.getState().reset();
+    await useSession.getState().init();
+    const s = useSession.getState();
+    expect(s.file).toEqual({
+      name: 'Juan.govtrabaho',
+      profileUpdatedAt: profile.meta.updatedAt,
+      encrypted: true,
+      hasHandle: false,
+    });
+    expect(s.fileDirty).toBe(false);
+  });
+
+  it('switches between PDS on this device', async () => {
+    const first = await useSession.getState().startNew();
+    const second = await useSession.getState().startNew();
+    expect(useSession.getState().profile?.id).toBe(second.id);
+    expect(await useSession.getState().switchProfile(first.id)).toBe(true);
+    expect(useSession.getState().profile?.id).toBe(first.id);
+    expect(await useSession.getState().switchProfile('missing')).toBe(false);
+  });
+});

@@ -1,0 +1,137 @@
+import { createEmptyProfile } from '@/model/profile';
+import { decodeFile, encodeFile, FileError, type FileErrorCode } from './codec';
+import { MAX_FILE_BYTES } from './format';
+import { migrateProfile } from './migrations';
+
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const noPassphrase = async () => {
+  throw new Error('should not ask');
+};
+
+function sample() {
+  const p = createEmptyProfile(new Date('2026-12-13T00:00:00Z'));
+  p.personal.name = {
+    surname: 'Dela Cruz',
+    firstName: 'Juan',
+    middleName: 'Santos',
+    nameExtension: '',
+  };
+  p.declaration.photoAssetId = 'photo-1';
+  return p;
+}
+
+async function expectCode(promise: Promise<unknown>, code: FileErrorCode) {
+  await expect(promise).rejects.toSatisfy(
+    (e: unknown) => e instanceof FileError && e.code === code,
+  );
+}
+
+async function tamper(blob: Blob, edit: (json: Record<string, unknown>) => void): Promise<Blob> {
+  const json = JSON.parse(await blob.text());
+  edit(json);
+  return new Blob([JSON.stringify(json)]);
+}
+
+describe('.govtrabaho codec', () => {
+  it('round-trips a profile and its assets', async () => {
+    const profile = sample();
+    const blob = await encodeFile(profile, { 'photo-1': { type: 'image/png', data: PNG } });
+    const json = JSON.parse(await blob.text());
+    expect(json.format).toBe('govtrabaho');
+    expect(json.app.version).toBe(__APP_VERSION__);
+    expect(json.checksum).toMatch(/^sha256-/);
+
+    const decoded = await decodeFile(blob, noPassphrase);
+    expect(decoded.encrypted).toBe(false);
+    expect(decoded.profile).toEqual(profile);
+    expect(decoded.assets['photo-1']?.data).toBe(PNG);
+  });
+
+  it('round-trips with a passphrase and retries after a wrong one', async () => {
+    const profile = sample();
+    const blob = await encodeFile(profile, {}, { passphrase: 'tama ito', iterations: 1000 });
+    const text = await blob.text();
+    expect(text).not.toContain('Dela Cruz');
+    expect(JSON.parse(text).encrypted).toBe(true);
+
+    const answers = ['mali', 'tama ito'];
+    const attempts: number[] = [];
+    const decoded = await decodeFile(blob, async (attempt) => {
+      attempts.push(attempt);
+      return answers[attempt] ?? null;
+    });
+    expect(attempts).toEqual([0, 1]);
+    expect(decoded.encrypted).toBe(true);
+    expect(decoded.profile.personal.name.surname).toBe('Dela Cruz');
+  });
+
+  it('can be cancelled at the passphrase prompt', async () => {
+    const blob = await encodeFile(sample(), {}, { passphrase: 'x', iterations: 1000 });
+    await expectCode(
+      decodeFile(blob, async () => null),
+      'cancelled',
+    );
+  });
+
+  it('detects tampering through the checksum', async () => {
+    const blob = await tamper(await encodeFile(sample()), (j) => {
+      (j.profile as { personal: { birthPlace: string } }).personal.birthPlace = 'Manila';
+    });
+    await expectCode(decodeFile(blob, noPassphrase), 'corrupt');
+  });
+
+  it('rejects files that are too large, not JSON, or not GovTrabaho files', async () => {
+    const big = { size: MAX_FILE_BYTES + 1, text: async () => '{}' } as unknown as Blob;
+    await expectCode(decodeFile(big, noPassphrase), 'too-large');
+    await expectCode(decodeFile(new Blob(['hello']), noPassphrase), 'not-govtrabaho');
+    await expectCode(decodeFile(new Blob(['{"format":"drawio"}']), noPassphrase), 'not-govtrabaho');
+  });
+
+  it('refuses files from a newer app version', async () => {
+    const newerFormat = await tamper(await encodeFile(sample()), (j) => (j.formatVersion = 99));
+    await expectCode(decodeFile(newerFormat, noPassphrase), 'newer-version');
+    const newerSchema = await tamper(await encodeFile(sample()), (j) => (j.schemaVersion = 99));
+    await expectCode(decodeFile(newerSchema, noPassphrase), 'newer-version');
+  });
+
+  it('rejects assets that are not images', async () => {
+    const blob = await tamper(await encodeFile(sample()), (j) => {
+      j.assets = { x: { type: 'image/png', data: 'data:text/html;base64,PHNjcmlwdD4=' } };
+    });
+    await expectCode(decodeFile(blob, noPassphrase), 'invalid');
+    const svg = await tamper(await encodeFile(sample()), (j) => {
+      j.assets = { x: { type: 'image/svg+xml', data: 'data:image/svg+xml;base64,PHN2Zz4=' } };
+    });
+    await expectCode(decodeFile(svg, noPassphrase), 'invalid');
+  });
+
+  it('rejects a profile that fails validation even with a valid checksum', async () => {
+    const profile = sample() as unknown as { personal: { birthDate: string } };
+    profile.personal.birthDate = 'not a date';
+    const blob = await encodeFile(profile as never);
+    await expectCode(decodeFile(blob, noPassphrase), 'invalid');
+  });
+});
+
+describe('profile migrations', () => {
+  it('applies registered steps in order', () => {
+    const registry = {
+      1: (p: Record<string, unknown>) => ({ ...p, a: 1 }),
+      2: (p: Record<string, unknown>) => ({ ...p, b: 2 }),
+    };
+    expect(migrateProfile({ schemaVersion: 1 }, 1, 3, registry)).toEqual({
+      schemaVersion: 3,
+      a: 1,
+      b: 2,
+    });
+  });
+
+  it('fails when a step is missing', () => {
+    expect(() => migrateProfile({}, 1, 2, {})).toThrow(/No migration/);
+  });
+
+  it('is a no-op at the current version', () => {
+    expect(migrateProfile({ x: 1 }, 1)).toEqual({ x: 1 });
+  });
+});

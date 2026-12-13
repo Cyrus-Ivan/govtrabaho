@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { cn } from '@/lib/cn';
 import { useSession } from '@/stores/session';
+import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
 import { PersonalStep } from './PersonalStep';
 import { PreviewPanel } from './PreviewPanel';
 import { SectionNav } from './SectionNav';
@@ -171,6 +172,7 @@ export function WizardPage() {
               mobileView === 'preview' && 'hidden sm:block',
             )}
           >
+            <SaveNudgeBanner />
             <header className="mb-6">
               {meta.item && (
                 <p className="text-brand-text mb-1 text-xs font-semibold tracking-wide uppercase">

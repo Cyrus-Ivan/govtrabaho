@@ -21,6 +21,7 @@ void useSession.getState().init();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') void useSession.getState().flush();
 });
+window.addEventListener('pagehide', () => void useSession.getState().flush());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

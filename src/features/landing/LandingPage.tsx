@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { useSession } from '@/stores/session';
+import { requestOpen } from '@/stores/fileUi';
 import { profileDisplayName } from '@/model/profile';
 
 export function LandingPage() {
@@ -78,8 +79,7 @@ export function LandingPage() {
               size="lg"
               variant="ghost"
               className="border border-white/40 text-white hover:bg-white/10"
-              disabled
-              title={t('file.comingSoon')}
+              onClick={() => requestOpen()}
               leftIcon={<FolderOpen className="size-5" aria-hidden />}
             >
               {t('landing.open')}
