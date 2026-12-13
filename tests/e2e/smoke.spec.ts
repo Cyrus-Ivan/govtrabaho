@@ -120,9 +120,16 @@ test('switch the PDS version without losing data', async ({ page }) => {
   await expect(page.getByLabel('Surname')).toHaveValue('Santos');
 });
 
+/** Cloudflare Worker Previews (staging) ignore the single-page-app fallback; see public/_redirects. */
+const isPreview = /^https:\/\/[^/]+-govtrabaho\.govtrabaho\.workers\.dev/.test(
+  process.env.PLAYWRIGHT_BASE_URL ?? '',
+);
+
 test('unknown pages show a 404', async ({ page }) => {
-  await page.goto('/does-not-exist');
-  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  if (!isPreview) {
+    await page.goto('/does-not-exist');
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  }
   await page.goto('/pds/not-a-step');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });

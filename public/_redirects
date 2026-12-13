@@ -1,0 +1,8 @@
+# Client-side routes → the app shell. Production also has not_found_handling = "single-page-application"
+# in wrangler.toml, but Cloudflare Worker Previews (staging) ignore that setting, so the app's routes are
+# listed here explicitly. Add new top-level routes here. (A catch-all `/* /index.html 200` is rejected by
+# Cloudflare as an infinite loop.)
+/pds / 200
+/privacy / 200
+/about / 200
+/pds/* / 200

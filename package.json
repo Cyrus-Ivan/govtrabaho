@@ -1,7 +1,7 @@
 {
   "name": "govtrabaho",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Free, open-source, privacy-first builder for the Philippine Personal Data Sheet (CS Form No. 212) and Work Experience Sheet.",
   "license": "MIT",
   "author": "Cyrus Ivan H. Cruz",
@@ -25,7 +25,10 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:prod": "PLAYWRIGHT_BASE_URL=https://govtrabaho.govtrabaho.workers.dev playwright test",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test"
+    "test:e2e:quick": "playwright test --project=android-360 --project=desktop-1920",
+    "test:e2e:staging": "PLAYWRIGHT_BASE_URL=https://staging-govtrabaho.govtrabaho.workers.dev playwright test",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "verify": "npm run check && npm run test:e2e:quick"
   },
   "dependencies": {
     "@bettergov/kapwa": "^1.4.1",
