@@ -7,3 +7,7 @@ compatibility_date = "2026-12-01"
 directory = "./dist"
 # Serve index.html for client-side routes such as /pds/personal.
 not_found_handling = "single-page-application"
+
+# Required by `npx wrangler preview` (Cloudflare Worker Previews), which builds non-production branches.
+# Empty: previews use the same top-level settings. Preview URL: <branch>-govtrabaho.govtrabaho.workers.dev
+[previews]

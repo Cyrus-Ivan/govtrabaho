@@ -56,14 +56,23 @@ npm run dev          # http://localhost:5173
 | ----------------------- | --------------------------------------------------------------------------------------------------------- |
 | `npm run dev`           | Start the dev server                                                                                      |
 | `npm run build`         | Typecheck and build to `dist/`                                                                            |
+| `npm run verify`        | `check` plus end-to-end tests on phone and desktop. Run it before opening a pull request                  |
 | `npm run check`         | Typecheck, lint, format check, unit tests                                                                 |
 | `npm test`              | Unit tests (Vitest)                                                                                       |
-| `npm run test:e2e:prod` | The same end-to-end tests against the live site (set `PLAYWRIGHT_BASE_URL` to test a preview instead)     |
+| `npm run test:e2e:prod` | The same end-to-end tests against the live site. `npm run test:e2e:staging` tests the staging preview     |
 | `npm run test:e2e`      | End-to-end tests on 6 screen sizes with accessibility checks (run `npx playwright install chromium` once) |
 
 ## Hosting
 
-Static site on **Cloudflare Workers** (static assets, free plan) at https://govtrabaho.govtrabaho.workers.dev, deployed automatically from `main`. Every other branch and pull request gets a preview at `https://<version>-govtrabaho.govtrabaho.workers.dev`. See [CONTRIBUTING.md](CONTRIBUTING.md#deployment).
+Static site on **Cloudflare Workers** (static assets, free plan), deployed automatically by Cloudflare. See [CONTRIBUTING.md](CONTRIBUTING.md#deployment).
+
+| Branch               | Role                                    | Address                                           |
+| -------------------- | --------------------------------------- | ------------------------------------------------- |
+| `main`               | Production                              | https://govtrabaho.govtrabaho.workers.dev         |
+| `staging`            | Pre-deployment testing (default branch) | https://staging-govtrabaho.govtrabaho.workers.dev |
+| `feature/…`, `fix/…` | Work in progress                        | —                                                 |
+
+Changes flow `feature/…` → `staging` → `main`. See [BRANCHING.md](BRANCHING.md).
 
 ## Contributing
 
