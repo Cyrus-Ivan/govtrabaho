@@ -69,15 +69,23 @@ Configuration in this repo:
 | ----------------- | ---------------------------------------------------------------------------------------------------------- |
 | `wrangler.toml`   | Worker name (`govtrabaho`, must match the Cloudflare project), serves `dist/` with single-page-app routing |
 | `public/_headers` | Security headers: Content-Security-Policy, frame, referrer and permissions policies                        |
+| `.env.production` | Production build settings (Cloudflare Web Analytics site token)                                            |
 | `.nvmrc`          | Node.js version used by CI and Cloudflare builds                                                           |
 
-Cookieless Cloudflare Web Analytics is turned on by the build variable `VITE_CF_ANALYTICS_TOKEN`
-(Cloudflare dashboard → `govtrabaho` → Settings → Build → Variables and secrets). Leave Cloudflare's
-one-click analytics injection **off**, because it ignores Do Not Track and Global Privacy Control.
+Cookieless **Cloudflare Web Analytics** is on. Its site token is in `.env.production`
+(`VITE_CF_ANALYTICS_TOKEN`). The token is not a secret: it is visible in every visitor's browser. The
+app loads the beacon only in production builds, and never when the browser sends Do Not Track or Global
+Privacy Control. Visit counts are in the Cloudflare dashboard under Web Analytics. Leave Cloudflare's
+one-click analytics injection **off**, because it ignores those signals.
+
+End-to-end tests stub the beacon (`tests/e2e/fixtures.ts`), so test runs never count as visits.
+
+Workers **Observability** (logs) does not apply: the site has no server code to log.
 
 ### Deploying your own copy (forks)
 
 Create a Worker from your fork in the Cloudflare dashboard (Workers & Pages → Create → Import a
 repository) with build command `npm run build`, deploy command `npx wrangler deploy`, and non-production
 deploy command `npx wrangler versions upload`. If you choose a different project name, change `name` in
-`wrangler.toml` to match.
+`wrangler.toml` to match. Replace the token in `.env.production` with your own Web Analytics token, or
+remove it, so your visits are not counted in this project's analytics.
