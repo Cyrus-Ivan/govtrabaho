@@ -36,7 +36,7 @@ jobs:
         if: steps.creds.outputs.present == 'true'
         env:
           VITE_CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
-      - uses: cloudflare/wrangler-action@v3
+      - uses: cloudflare/wrangler-action@v4
         if: steps.creds.outputs.present == 'true'
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
