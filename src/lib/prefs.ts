@@ -4,7 +4,7 @@ import { DEFAULT_PAPER, isPaperSettings, type PaperSettings } from '@/model/pape
  * Small per-browser preferences in localStorage (plan §5.6).
  * Never stores form data. Every access is guarded: storage can be blocked or throw.
  */
-const STORAGE_KEY = 'ogj:prefs:v1';
+const STORAGE_KEY = 'govtrabaho:prefs:v1';
 
 export interface Prefs {
   language: 'en' | 'fil';

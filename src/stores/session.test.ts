@@ -1,11 +1,11 @@
-import { OpenGovJobsDB, setDb } from '@/lib/db';
+import { GovTrabahoDB, setDb } from '@/lib/db';
 import { getProfile } from '@/lib/profiles';
 import { AUTOSAVE_DELAY_MS, useSession } from './session';
 
 describe('session store autosave', () => {
   beforeEach(() => {
     localStorage.clear();
-    setDb(new OpenGovJobsDB(`test-${crypto.randomUUID()}`));
+    setDb(new GovTrabahoDB(`test-${crypto.randomUUID()}`));
     useSession.getState().reset();
   });
 

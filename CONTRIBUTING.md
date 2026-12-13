@@ -1,4 +1,4 @@
-# Contributing to OpenGovJobs
+# Contributing to GovTrabaho
 
 Thank you for helping make government job applications easier for Filipinos.
 
@@ -55,7 +55,7 @@ Settings in the Cloudflare dashboard (Workers & Pages → Create → Import a re
 
 | Field                                | Value                          |
 | ------------------------------------ | ------------------------------ |
-| Project name                         | `opengovjobs`                  |
+| Project name                         | `govtrabaho`                   |
 | Build command                        | `npm run build`                |
 | Deploy command                       | `npx wrangler deploy`          |
 | Non-production branch deploy command | `npx wrangler versions upload` |

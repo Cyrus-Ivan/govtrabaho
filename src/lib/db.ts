@@ -16,11 +16,11 @@ export interface AssetRow {
   blob: Blob;
 }
 
-export class OpenGovJobsDB extends Dexie {
+export class GovTrabahoDB extends Dexie {
   profiles!: EntityTable<ProfileRow, 'id'>;
   assets!: EntityTable<AssetRow, 'id'>;
 
-  constructor(name = 'opengovjobs') {
+  constructor(name = 'govtrabaho') {
     super(name);
     this.version(1).stores({
       profiles: 'id, updatedAt',
@@ -29,14 +29,14 @@ export class OpenGovJobsDB extends Dexie {
   }
 }
 
-let instance: OpenGovJobsDB | null = null;
+let instance: GovTrabahoDB | null = null;
 
-export function getDb(): OpenGovJobsDB {
-  instance ??= new OpenGovJobsDB();
+export function getDb(): GovTrabahoDB {
+  instance ??= new GovTrabahoDB();
   return instance;
 }
 
 /** Test helper: swap the database (e.g. a fresh fake-indexeddb instance). */
-export function setDb(db: OpenGovJobsDB | null): void {
+export function setDb(db: GovTrabahoDB | null): void {
   instance = db;
 }

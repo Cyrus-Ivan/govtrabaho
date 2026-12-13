@@ -11,7 +11,7 @@ interface SessionState {
   profile: Profile | null;
   saveState: SaveState;
   lastSavedAt: string | null;
-  /** True when there are changes not yet written to a .ogj file (file saving arrives in Phase 2). */
+  /** True when there are changes not yet written to a .govtrabaho file (file saving arrives in Phase 2). */
   fileDirty: boolean;
   init: () => Promise<void>;
   startNew: () => Promise<Profile>;

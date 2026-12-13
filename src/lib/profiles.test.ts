@@ -1,9 +1,9 @@
-import { OpenGovJobsDB, setDb } from './db';
+import { GovTrabahoDB, setDb } from './db';
 import { deleteAllData, deleteProfile, getProfile, listProfiles, saveProfile } from './profiles';
 import { createEmptyProfile } from '@/model/profile';
 
 describe('profile repository (IndexedDB)', () => {
-  beforeEach(() => setDb(new OpenGovJobsDB(`test-${crypto.randomUUID()}`)));
+  beforeEach(() => setDb(new GovTrabahoDB(`test-${crypto.randomUUID()}`)));
 
   it('saves, reads and lists most recent first', async () => {
     const a = createEmptyProfile(new Date('2026-01-01T00:00:00Z'));

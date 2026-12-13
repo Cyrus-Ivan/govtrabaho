@@ -2,7 +2,7 @@ import type { Messages } from './en';
 
 const fil: Messages = {
   app: {
-    name: 'OpenGovJobs',
+    name: 'GovTrabaho',
     tagline: 'Libreng gawaan ng PDS at WES',
     skipToContent: 'Lumaktaw sa pangunahing nilalaman',
   },
@@ -56,7 +56,7 @@ const fil: Messages = {
     continue: 'Ituloy kung saan ka huminto',
     continueNamed: 'Ituloy: {{name}}',
     open: 'Magbukas ng naka-save na file',
-    valuesTitle: 'Bakit OpenGovJobs',
+    valuesTitle: 'Bakit GovTrabaho',
     free: 'Libre, palagi',
     freeBody:
       'Walang bayad, walang sign-up, walang watermark. Open source ang code sa ilalim ng MIT license.',
@@ -74,7 +74,7 @@ const fil: Messages = {
       'Ang Revised 2026 ang kasalukuyang form (CSC MC No. 05, s. 2026). May ilang ahensya na humihingi pa ng lumang bersyon. Laging sundin ang job posting.',
     savingTitle: 'Paano gumagana ang pag-save',
     savingBody:
-      'Awtomatikong naka-save ang iyong trabaho sa browser na ito. Para ituloy sa ibang device o magkaroon ng ligtas na kopya, mag-save ng file (.ogj) at buksan ito rito anumang oras, parang dokumento.',
+      'Awtomatikong naka-save ang iyong trabaho sa browser na ito. Para ituloy sa ibang device o magkaroon ng ligtas na kopya, mag-save ng file (.govtrabaho) at buksan ito rito anumang oras, parang dokumento.',
   },
   wizard: {
     stepOf: 'Hakbang {{current}} sa {{total}}',
@@ -147,7 +147,7 @@ const fil: Messages = {
   },
   footer: {
     disclaimer:
-      'Ang OpenGovJobs ay libre, independyente, at open-source na proyekto. Hindi ito kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno. Laging alamin kung anong bersyon ng form ang hinihingi ng ahensya.',
+      'Ang GovTrabaho ay libre, independyente, at open-source na proyekto. Hindi ito kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno. Laging alamin kung anong bersyon ng form ang hinihingi ng ahensya.',
     official: 'Opisyal na CSC forms',
     source: 'Source code',
     license: 'MIT License',
@@ -155,7 +155,7 @@ const fil: Messages = {
   },
   privacy: {
     title: 'Privacy',
-    lead: 'Ginawa ang OpenGovJobs para hindi namin makita kailanman ang iyong personal na datos.',
+    lead: 'Ginawa ang GovTrabaho para hindi namin makita kailanman ang iyong personal na datos.',
     dataTitle: 'Ang datos ng iyong PDS',
     dataBody:
       'Lahat ng tina-type mo, kasama ang litrato at pirma, ay nakaimbak lamang sa browser na ito (IndexedDB) at sa mga file na pinili mong i-save. Walang account at walang database. Walang ipinapadala sa anumang server.',
@@ -167,7 +167,7 @@ const fil: Messages = {
       'Gumagamit kami ng Cloudflare Web Analytics, na walang cookies at hindi ka kinikilala, para bilangin ang mga pagbisita at page view. Hindi nito nakikita ang tina-type mo. Kung nagpapadala ang browser mo ng Do Not Track o Global Privacy Control, hindi ito nilo-load.',
     securityTitle: 'Seguridad',
     securityBody:
-      'Naka-host ang site sa Cloudflare, na nagpoprotekta rito laban sa mga atake. Para dito, pinoproseso ng Cloudflare ang IP address ng mga bisita habang dumadaan. Hindi ito natatanggap o iniimbak ng OpenGovJobs.',
+      'Naka-host ang site sa Cloudflare, na nagpoprotekta rito laban sa mga atake. Para dito, pinoproseso ng Cloudflare ang IP address ng mga bisita habang dumadaan. Hindi ito natatanggap o iniimbak ng GovTrabaho.',
     deleteTitle: 'Burahin ang iyong datos',
     deleteBody:
       'Burahin ang lahat ng PDS at kagustuhan na naka-imbak sa browser na ito. Hindi apektado ang mga file na na-save mo.',
@@ -176,8 +176,8 @@ const fil: Messages = {
     deleted: 'Nabura na ang lahat ng datos sa device na ito.',
   },
   about: {
-    title: 'Tungkol sa OpenGovJobs',
-    body: 'Ang OpenGovJobs ay libre at open-source na tool na tumutulong sa mga Pilipino na sagutan ang Personal Data Sheet (CS Form No. 212) at Work Experience Sheet na kailangan sa trabaho sa gobyerno. Sinusuportahan nito ang Revised 2026, 2025 at 2017.',
+    title: 'Tungkol sa GovTrabaho',
+    body: 'Ang GovTrabaho ay libre at open-source na tool na tumutulong sa mga Pilipino na sagutan ang Personal Data Sheet (CS Form No. 212) at Work Experience Sheet na kailangan sa trabaho sa gobyerno. Sinusuportahan nito ang Revised 2026, 2025 at 2017.',
     contribute: 'Malugod na tinatanggap ang mga kontribusyon sa GitHub.',
   },
   notFound: {

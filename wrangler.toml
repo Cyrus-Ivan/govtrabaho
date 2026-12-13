@@ -1,6 +1,6 @@
 # Cloudflare Workers static-assets site (no server code).
 # Used by Cloudflare's Git integration: build with `npm run build`, deploy with `npx wrangler deploy`.
-name = "opengovjobs"
+name = "govtrabaho"
 compatibility_date = "2026-12-01"
 
 [assets]

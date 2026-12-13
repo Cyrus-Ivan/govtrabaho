@@ -1,5 +1,5 @@
 {
-  "name": "opengovjobs",
+  "name": "govtrabaho",
   "private": true,
   "version": "0.1.0",
   "description": "Free, open-source, privacy-first builder for the Philippine Personal Data Sheet (CS Form No. 212) and Work Experience Sheet.",
@@ -7,7 +7,7 @@
   "author": "Cyrus Ivan H. Cruz",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Cyrus-Ivan/opengovjobs.git"
+    "url": "https://github.com/Cyrus-Ivan/govtrabaho.git"
   },
   "type": "module",
   "engines": {

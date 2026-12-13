@@ -1,6 +1,6 @@
 const en = {
   app: {
-    name: 'OpenGovJobs',
+    name: 'GovTrabaho',
     tagline: 'Free PDS and WES builder',
     skipToContent: 'Skip to main content',
   },
@@ -54,7 +54,7 @@ const en = {
     continue: 'Continue where you left off',
     continueNamed: 'Continue: {{name}}',
     open: 'Open a saved file',
-    valuesTitle: 'Why OpenGovJobs',
+    valuesTitle: 'Why GovTrabaho',
     free: 'Free, always',
     freeBody:
       'No payment, no sign-up, no watermark. The code is open source under the MIT license.',
@@ -71,7 +71,7 @@ const en = {
       'Revised 2026 is the current form (CSC MC No. 05, s. 2026). Some agencies still ask for an older version. Always follow the job posting.',
     savingTitle: 'How saving works',
     savingBody:
-      'Your work is saved automatically in this browser. To continue on another device, or to keep a safe copy, save a file (.ogj) and open it here anytime, like a document.',
+      'Your work is saved automatically in this browser. To continue on another device, or to keep a safe copy, save a file (.govtrabaho) and open it here anytime, like a document.',
   },
   wizard: {
     stepOf: 'Step {{current}} of {{total}}',
@@ -144,7 +144,7 @@ const en = {
   },
   footer: {
     disclaimer:
-      'OpenGovJobs is a free, independent, open-source project. It is not affiliated with or endorsed by the Civil Service Commission or any government agency. Always check which form version your target agency requires.',
+      'GovTrabaho is a free, independent, open-source project. It is not affiliated with or endorsed by the Civil Service Commission or any government agency. Always check which form version your target agency requires.',
     official: 'Official CSC forms',
     source: 'Source code',
     license: 'MIT License',
@@ -152,7 +152,7 @@ const en = {
   },
   privacy: {
     title: 'Privacy',
-    lead: 'OpenGovJobs is built so that we never see your personal data.',
+    lead: 'GovTrabaho is built so that we never see your personal data.',
     dataTitle: 'Your PDS data',
     dataBody:
       'Everything you type, including your photo and signature, is stored only in this browser (IndexedDB) and in files you choose to save. There is no account and no database. Nothing you enter is sent to any server.',
@@ -164,7 +164,7 @@ const en = {
       'We use Cloudflare Web Analytics, which does not use cookies or identify you, to count visits and page views. It never sees what you type. If your browser sends Do Not Track or Global Privacy Control, analytics are not loaded.',
     securityTitle: 'Security',
     securityBody:
-      'The site is hosted on Cloudflare, which protects it from attacks. To do this, Cloudflare processes visitors’ IP addresses in transit. OpenGovJobs does not receive or store them.',
+      'The site is hosted on Cloudflare, which protects it from attacks. To do this, Cloudflare processes visitors’ IP addresses in transit. GovTrabaho does not receive or store them.',
     deleteTitle: 'Delete your data',
     deleteBody:
       'Remove every PDS and preference stored in this browser. Files you saved are not affected.',
@@ -173,8 +173,8 @@ const en = {
     deleted: 'All data on this device was deleted.',
   },
   about: {
-    title: 'About OpenGovJobs',
-    body: 'OpenGovJobs is a free, open-source tool that helps Filipinos fill out the Personal Data Sheet (CS Form No. 212) and Work Experience Sheet needed for government jobs. It supports the Revised 2026, 2025 and 2017 forms.',
+    title: 'About GovTrabaho',
+    body: 'GovTrabaho is a free, open-source tool that helps Filipinos fill out the Personal Data Sheet (CS Form No. 212) and Work Experience Sheet needed for government jobs. It supports the Revised 2026, 2025 and 2017 forms.',
     contribute: 'Contributions are welcome on GitHub.',
   },
   notFound: {

@@ -32,7 +32,7 @@ export function Footer() {
           </li>
         </ul>
         <p className="text-xs">
-          © {new Date().getFullYear()} OpenGovJobs · {t('footer.license')} ·{' '}
+          © {new Date().getFullYear()} GovTrabaho · {t('footer.license')} ·{' '}
           <a href={LINKS.kapwa} className={link} target="_blank" rel="noopener noreferrer">
             {t('footer.design')}
           </a>

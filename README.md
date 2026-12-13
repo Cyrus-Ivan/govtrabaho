@@ -1,10 +1,10 @@
-# OpenGovJobs
+# GovTrabaho
 
 **A free, open-source, privacy-first builder for the Philippine Personal Data Sheet (CS Form No. 212) and Work Experience Sheet.**
 
-Enter your data once with a guided, mobile-friendly form, then export the official layout for the version your agency asks for: **Revised 2026** (current), **2025**, or **2017**, as PDF, Excel or Word. There are no accounts and no database. Your work stays in your browser and in a save file (`.ogj`) you keep, the way draw.io works.
+Enter your data once with a guided, mobile-friendly form, then export the official layout for the version your agency asks for: **Revised 2026** (current), **2025**, or **2017**, as PDF, Excel or Word. There are no accounts and no database. Your work stays in your browser and in a save file (`.govtrabaho`) you keep, the way draw.io works.
 
-> OpenGovJobs is an independent project. It is **not affiliated with or endorsed by the Civil Service Commission** or any government agency. Always check which form version your target agency requires.
+> GovTrabaho is an independent project. It is **not affiliated with or endorsed by the Civil Service Commission** or any government agency. Always check which form version your target agency requires.
 
 ## Status
 
@@ -15,7 +15,7 @@ Enter your data once with a guided, mobile-friendly form, then export the offici
 | Responsive app shell (phone → desktop), EN/FIL, light/dark | ✅      |
 | Wizard navigation, version switch (2026/2025/2017)         | ✅      |
 | Autosave to this device (IndexedDB)                        | ✅      |
-| `.ogj` save files (open/save anywhere)                     | Phase 2 |
+| `.govtrabaho` save files (open/save anywhere)              | Phase 2 |
 | All PDS sections, validation, photo and e-signature        | Phase 3 |
 | Live preview + PDF export (user-selectable paper size)     | Phase 4 |
 | Excel and Word export in the official layout               | Phase 5 |

@@ -19,9 +19,9 @@ describe('preferences (localStorage)', () => {
   });
 
   it('ignores corrupt data', () => {
-    localStorage.setItem('ogj:prefs:v1', '{not json');
+    localStorage.setItem('govtrabaho:prefs:v1', '{not json');
     expect(loadPrefs()).toEqual(DEFAULT_PREFS);
-    localStorage.setItem('ogj:prefs:v1', JSON.stringify({ language: 'klingon' }));
+    localStorage.setItem('govtrabaho:prefs:v1', JSON.stringify({ language: 'klingon' }));
     expect(loadPrefs()).toEqual(DEFAULT_PREFS);
   });
 
