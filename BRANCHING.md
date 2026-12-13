@@ -130,6 +130,10 @@ Cloudflare's Git integration (project `govtrabaho`) deploys:
   it, at `<branch>-govtrabaho.govtrabaho.workers.dev`, for example `staging-govtrabaho.govtrabaho.workers.dev`.
   A Preview URL always serves that branch's latest deploy. This needs the (empty) `[previews]` block in
   `wrangler.toml`. The free plan keeps up to 100 Previews and removes the least recently deployed automatically.
+- **Preview limitation:** Previews ignore `not_found_handling = "single-page-application"`. The app's routes
+  (`/pds/…`, `/privacy`, `/about`) are rewritten to the app by `public/_redirects`, so they work on staging.
+  Add any new top-level route there. Unknown addresses show Cloudflare's plain 404 on previews, but the
+  app's own "Page not found" in production.
 
 **Recommended setting:** by default every pushed work branch also gets a Cloudflare preview build. To save
 build time, limit previews to `staging`:
