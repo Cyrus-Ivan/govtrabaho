@@ -45,6 +45,52 @@ function ProgressRing({ value }: { value: number }) {
   );
 }
 
+/** Circular progress around the percentage, shown beside each part's name. */
+function PercentRing({ value, label }: { value: number; label: string }) {
+  const percent = Math.round(value * 100);
+  const done = value >= 1;
+  const r = 16;
+  const c = 2 * Math.PI * r;
+  return (
+    <span
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={percent}
+      className="relative grid size-10 shrink-0 place-items-center"
+    >
+      <svg viewBox="0 0 40 40" className="absolute inset-0 size-10 -rotate-90" aria-hidden>
+        <circle cx="20" cy="20" r={r} fill="none" strokeWidth="3.5" className="stroke-hover" />
+        {value > 0 && (
+          <circle
+            cx="20"
+            cy="20"
+            r={r}
+            fill="none"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            strokeDasharray={`${value * c} ${c}`}
+            className={cn(
+              'transition-[stroke-dasharray] duration-500',
+              done ? 'stroke-success' : 'stroke-brand',
+            )}
+          />
+        )}
+      </svg>
+      <span
+        className={cn(
+          'relative text-[0.6875rem] font-semibold tabular-nums',
+          done ? 'text-success-text' : 'text-strong',
+        )}
+        aria-hidden
+      >
+        {percent}%
+      </span>
+    </span>
+  );
+}
+
 /**
  * Wizard navigation: a few parts, each with its own list of sections and a progress bar that fills
  * as those sections are completed (plan FR-1.2). The part being worked on starts expanded.
@@ -85,56 +131,50 @@ export function SectionNav({ current, onNavigate }: SectionNavProps) {
           const listId = `${baseId}-${group.id}`;
           return (
             <li key={group.id} className={cn('rounded-xl', isCurrent && 'bg-canvas')}>
-              <button
-                type="button"
-                onClick={() => toggle(group.id)}
-                aria-expanded={isOpen}
-                aria-controls={listId}
-                className="hover:bg-hover flex min-h-12 w-full items-center gap-3 rounded-xl px-3 pt-2.5 text-left"
-              >
-                <span
-                  className={cn(
-                    'grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold',
-                    value >= 1
-                      ? 'bg-success text-white'
-                      : isCurrent
-                        ? 'bg-brand text-white'
-                        : 'bg-hover text-support',
-                  )}
-                  aria-hidden
+              <div className="relative">
+                {/* The whole row toggles the part; the ring is a sibling so it keeps its progressbar role. */}
+                <button
+                  type="button"
+                  onClick={() => toggle(group.id)}
+                  aria-expanded={isOpen}
+                  aria-controls={listId}
+                  className="hover:bg-hover flex min-h-14 w-full items-center gap-3 rounded-xl py-2 pr-3 pl-3 text-left"
                 >
-                  {value >= 1 ? <Check className="size-4" strokeWidth={3} /> : gi + 1}
+                  <span
+                    className={cn(
+                      'grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold',
+                      value >= 1
+                        ? 'bg-success text-white'
+                        : isCurrent
+                          ? 'bg-brand text-white'
+                          : 'bg-hover text-support',
+                    )}
+                    aria-hidden
+                  >
+                    {value >= 1 ? <Check className="size-4" strokeWidth={3} /> : gi + 1}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate pr-12 text-sm font-semibold">
+                    {title}
+                  </span>
+                  <ChevronDown
+                    className={cn(
+                      'text-support size-4 shrink-0 transition-transform',
+                      isOpen && 'rotate-180',
+                    )}
+                    aria-hidden
+                  />
+                </button>
+                <span className="pointer-events-none absolute top-1/2 right-9 -translate-y-1/2">
+                  <PercentRing
+                    value={value}
+                    label={t('wizard.groupProgress', { group: title, percent })}
+                  />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</span>
-                <span className="text-support text-xs tabular-nums">{percent}%</span>
-                <ChevronDown
-                  className={cn(
-                    'text-support size-4 shrink-0 transition-transform',
-                    isOpen && 'rotate-180',
-                  )}
-                  aria-hidden
-                />
-              </button>
-              <div
-                role="progressbar"
-                aria-label={t('wizard.groupProgress', { group: title, percent })}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={percent}
-                className="bg-hover mx-3 mt-2 mb-2.5 ml-[3.25rem] h-1.5 overflow-hidden rounded-full"
-              >
-                <div
-                  className={cn(
-                    'h-full rounded-full transition-[width] duration-500',
-                    value >= 1 ? 'bg-success' : 'bg-brand',
-                  )}
-                  style={{ width: `${percent}%` }}
-                />
               </div>
               {isOpen && (
                 <ol
                   id={listId}
-                  className="border-line mb-2 ml-[1.625rem] grid gap-0.5 border-l pl-3"
+                  className="border-line mb-2 ml-[1.625rem] grid gap-0.5 border-l pr-1 pl-3"
                 >
                   {group.steps.map((step) => {
                     const active = step === current;
@@ -153,14 +193,10 @@ export function SectionNav({ current, onNavigate }: SectionNavProps) {
                               : 'text-strong hover:bg-hover',
                           )}
                         >
-                          {stepValue === null ? (
-                            <span className="size-5 shrink-0" aria-hidden />
-                          ) : (
-                            <ProgressRing value={stepValue} />
-                          )}
                           <span className="min-w-0 flex-1 truncate">
                             {t(`steps.${step}.title`)}
                           </span>
+                          {stepValue !== null && <ProgressRing value={stepValue} />}
                         </Link>
                       </li>
                     );
