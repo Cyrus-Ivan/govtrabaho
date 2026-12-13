@@ -50,7 +50,7 @@ npm run dev          # http://localhost:5173
 
 ## Hosting
 
-Static site on **Cloudflare Pages** (free tier). See [CONTRIBUTING.md](CONTRIBUTING.md#deployment).
+Static site on **Cloudflare Workers** (static assets, free plan), deployed automatically from `main`. See [CONTRIBUTING.md](CONTRIBUTING.md#deployment).
 
 ## Contributing
 

@@ -48,12 +48,21 @@ tests/e2e/        Playwright tests (device matrix in playwright.config.ts)
 
 ## Deployment
 
-Production is a static build on Cloudflare Pages.
+Production is a static site on **Cloudflare Workers** (static assets, free plan), deployed by Cloudflare's
+Git integration. Every push to `main` deploys to production. Other branches get preview builds.
 
-1. Create a Cloudflare account (free).
-2. Create an API token with the **Cloudflare Pages: Edit** permission.
-3. In GitHub → Settings → Secrets and variables → Actions, add secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-4. Optional: add a repository **variable** `CF_ANALYTICS_TOKEN` (Cloudflare Web Analytics site token).
-5. Pushing to `main` deploys to production, and each pull request gets a preview URL.
+Settings in the Cloudflare dashboard (Workers & Pages → Create → Import a repository):
 
-The security headers (CSP and others) are in `public/_headers`. SPA routing is handled by `public/_redirects`.
+| Field                                | Value                          |
+| ------------------------------------ | ------------------------------ |
+| Project name                         | `opengovjobs`                  |
+| Build command                        | `npm run build`                |
+| Deploy command                       | `npx wrangler deploy`          |
+| Non-production branch deploy command | `npx wrangler versions upload` |
+
+Configuration lives in `wrangler.toml` (serves `dist/` with single-page-app routing). Security headers
+(CSP and others) are in `public/_headers`.
+
+Optional build variable `VITE_CF_ANALYTICS_TOKEN` (Settings → Build → Variables and secrets) turns on
+cookieless Cloudflare Web Analytics. Do not use Cloudflare's automatic analytics injection, because it
+ignores Do Not Track and Global Privacy Control.

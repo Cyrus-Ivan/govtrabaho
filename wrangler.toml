@@ -1,4 +1,9 @@
-# Cloudflare Pages project (static site; no server code in Phase 1).
+# Cloudflare Workers static-assets site (no server code).
+# Used by Cloudflare's Git integration: build with `npm run build`, deploy with `npx wrangler deploy`.
 name = "opengovjobs"
-pages_build_output_dir = "dist"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+# Serve index.html for client-side routes such as /pds/personal.
+not_found_handling = "single-page-application"
