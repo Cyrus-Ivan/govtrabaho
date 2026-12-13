@@ -80,12 +80,13 @@ How it works:
 
 Configuration in this repo:
 
-| File              | Purpose                                                                                                                                            |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wrangler.toml`   | Worker name (`govtrabaho`, must match the Cloudflare project), serves `dist/` with single-page-app routing, enables Worker Previews (`[previews]`) |
-| `public/_headers` | Security headers: Content-Security-Policy, frame, referrer and permissions policies                                                                |
-| `.env.production` | Production build settings (Cloudflare Web Analytics site token)                                                                                    |
-| `.nvmrc`          | Node.js version used by CI and Cloudflare builds                                                                                                   |
+| File                | Purpose                                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wrangler.toml`     | Worker name (`govtrabaho`, must match the Cloudflare project), serves `dist/` with single-page-app routing, enables Worker Previews (`[previews]`) |
+| `public/_headers`   | Security headers: Content-Security-Policy, frame, referrer and permissions policies                                                                |
+| `public/_redirects` | Sends the app's routes (`/pds/…`, `/privacy`, `/about`) to the app on Cloudflare Previews, which ignore the SPA setting                            |
+| `.env.production`   | Production build settings (Cloudflare Web Analytics site token)                                                                                    |
+| `.nvmrc`            | Node.js version used by CI and Cloudflare builds                                                                                                   |
 
 Cookieless **Cloudflare Web Analytics** is on. Its site token is in `.env.production`
 (`VITE_CF_ANALYTICS_TOKEN`). The token is not a secret: it is visible in every visitor's browser. The
