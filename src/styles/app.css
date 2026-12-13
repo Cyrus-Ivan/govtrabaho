@@ -1,0 +1,109 @@
+/* Tailwind v4 + Kapwa (BetterGov.ph design system). Kapwa's index.css imports tailwindcss and kapwa.css. */
+@import '@bettergov/kapwa/styles';
+@import 'tw-animate-css';
+
+@source '../';
+
+/* Kapwa toggles themes with `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * App-level semantic utilities mapped to Kapwa's semantic tokens, so components never use raw hex
+ * values and dark mode follows Kapwa automatically.
+ */
+@theme inline {
+  --font-sans: 'Inter Variable', var(--font-kapwa-sans);
+  --font-mono: var(--font-kapwa-mono);
+
+  --color-canvas: var(--color-kapwa-bg-surface-raised);
+  --color-surface: var(--color-kapwa-bg-surface);
+  --color-surface-brand: var(--color-kapwa-bg-surface-brand);
+  --color-surface-bold: var(--color-kapwa-bg-surface-bold);
+  --color-hover: var(--color-kapwa-bg-hover);
+  --color-active: var(--color-kapwa-bg-active);
+  --color-overlay: var(--color-kapwa-bg-overlay);
+
+  --color-strong: var(--color-kapwa-text-strong);
+  --color-support: var(--color-kapwa-text-support);
+  --color-disabled: var(--color-kapwa-text-disabled);
+  --color-inverse: var(--color-kapwa-text-inverse);
+  --color-link: var(--color-kapwa-text-link);
+  --color-brand-text: var(--color-kapwa-text-brand);
+  --color-danger-text: var(--color-kapwa-text-danger);
+  --color-success-text: var(--color-kapwa-text-success);
+  --color-warning-text: var(--color-kapwa-text-warning);
+
+  --color-brand: var(--color-kapwa-bg-brand-default);
+  --color-brand-hover: var(--color-kapwa-bg-brand-hover);
+  --color-brand-active: var(--color-kapwa-bg-brand-active);
+  --color-brand-weak: var(--color-kapwa-bg-brand-weak);
+  --color-danger: var(--color-kapwa-bg-danger-default);
+  --color-danger-weak: var(--color-kapwa-bg-danger-weak);
+  --color-success: var(--color-kapwa-bg-success-default);
+  --color-warning-weak: var(--color-kapwa-bg-warning-weak);
+  --color-focus: var(--color-kapwa-bg-focus);
+
+  --color-line: var(--color-kapwa-border-weak);
+  --color-line-strong: var(--color-kapwa-border-strong);
+  --color-line-brand: var(--color-kapwa-border-brand);
+  --color-line-focus: var(--color-kapwa-border-focus);
+}
+
+/*
+ * Accessibility override: Kapwa's light-mode link token (blue-500, #0c83eb) is 3.84:1 on white,
+ * below WCAG AA (4.5:1). Use blue-600 (#006ac7, ~5.3:1) instead. Dark mode keeps Kapwa's value.
+ */
+:root:not(.dark) {
+  --color-kapwa-text-link: var(--color-kapwa-blue-600);
+  --color-kapwa-text-link-hover: var(--color-kapwa-blue-700);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-strong font-sans antialiased;
+    min-height: 100dvh;
+  }
+
+  /* Visible, consistent keyboard focus (WCAG 2.4.7). */
+  :focus-visible {
+    outline: 3px solid var(--color-kapwa-border-focus);
+    outline-offset: 2px;
+  }
+
+  /* Inputs at 16px+ avoid iOS zoom-on-focus. */
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@utility container-page {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}

@@ -1,0 +1,30 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/** Device matrix from the plan (§6.3): phones, tablets, laptops and desktops. */
+const viewports = [
+  { name: 'android-360', viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true },
+  { name: 'iphone-390', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  { name: 'tablet-768', viewport: { width: 768, height: 1024 }, isMobile: true, hasTouch: true },
+  { name: 'tablet-1024', viewport: { width: 1024, height: 768 }, hasTouch: true },
+  { name: 'laptop-1366', viewport: { width: 1366, height: 768 } },
+  { name: 'desktop-1920', viewport: { width: 1920, height: 1080 } },
+] as const;
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  use: { baseURL: 'http://localhost:4173', trace: 'on-first-retry' },
+  projects: viewports.map((v) => ({
+    name: v.name,
+    use: { ...devices['Desktop Chrome'], ...v },
+  })),
+  webServer: {
+    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+    url: 'http://localhost:4173',
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
+  },
+});

@@ -1,0 +1,16 @@
+name: Form or rule change
+description: The CSC changed a form, or the app does not match the official form or guide
+labels: [forms]
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: What differs from the official form or guide?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source (memorandum circular, guide, or csc.gov.ph link)
+    validations:
+      required: true

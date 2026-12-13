@@ -1,0 +1,190 @@
+import type { Messages } from './en';
+
+const fil: Messages = {
+  app: {
+    name: 'OpenGovJobs',
+    tagline: 'Libreng gawaan ng PDS at WES',
+    skipToContent: 'Lumaktaw sa pangunahing nilalaman',
+  },
+  strip: {
+    text: 'Libre at open-source · Nasa device mo lang ang iyong datos',
+    disclaimer: 'Hindi kaugnay ng Civil Service Commission',
+  },
+  nav: {
+    home: 'Home',
+    builder: 'Gawaan ng PDS',
+    privacy: 'Privacy',
+    about: 'Tungkol',
+    menu: 'Menu',
+    sections: 'Mga bahagi',
+    preview: 'Preview',
+    form: 'Form',
+  },
+  file: {
+    menu: 'File',
+    new: 'Bagong PDS',
+    open: 'Buksan ang file…',
+    save: 'I-save ang file',
+    saveAs: 'I-save bilang…',
+    export: 'I-export…',
+    comingSoon: 'Malapit na',
+  },
+  status: {
+    savedDevice: 'Naka-save sa device na ito',
+    saving: 'Sine-save…',
+    error: 'Hindi ma-save sa device na ito',
+    notStarted: 'Hindi pa nagsisimula',
+    unsavedFile: 'Hindi pa naka-save sa file',
+  },
+  settings: {
+    language: 'Wika',
+    theme: 'Tema',
+    themeSystem: 'Sistema',
+    themeLight: 'Maliwanag',
+    themeDark: 'Madilim',
+    formVersion: 'Bersyon ng form',
+  },
+  version: {
+    current: 'Kasalukuyan',
+    transition: 'Transisyon',
+    superseded: 'Luma',
+  },
+  landing: {
+    title: 'Sagutan ang iyong PDS sa ilang minuto. Libre.',
+    lead: 'Sagutan ang Personal Data Sheet (CS Form No. 212) at Work Experience Sheet gamit ang gabay na form, at i-download ito sa opisyal na layout. Walang sign-up. Hindi umaalis sa iyong device ang iyong datos.',
+    start: 'Simulan ang aking PDS',
+    continue: 'Ituloy kung saan ka huminto',
+    continueNamed: 'Ituloy: {{name}}',
+    open: 'Magbukas ng naka-save na file',
+    valuesTitle: 'Bakit OpenGovJobs',
+    free: 'Libre, palagi',
+    freeBody:
+      'Walang bayad, walang sign-up, walang watermark. Open source ang code sa ilalim ng MIT license.',
+    private: 'Pribado mula umpisa',
+    privateBody:
+      'Sa browser mo nangyayari ang lahat. Wala kaming database, kaya hindi namin nakikita ang iyong PDS.',
+    versions: 'Anumang bersyon, anumang format',
+    versionsBody:
+      'Revised 2026, 2025 o 2017, i-export bilang PDF, Excel o Word sa opisyal na layout.',
+    mobile: 'Gumagana sa iyong phone',
+    mobileBody:
+      'Ginawa para sa phone, tablet at computer. Ituloy anumang oras gamit ang sarili mong save file.',
+    versionTitle: 'Aling bersyon ang dapat kong gamitin?',
+    versionBody:
+      'Ang Revised 2026 ang kasalukuyang form (CSC MC No. 05, s. 2026). May ilang ahensya na humihingi pa ng lumang bersyon. Laging sundin ang job posting.',
+    savingTitle: 'Paano gumagana ang pag-save',
+    savingBody:
+      'Awtomatikong naka-save ang iyong trabaho sa browser na ito. Para ituloy sa ibang device o magkaroon ng ligtas na kopya, mag-save ng file (.ogj) at buksan ito rito anumang oras, parang dokumento.',
+  },
+  wizard: {
+    stepOf: 'Hakbang {{current}} sa {{total}}',
+    back: 'Bumalik',
+    next: 'I-save at magpatuloy',
+    finish: 'Pumunta sa review',
+    placeholder: 'Ginagawa pa ang bahaging ito. Malapit nang dumating ang mga field para rito.',
+    previewTitle: 'Preview ng form',
+    previewPlaceholder: 'Dito lalabas ang live preview ng opisyal na form.',
+    noProfileTitle: 'Magsimula ng bagong PDS',
+    noProfileBody: 'Wala pang PDS sa device na ito.',
+  },
+  steps: {
+    personal: {
+      title: 'Personal na impormasyon',
+      description: 'Pangalan, kapanganakan, mga ID, at contact information.',
+    },
+    family: { title: 'Pamilya', description: 'Asawa, magulang, at mga anak.' },
+    education: {
+      title: 'Edukasyon',
+      description: 'Mga paaralang pinasukan, mula elementarya hanggang graduate studies.',
+    },
+    eligibility: {
+      title: 'Civil service eligibility',
+      description: 'Mga eligibility, board o bar rating, at lisensya.',
+    },
+    work: {
+      title: 'Karanasan sa trabaho',
+      description: 'Lahat ng trabaho sa gobyerno at pribado, simula sa pinakabago.',
+    },
+    voluntary: {
+      title: 'Boluntaryong gawain',
+      description: 'Mga civic, non-government, at volunteer na organisasyon.',
+    },
+    learning: {
+      title: 'Learning and development',
+      description: 'Mga training at programang dinaluhan.',
+    },
+    other: {
+      title: 'Iba pang impormasyon',
+      description: 'Mga kasanayan, libangan, parangal, at membership.',
+    },
+    questions: {
+      title: 'Mga tanong 34 hanggang 40',
+      description: 'Mga Oo/Hindi na tanong tungkol sa kamag-anak, kaso, at estado.',
+    },
+    references: {
+      title: 'Mga reference at ID',
+      description: 'Tatlong reference at isang government-issued ID.',
+    },
+    signature: {
+      title: 'Litrato at pirma',
+      description: 'Passport-size na litrato at iyong e-signature.',
+    },
+    wes: {
+      title: 'Work Experience Sheet',
+      description: 'Mga tungkulin at nagawa sa mga trabahong may kaugnayan sa posisyon.',
+    },
+    review: {
+      title: 'Review at export',
+      description: 'Suriin ang mga isyu, pumili ng bersyon at format, at i-download.',
+    },
+  },
+  personal: {
+    surname: 'Apelyido',
+    firstName: 'Pangalan',
+    middleName: 'Gitnang pangalan',
+    nameExtension: 'Name extension (JR., SR., III)',
+    nameHint: 'Isulat nang buo ang pangalan, gaya ng nasa birth certificate. Huwag paikliin.',
+  },
+  footer: {
+    disclaimer:
+      'Ang OpenGovJobs ay libre, independyente, at open-source na proyekto. Hindi ito kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno. Laging alamin kung anong bersyon ng form ang hinihingi ng ahensya.',
+    official: 'Opisyal na CSC forms',
+    source: 'Source code',
+    license: 'MIT License',
+    design: 'Disenyo batay sa BetterGov.ph Kapwa design system',
+  },
+  privacy: {
+    title: 'Privacy',
+    lead: 'Ginawa ang OpenGovJobs para hindi namin makita kailanman ang iyong personal na datos.',
+    dataTitle: 'Ang datos ng iyong PDS',
+    dataBody:
+      'Lahat ng tina-type mo, kasama ang litrato at pirma, ay nakaimbak lamang sa browser na ito (IndexedDB) at sa mga file na pinili mong i-save. Walang account at walang database. Walang ipinapadala sa anumang server.',
+    prefsTitle: 'Mga kagustuhan',
+    prefsBody:
+      'Tinatandaan ang iyong wika, tema at laki ng papel sa local storage ng browser na ito. Hindi kami gumagamit ng cookies.',
+    analyticsTitle: 'Bilang ng bisita',
+    analyticsBody:
+      'Gumagamit kami ng Cloudflare Web Analytics, na walang cookies at hindi ka kinikilala, para bilangin ang mga pagbisita at page view. Hindi nito nakikita ang tina-type mo. Kung nagpapadala ang browser mo ng Do Not Track o Global Privacy Control, hindi ito nilo-load.',
+    securityTitle: 'Seguridad',
+    securityBody:
+      'Naka-host ang site sa Cloudflare, na nagpoprotekta rito laban sa mga atake. Para dito, pinoproseso ng Cloudflare ang IP address ng mga bisita habang dumadaan. Hindi ito natatanggap o iniimbak ng OpenGovJobs.',
+    deleteTitle: 'Burahin ang iyong datos',
+    deleteBody:
+      'Burahin ang lahat ng PDS at kagustuhan na naka-imbak sa browser na ito. Hindi apektado ang mga file na na-save mo.',
+    deleteButton: 'Burahin ang lahat ng datos sa device na ito',
+    deleteConfirm: 'Burahin ang lahat ng PDS sa device na ito? Hindi na ito maibabalik.',
+    deleted: 'Nabura na ang lahat ng datos sa device na ito.',
+  },
+  about: {
+    title: 'Tungkol sa OpenGovJobs',
+    body: 'Ang OpenGovJobs ay libre at open-source na tool na tumutulong sa mga Pilipino na sagutan ang Personal Data Sheet (CS Form No. 212) at Work Experience Sheet na kailangan sa trabaho sa gobyerno. Sinusuportahan nito ang Revised 2026, 2025 at 2017.',
+    contribute: 'Malugod na tinatanggap ang mga kontribusyon sa GitHub.',
+  },
+  notFound: {
+    title: 'Hindi makita ang pahina',
+    body: 'Walang pahinang ganito.',
+    home: 'Pumunta sa home',
+  },
+};
+
+export default fil;
