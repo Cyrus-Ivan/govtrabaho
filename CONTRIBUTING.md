@@ -48,21 +48,32 @@ tests/e2e/        Playwright tests (device matrix in playwright.config.ts)
 
 ## Deployment
 
-Production is a static site on **Cloudflare Workers** (static assets, free plan), deployed by Cloudflare's
-Git integration. Every push to `main` deploys to production. Other branches get preview builds.
+The site is a static build hosted on **Cloudflare Workers** (static assets, free plan). Cloudflare's Git
+integration builds and deploys it directly from this repository. **There is no deploy workflow in GitHub
+Actions and no deploy secrets in GitHub.** GitHub Actions only runs CI (`.github/workflows/ci.yml`).
 
-Settings in the Cloudflare dashboard (Workers & Pages → Create → Import a repository):
+How it works:
 
-| Field                                | Value                          |
-| ------------------------------------ | ------------------------------ |
-| Project name                         | `govtrabaho`                   |
-| Build command                        | `npm run build`                |
-| Deploy command                       | `npx wrangler deploy`          |
-| Non-production branch deploy command | `npx wrangler versions upload` |
+- **Push to `main`** → Cloudflare runs `npm run build` then `npx wrangler deploy` → production.
+- **Push to any other branch, or open a pull request** → Cloudflare runs `npx wrangler versions upload` →
+  a preview URL. Cloudflare reports it on the commit or pull request.
+- Build logs: Cloudflare dashboard → Workers & Pages → `govtrabaho` → Deployments.
 
-Configuration lives in `wrangler.toml` (serves `dist/` with single-page-app routing). Security headers
-(CSP and others) are in `public/_headers`.
+Configuration in this repo:
 
-Optional build variable `VITE_CF_ANALYTICS_TOKEN` (Settings → Build → Variables and secrets) turns on
-cookieless Cloudflare Web Analytics. Do not use Cloudflare's automatic analytics injection, because it
-ignores Do Not Track and Global Privacy Control.
+| File              | Purpose                                                                                                    |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| `wrangler.toml`   | Worker name (`govtrabaho`, must match the Cloudflare project), serves `dist/` with single-page-app routing |
+| `public/_headers` | Security headers: Content-Security-Policy, frame, referrer and permissions policies                        |
+| `.nvmrc`          | Node.js version used by CI and Cloudflare builds                                                           |
+
+Cookieless Cloudflare Web Analytics is turned on by the build variable `VITE_CF_ANALYTICS_TOKEN`
+(Cloudflare dashboard → `govtrabaho` → Settings → Build → Variables and secrets). Leave Cloudflare's
+one-click analytics injection **off**, because it ignores Do Not Track and Global Privacy Control.
+
+### Deploying your own copy (forks)
+
+Create a Worker from your fork in the Cloudflare dashboard (Workers & Pages → Create → Import a
+repository) with build command `npm run build`, deploy command `npx wrangler deploy`, and non-production
+deploy command `npx wrangler versions upload`. If you choose a different project name, change `name` in
+`wrangler.toml` to match.
