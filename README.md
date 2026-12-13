@@ -4,6 +4,8 @@
 
 Enter your data once with a guided, mobile-friendly form, then export the official layout for the version your agency asks for: **Revised 2026** (current), **2025**, or **2017**, as PDF, Excel or Word. There are no accounts and no database. Your work stays in your browser and in a save file (`.govtrabaho`) you keep, the way draw.io works.
 
+**Live:** https://govtrabaho.govtrabaho.workers.dev
+
 > GovTrabaho is an independent project. It is **not affiliated with or endorsed by the Civil Service Commission** or any government agency. Always check which form version your target agency requires.
 
 ## Status
@@ -40,17 +42,18 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-| Script             | What it does                                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------------------------- |
-| `npm run dev`      | Start the dev server                                                                                      |
-| `npm run build`    | Typecheck and build to `dist/`                                                                            |
-| `npm run check`    | Typecheck, lint, format check, unit tests                                                                 |
-| `npm test`         | Unit tests (Vitest)                                                                                       |
-| `npm run test:e2e` | End-to-end tests on 6 screen sizes with accessibility checks (run `npx playwright install chromium` once) |
+| Script                  | What it does                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| `npm run dev`           | Start the dev server                                                                                      |
+| `npm run build`         | Typecheck and build to `dist/`                                                                            |
+| `npm run check`         | Typecheck, lint, format check, unit tests                                                                 |
+| `npm test`              | Unit tests (Vitest)                                                                                       |
+| `npm run test:e2e:prod` | The same end-to-end tests against the live site (set `PLAYWRIGHT_BASE_URL` to test a preview instead)     |
+| `npm run test:e2e`      | End-to-end tests on 6 screen sizes with accessibility checks (run `npx playwright install chromium` once) |
 
 ## Hosting
 
-Static site on **Cloudflare Workers** (static assets, free plan), deployed automatically from `main`. See [CONTRIBUTING.md](CONTRIBUTING.md#deployment).
+Static site on **Cloudflare Workers** (static assets, free plan) at https://govtrabaho.govtrabaho.workers.dev, deployed automatically from `main`. Every other branch and pull request gets a preview at `https://<version>-govtrabaho.govtrabaho.workers.dev`. See [CONTRIBUTING.md](CONTRIBUTING.md#deployment).
 
 ## Contributing
 

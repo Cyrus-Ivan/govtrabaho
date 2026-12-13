@@ -10,21 +10,26 @@ const viewports = [
   { name: 'desktop-1920', viewport: { width: 1920, height: 1080 } },
 ] as const;
 
+/** Set PLAYWRIGHT_BASE_URL to test a deployed site (production or a preview) instead of a local build. */
+const remoteBaseURL = process.env.PLAYWRIGHT_BASE_URL;
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://localhost:4173', trace: 'on-first-retry' },
+  use: { baseURL: remoteBaseURL ?? 'http://localhost:4173', trace: 'on-first-retry' },
   projects: viewports.map((v) => ({
     name: v.name,
     use: { ...devices['Desktop Chrome'], ...v },
   })),
-  webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: remoteBaseURL
+    ? undefined
+    : {
+        command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+        url: 'http://localhost:4173',
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
+      },
 });

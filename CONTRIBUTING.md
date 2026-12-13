@@ -54,9 +54,13 @@ Actions and no deploy secrets in GitHub.** GitHub Actions only runs CI (`.github
 
 How it works:
 
-- **Push to `main`** → Cloudflare runs `npm run build` then `npx wrangler deploy` → production.
+- **Push to `main`** → Cloudflare runs `npm run build` then `npx wrangler deploy` → production at
+  https://govtrabaho.govtrabaho.workers.dev.
 - **Push to any other branch, or open a pull request** → Cloudflare runs `npx wrangler versions upload` →
-  a preview URL. Cloudflare reports it on the commit or pull request.
+  a preview at `https://<version>-govtrabaho.govtrabaho.workers.dev`. Cloudflare reports the build on the
+  commit or pull request.
+- Check a deployment with the end-to-end tests: `npm run test:e2e:prod` (production), or
+  `PLAYWRIGHT_BASE_URL=<preview URL> npm run test:e2e` (a preview).
 - Build logs: Cloudflare dashboard → Workers & Pages → `govtrabaho` → Deployments.
 
 Configuration in this repo:
