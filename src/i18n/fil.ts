@@ -5,6 +5,7 @@ import education from './fil/education';
 import eligibility from './fil/eligibility';
 import work from './fil/work';
 import voluntary from './fil/voluntary';
+import learning from './fil/learning';
 
 const fil: Messages = {
   app: {
@@ -249,6 +250,8 @@ const fil: Messages = {
       'Naglista ka ng {{count}} trabaho. {{rows}} lang ang kasya sa pahina 2; ang iba ay ipi-print sa karagdagang sheet (C8).',
     voluntaryOverflow:
       'Naglista ka ng {{count}} boluntaryong gawain. {{rows}} lang ang kasya sa pahina 3; ang iba ay ipi-print sa karagdagang sheet (C9).',
+    learningOverflow:
+      'Naglista ka ng {{count}} training. {{rows}} lang ang kasya sa pahina 3; ang iba ay ipi-print sa karagdagang sheet (C10).',
   },
   footer: {
     disclaimer:
@@ -296,6 +299,7 @@ const fil: Messages = {
   eligibility: eligibility.eligibility,
   work: work.work,
   voluntary: voluntary.voluntary,
+  learning: learning.learning,
   issues: {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
     dateFuture: 'Nasa hinaharap ang petsang ito.',
@@ -313,6 +317,7 @@ const fil: Messages = {
     ...eligibility.issues,
     ...work.issues,
     ...voluntary.issues,
+    ...learning.issues,
   },
 };
 

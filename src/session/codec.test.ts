@@ -259,6 +259,23 @@ describe('.govtrabaho codec', () => {
     expect(decoded.profile.voluntary).toEqual(profile.voluntary);
   });
 
+  it('round-trips Section VII', async () => {
+    const profile = sample();
+    profile.learning.items = [
+      {
+        id: 'l1',
+        title: 'Basic Course on Records Management',
+        from: '2024-05-01',
+        to: '2024-05-03',
+        hours: 24,
+        type: 'Technical',
+        sponsor: 'Civil Service Commission',
+      },
+    ];
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.learning).toEqual(profile.learning);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);
