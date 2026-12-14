@@ -51,6 +51,8 @@ const en = {
     save_download: 'Download file',
     save_share: 'Share / Save to…',
     save_failed: 'Could not save the file. Try again or choose another location.',
+    save_unsavable:
+      'Could not save the file because some of your answers are too long. Shorten them and try again.',
     pass_title: 'This file is protected',
     pass_lead: 'Enter the passphrase for {{name}}.',
     pass_wrong: 'Wrong passphrase. Try again.',
@@ -77,6 +79,7 @@ const en = {
     'error_wrong-passphrase': 'Wrong passphrase.',
     error_invalid: 'The file contains data GovTrabaho cannot read. It may be damaged.',
     error_cancelled: 'Opening was cancelled.',
+    error_unsavable: 'Some of your answers are too long to save. Shorten them and try again.',
     'error_save-failed': 'Could not save the file. Try again or choose another location.',
     error_refresh: 'Refresh page',
     nudge_title: 'Keep a copy of your PDS',

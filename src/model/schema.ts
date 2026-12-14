@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { PDS_VERSIONS, WES_VERSIONS } from '@/forms/versions';
 import { CUSTOM_PAPER_MAX_MM, CUSTOM_PAPER_MIN_MM } from './paper';
-import { EDUCATION_LEVELS, PROFILE_SCHEMA_VERSION, QUESTION_IDS } from './constants';
+import {
+  EDUCATION_LEVELS,
+  LONG_TEXT_MAX,
+  PROFILE_SCHEMA_VERSION,
+  QUESTION_IDS,
+  TEXT_MAX,
+} from './constants';
 
 /* Zod schemas. Loaded on demand (storage, file import), never on the first paint. */
 
@@ -29,8 +35,8 @@ export const isoDateOrEmpty = z.union([z.iso.date(), z.literal('')]);
 /** Year (YYYY) or empty. */
 export const yearOrEmpty = z.union([z.string().regex(/^\d{4}$/), z.literal('')]);
 
-const text = z.string().max(500);
-const longText = z.string().max(4000);
+const text = z.string().max(TEXT_MAX);
+const longText = z.string().max(LONG_TEXT_MAX);
 const id = z.string().min(1).max(64);
 
 /** A repeating section that can be marked "Not applicable" (exports write N/A). */
