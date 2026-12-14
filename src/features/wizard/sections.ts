@@ -5,6 +5,7 @@ import { FamilyStep } from './FamilyStep';
 import { LearningStep } from './LearningStep';
 import { OtherStep } from './OtherStep';
 import { PersonalStep } from './PersonalStep';
+import { QuestionsStep } from './QuestionsStep';
 import type { StepId } from './steps';
 import { WorkStep } from './WorkStep';
 import { VoluntaryStep } from './VoluntaryStep';
@@ -19,4 +20,5 @@ export const SECTION_COMPONENTS: Partial<Record<StepId, ComponentType>> = {
   voluntary: VoluntaryStep,
   learning: LearningStep,
   other: OtherStep,
+  questions: QuestionsStep,
 };
