@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckboxField } from '@/components/form/CheckboxField';
 import { ChoiceGroup } from '@/components/form/ChoiceGroup';
@@ -13,6 +13,7 @@ import { validatePersonal } from '@/forms/validate/personal';
 import { VERSION_INFO } from '@/forms/versions';
 import type { Address, Profile } from '@/model/profile';
 import { useSession } from '@/stores/session';
+import { useFieldIssues } from './useFieldIssues';
 
 type Personal = Profile['personal'];
 
@@ -34,10 +35,7 @@ export function PersonalStep() {
   const update = useSession((s) => s.update);
 
   const issues = useMemo(() => (profile ? validatePersonal(profile) : []), [profile]);
-  // Problems already in saved data show right away; new ones appear once the field is left.
-  const [touched, setTouched] = useState<ReadonlySet<string>>(
-    () => new Set(issues.map((i) => i.path)),
-  );
+  const { bind } = useFieldIssues(issues, 'personal.');
   if (!profile) return null;
 
   const x = profile.personal;
@@ -46,14 +44,6 @@ export function PersonalStep() {
   const is2017 = version === 'pds-2017';
 
   const set = (recipe: (draft: Personal) => void) => update((p) => recipe(p.personal));
-  const touch = (path: string) => () =>
-    setTouched((prev) => (prev.has(path) ? prev : new Set(prev).add(path)));
-  const errorFor = (path: string) => {
-    const issue = issues.find((i) => i.path === `personal.${path}`);
-    return issue && touched.has(issue.path) ? t(`issues.${issue.code}`) : undefined;
-  };
-  /** Props shared by every field bound to `personal.<path>`. */
-  const bind = (path: string) => ({ error: errorFor(path), onBlur: touch(`personal.${path}`) });
 
   const addressFields = (key: 'residentialAddress' | 'permanentAddress') => (
     <>

@@ -87,10 +87,10 @@ describe('PersonalStep', () => {
 
   it('stores height and weight as numbers and flags out-of-range values on blur', async () => {
     const { user, personal } = setup();
-    await user.type(screen.getByLabelText(/height/i), '1,65');
+    await user.type(screen.getByRole('textbox', { name: 'Height' }), '1,65');
     expect(personal().heightM).toBe(1.65);
-    await user.clear(screen.getByLabelText(/weight/i));
-    await user.type(screen.getByLabelText(/weight/i), '1000');
+    await user.clear(screen.getByRole('textbox', { name: 'Weight' }));
+    await user.type(screen.getByRole('textbox', { name: 'Weight' }), '1000');
     expect(screen.queryByText(/between 2 and 300/)).not.toBeInTheDocument();
     await user.tab();
     expect(screen.getByText(/between 2 and 300/)).toBeInTheDocument();

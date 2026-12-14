@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 /**
  * A titled group of fields inside a wizard section. Uses a container query so fields sit in two
@@ -13,10 +13,16 @@ export function FieldSection({
   hint?: ReactNode;
   children: ReactNode;
 }) {
+  const id = useId();
   return (
-    <section className="border-line @container grid gap-4 border-t pt-6 first:border-t-0 first:pt-0">
+    <section
+      aria-labelledby={id}
+      className="border-line @container grid gap-4 border-t pt-6 first:border-t-0 first:pt-0"
+    >
       <div>
-        <h2 className="text-lg font-bold">{title}</h2>
+        <h2 id={id} className="text-lg font-bold">
+          {title}
+        </h2>
         {hint && <p className="text-support mt-1 text-sm">{hint}</p>}
       </div>
       <div className="grid gap-4 @lg:grid-cols-2">{children}</div>

@@ -24,9 +24,9 @@ async function fillSection(page: Page) {
   await page.getByLabel('Place of birth').fill('Quezon City, Metro Manila');
   await page.getByRole('radio', { name: 'Male', exact: true }).check();
   await page.getByRole('radio', { name: 'Single' }).check();
-  await page.getByLabel('Height').fill('1.65');
-  await page.getByLabel('Weight').fill('58');
-  await page.getByLabel('Blood type').selectOption('O+');
+  await page.getByRole('textbox', { name: 'Height' }).fill('1.65');
+  await page.getByRole('textbox', { name: 'Weight' }).fill('58');
+  await page.getByRole('combobox', { name: 'Blood type' }).selectOption('O+');
   await page.getByLabel('PhilSys Number (PSN)').fill('1234-5678-9012-3456');
   await page.getByRole('radio', { name: 'Filipino' }).check();
   const barangays = page.getByLabel('Barangay');
@@ -54,7 +54,7 @@ test('fill out all of Section I, keep it after reload, and complete its progress
   await page.reload();
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');
   await expect(page.getByRole('radio', { name: 'Male', exact: true })).toBeChecked();
-  await expect(page.getByLabel('Blood type')).toHaveValue('O+');
+  await expect(page.getByRole('combobox', { name: 'Blood type' })).toHaveValue('O+');
   await expect(page.getByLabel('Barangay')).toHaveCount(1);
   await expect(page.getByLabel('Mobile no.')).toHaveValue('09171234567');
   await expectNoHorizontalScroll(page);
