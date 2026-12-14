@@ -2,6 +2,7 @@ import type { Messages } from './en';
 import personal from './fil/personal';
 import family from './fil/family';
 import education from './fil/education';
+import eligibility from './fil/eligibility';
 
 const fil: Messages = {
   app: {
@@ -240,6 +241,8 @@ const fil: Messages = {
       'Naglista ka ng {{count}} anak. {{rows}} lang ang kasya sa pahina 1; ang iba ay ipi-print sa karagdagang sheet.',
     educationOverflow:
       '{{level}}: {{count}} paaralan. Isa lang ang kasya sa pahina 1; ang iba ay ipi-print sa karagdagang sheet.',
+    eligibilityOverflow:
+      'Naglista ka ng {{count}} eligibility. {{rows}} lang ang kasya sa pahina 2; ang iba ay ipi-print sa karagdagang sheet (C7).',
   },
   footer: {
     disclaimer:
@@ -284,6 +287,7 @@ const fil: Messages = {
   personal: personal.personal,
   family: family.family,
   education: education.education,
+  eligibility: eligibility.eligibility,
   issues: {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
     dateFuture: 'Nasa hinaharap ang petsang ito.',
@@ -296,6 +300,7 @@ const fil: Messages = {
     ...personal.issues,
     ...family.issues,
     ...education.issues,
+    ...eligibility.issues,
   },
 };
 

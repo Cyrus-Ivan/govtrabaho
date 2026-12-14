@@ -65,6 +65,26 @@ describe('FormPreview', () => {
     expect(value(container, 'D13:F14')).toBe('03/07/1990');
   });
 
+  it('shows a page’s notes under that page', async () => {
+    const profile = createEmptyProfile();
+    profile.eligibility.items = Array.from({ length: 8 }, (_, i) => ({
+      id: `e${i}`,
+      name: `Eligibility ${i + 1}`,
+      rating: '',
+      examDate: '',
+      examPlace: '',
+      licenseNumber: '',
+      validUntil: '',
+    }));
+    useSession.setState({ profile, status: 'ready' });
+    const user = userEvent.setup();
+    render(<FormPreview />);
+    await screen.findByRole('img', { name: /Page 1 of 4/ });
+    expect(screen.queryByText(/8 eligibilities/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getByText(/You listed 8 eligibilities/)).toBeInTheDocument();
+  });
+
   it('zooms in and back to fit', async () => {
     const { user } = setup();
     await screen.findByRole('img', { name: /Page 1 of 4/ });
