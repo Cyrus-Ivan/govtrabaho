@@ -144,7 +144,6 @@ const en = {
     finish: 'Go to review',
     placeholder: 'This section is being built. Fields for this part of the form are coming soon.',
     previewTitle: 'Form preview',
-    previewPlaceholder: 'A live preview of the official form will appear here.',
     noProfileTitle: 'Start a new PDS',
     noProfileBody: 'There is no PDS on this device yet.',
   },
@@ -309,6 +308,21 @@ const en = {
     removed: '{{title}} removed.',
     moved: '{{title}} moved to position {{position}}.',
     sorted: 'List sorted.',
+  },
+  preview: {
+    page: 'Page {{n}} of {{total}}',
+    pageLabel: 'Page {{n}} of {{total}} of {{title}}, with your answers filled in',
+    previousPage: 'Previous page',
+    nextPage: 'Next page',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    fitWidth: 'Fit to width',
+    loading: 'Loading the form…',
+    failed: 'The form preview could not be loaded. Check your connection and refresh the page.',
+    clipped:
+      'At actual size this page does not fit on the selected paper. Choose “fit to page” to print it whole.',
+    childrenOverflow:
+      'You listed {{count}} children. Page 1 holds {{rows}}; the rest will be printed on a continuation sheet.',
   },
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',

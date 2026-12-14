@@ -150,7 +150,6 @@ const fil: Messages = {
     finish: 'Pumunta sa review',
     placeholder: 'Ginagawa pa ang bahaging ito. Malapit nang dumating ang mga field para rito.',
     previewTitle: 'Preview ng form',
-    previewPlaceholder: 'Dito lalabas ang live preview ng opisyal na form.',
     noProfileTitle: 'Magsimula ng bagong PDS',
     noProfileBody: 'Wala pang PDS sa device na ito.',
   },
@@ -315,6 +314,22 @@ const fil: Messages = {
     removed: 'Naalis ang {{title}}.',
     moved: 'Nailipat ang {{title}} sa posisyon {{position}}.',
     sorted: 'Naayos ang listahan.',
+  },
+  preview: {
+    page: 'Pahina {{n}} ng {{total}}',
+    pageLabel: 'Pahina {{n}} ng {{total}} ng {{title}}, may laman na ng iyong mga sagot',
+    previousPage: 'Nakaraang pahina',
+    nextPage: 'Susunod na pahina',
+    zoomIn: 'Palakihin',
+    zoomOut: 'Paliitin',
+    fitWidth: 'Ikasya sa lapad',
+    loading: 'Nilo-load ang form…',
+    failed:
+      'Hindi ma-load ang preview ng form. Tingnan ang iyong koneksyon at i-refresh ang pahina.',
+    clipped:
+      'Sa aktuwal na laki, hindi kasya ang pahinang ito sa napiling papel. Piliin ang “fit to page” para buo itong mai-print.',
+    childrenOverflow:
+      'Naglista ka ng {{count}} anak. {{rows}} lang ang kasya sa pahina 1; ang iba ay ipi-print sa karagdagang sheet.',
   },
   issues: {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',

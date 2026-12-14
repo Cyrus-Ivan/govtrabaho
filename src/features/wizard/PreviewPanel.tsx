@@ -1,13 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { FileText } from 'lucide-react';
-import { VERSION_INFO } from '@/forms/versions';
-import { paperDimensionsMm, PAPER_PRESETS } from '@/model/paper';
+import { PAPER_PRESETS, paperDimensionsMm } from '@/model/paper';
 import { useSession } from '@/stores/session';
+import { FormPreview } from '@/features/preview/FormPreview';
 
-/**
- * Placeholder for the live form preview (plan FR-4.2, built in Phase 4).
- * It already reflects the selected version and paper size, so the page proportions are right.
- */
+/** Live preview of the official form (plan FR-4.2), with the paper size it is placed on. */
 export function PreviewPanel() {
   const { t } = useTranslation();
   const meta = useSession((s) => s.profile?.meta);
@@ -19,24 +15,12 @@ export function PreviewPanel() {
       : PAPER_PRESETS[meta.paper.size.preset].label;
 
   return (
-    <div className="flex h-full flex-col gap-3 p-4">
-      <div className="flex items-baseline justify-between gap-2 text-sm">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex items-baseline justify-between gap-2 px-4 pt-3 pb-1 text-sm">
         <h2 className="font-semibold">{t('wizard.previewTitle')}</h2>
         <span className="text-support text-xs">{paperLabel}</span>
       </div>
-      <div
-        className="border-line dark:bg-kapwa-gray-100 mx-auto grid w-full max-w-md place-items-center rounded-md border bg-white p-6 text-center shadow-md"
-        style={{ aspectRatio: `${widthMm} / ${heightMm}` }}
-        data-testid="preview-page"
-      >
-        <div className="text-kapwa-gray-700 grid justify-items-center gap-2">
-          <FileText className="size-10" aria-hidden />
-          <p className="text-kapwa-gray-800 text-sm font-semibold">
-            {VERSION_INFO[meta.pdsVersion].title}
-          </p>
-          <p className="text-xs">{t('wizard.previewPlaceholder')}</p>
-        </div>
-      </div>
+      <FormPreview />
     </div>
   );
 }
