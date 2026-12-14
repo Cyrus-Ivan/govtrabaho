@@ -24,4 +24,9 @@ export type IssueCode =
   | 'civilStatusOther'
   | 'dualBy'
   | 'dualCountry'
-  | 'childName';
+  | 'childName'
+  | 'schoolName'
+  | 'yearFuture'
+  | 'yearOrder'
+  | 'educationOutcome'
+  | 'educationBothOutcomes';

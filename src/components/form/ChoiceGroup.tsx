@@ -11,6 +11,7 @@ export interface ChoiceGroupProps<T extends string> {
   item?: string;
   hint?: ReactNode;
   error?: string;
+  warning?: string;
   options: ReadonlyArray<Choice<T>>;
   value: T | null;
   onChange: (value: T) => void;
@@ -29,6 +30,7 @@ export function ChoiceGroup<T extends string>({
   item,
   hint,
   error,
+  warning,
   options,
   value,
   onChange,
@@ -41,7 +43,7 @@ export function ChoiceGroup<T extends string>({
   return (
     <fieldset
       className={className}
-      aria-describedby={error || hint ? noteId : undefined}
+      aria-describedby={error || warning || hint ? noteId : undefined}
       aria-invalid={error ? true : undefined}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlur?.();
@@ -81,12 +83,15 @@ export function ChoiceGroup<T extends string>({
           </label>
         ))}
       </div>
-      {(error || hint) && (
+      {(error || warning || hint) && (
         <p
           id={noteId}
-          className={cn('mt-1.5 text-sm', error ? 'text-danger-text' : 'text-support')}
+          className={cn(
+            'mt-1.5 text-sm',
+            error ? 'text-danger-text' : warning ? 'text-warning-text' : 'text-support',
+          )}
         >
-          {error ?? hint}
+          {error ?? warning ?? hint}
         </p>
       )}
     </fieldset>

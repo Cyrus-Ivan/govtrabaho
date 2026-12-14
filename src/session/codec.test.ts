@@ -161,6 +161,25 @@ describe('.govtrabaho codec', () => {
     expect(decoded.profile.family).toEqual(profile.family);
   });
 
+  it('round-trips Section III', async () => {
+    const profile = sample();
+    profile.education = [
+      {
+        id: 'e1',
+        level: 'elementary',
+        school: 'Rizal Elementary School',
+        degree: 'PRIMARY EDUCATION',
+        fromYear: '1996',
+        toYear: '2002',
+        highestLevelUnits: '',
+        yearGraduated: '2002',
+        honors: 'With Honors',
+      },
+    ];
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.education).toEqual(profile.education);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);

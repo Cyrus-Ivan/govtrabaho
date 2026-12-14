@@ -7,6 +7,7 @@ export interface NumberFieldProps {
   item?: string;
   hint?: ReactNode;
   error?: string;
+  warning?: string;
   /** Shown on blur when the text is not a number. */
   invalidMessage: string;
   value: number | null;
