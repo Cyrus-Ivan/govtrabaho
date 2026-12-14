@@ -38,7 +38,7 @@ describe('EligibilityStep', () => {
     await user.click(screen.getByRole('button', { name: 'Add an eligibility' }));
     const name = screen.getByLabelText('Eligibility');
     expect(name).toHaveFocus();
-    await user.keyboard('Career Service Professional');
+    await user.paste('Career Service Professional');
     await user.type(screen.getByLabelText('Date of examination or conferment'), '15082015');
     expect(eligibility().items).toEqual([
       expect.objectContaining({ name: 'Career Service Professional', examDate: '2015-08-15' }),
@@ -79,7 +79,8 @@ describe('EligibilityStep', () => {
 
   it('shows a warning for a license number without a validity date', async () => {
     const { user } = setup(oneEntry);
-    await user.type(screen.getByLabelText('Eligibility'), 'RA 1080 (Board/Bar)');
+    await user.click(screen.getByLabelText('Eligibility'));
+    await user.paste('RA 1080 (Board/Bar)');
     await user.type(screen.getByLabelText('License number'), '0123456');
     const validUntil = screen.getByLabelText('License valid until');
     await user.click(validUntil);

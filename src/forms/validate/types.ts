@@ -2,6 +2,7 @@ import type { EducationIssueCode } from './education';
 import type { EligibilityIssueCode } from './eligibility';
 import type { FamilyIssueCode } from './family';
 import type { PersonalIssueCode } from './personal';
+import type { WorkIssueCode } from './work';
 
 /**
  * A problem found in the profile (plan §5.7). Issues never block typing or autosave; they are shown
@@ -23,4 +24,9 @@ export type CommonIssueCode =
 
 /** Each section declares its own codes (messages in src/i18n/en/<section>.ts `issues`). */
 export type IssueCode =
-  CommonIssueCode | PersonalIssueCode | FamilyIssueCode | EducationIssueCode | EligibilityIssueCode;
+  | CommonIssueCode
+  | PersonalIssueCode
+  | FamilyIssueCode
+  | EducationIssueCode
+  | EligibilityIssueCode
+  | WorkIssueCode;

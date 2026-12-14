@@ -3,7 +3,7 @@ import layout2025 from '@/forms/layouts/pds-2025.json';
 import layout2026 from '@/forms/layouts/pds-2026.json';
 import type { Layout } from '@/forms/layouts/types';
 import type { PdsVersionId } from '@/forms/versions';
-import { createEmptyProfile, type Profile } from '@/model/profile';
+import { createEmptyProfile, type Profile, type WorkEntry } from '@/model/profile';
 import { NA, rangeRect, toRenderModel } from './model';
 
 const L2026 = layout2026 as Layout;
@@ -293,6 +293,125 @@ describe('toRenderModel, page 2 (C2)', () => {
     expect(Object.values(v)).not.toContain('E8');
     expect(m.notes).toEqual([
       { code: 'eligibilityOverflow', params: { count: 9, rows: 7 }, sheet: 'C2' },
+    ]);
+  });
+
+  const job = (id: string, fields: Partial<WorkEntry> = {}): WorkEntry => ({
+    id,
+    from: '',
+    to: '',
+    present: false,
+    positionTitle: '',
+    agency: '',
+    monthlySalary: null,
+    salaryGradeStep: '',
+    appointmentStatus: '',
+    governmentService: null,
+    ...fields,
+  });
+  const twoJobs = (p: Profile) => {
+    p.work.items = [
+      job('now', {
+        from: '2023-02-01',
+        to: '2024-01-01', // ignored while currently working here
+        present: true,
+        positionTitle: 'Administrative Officer II',
+        agency: 'Department of Education',
+        monthlySalary: 21877,
+        salaryGradeStep: '11-1',
+        appointmentStatus: 'Permanent',
+        governmentService: true,
+      }),
+      job('before', {
+        from: '2019-06-03',
+        to: '2023-01-31',
+        positionTitle: 'Sales Associate',
+        agency: 'SM Supermalls',
+        monthlySalary: 15000.5,
+        appointmentStatus: 'Contractual',
+        governmentService: false,
+      }),
+      job('blank'),
+    ];
+  };
+
+  it('places work experience in rows 18–45 for 2026 and 2017', () => {
+    const v26 = page2(twoJobs).v;
+    expect(v26).toMatchObject({
+      'A18:B18': '01/02/2023',
+      C18: 'PRESENT',
+      'D18:F18': 'Administrative Officer II',
+      'G18:I18': 'Department of Education',
+      J18: '21,877.00',
+      K18: '11-1',
+      L18: 'Permanent',
+      M18: 'Y',
+      'A19:B19': '03/06/2019',
+      C19: '31/01/2023',
+      J19: '15,000.50',
+      K19: NA,
+      L19: 'Contractual',
+      M19: 'N',
+    });
+    expect(v26['A20:B20']).toBeUndefined();
+
+    const v17 = page2(twoJobs, 'pds-2017').v;
+    expect(v17).toMatchObject({
+      'A18:B18': '02/01/2023',
+      C18: 'PRESENT',
+      J18: '21,877.00',
+      K18: '11-1',
+      L18: 'Permanent',
+      M18: 'Y',
+      C19: '01/31/2023',
+    });
+  });
+
+  it('leaves out salary and grade on the 2025 form, with status in J and service in K', () => {
+    const v25 = page2(twoJobs, 'pds-2025').v;
+    expect(v25).toMatchObject({
+      'A18:B18': '01/02/2023',
+      C18: 'PRESENT',
+      'D18:F18': 'Administrative Officer II',
+      'G18:I18': 'Department of Education',
+      J18: 'Permanent',
+      K18: 'Y',
+      J19: 'Contractual',
+      K19: 'N',
+    });
+    expect(Object.values(v25)).not.toContain('21,877.00');
+    expect(Object.values(v25)).not.toContain('11-1');
+    expect(v25.L18).toBeUndefined();
+  });
+
+  it('writes N/A across the first work row when not applicable', () => {
+    const na = (p: Profile) => {
+      twoJobs(p);
+      p.work.na = true;
+    };
+    expect(page2(na).v).toEqual({
+      'A18:B18': NA,
+      C18: NA,
+      'D18:F18': NA,
+      'G18:I18': NA,
+      J18: NA,
+      K18: NA,
+      L18: NA,
+      M18: NA,
+    });
+    expect(Object.keys(page2(na, 'pds-2025').v)).toHaveLength(6);
+  });
+
+  it('fills 28 work rows and notes the overflow on page 2', () => {
+    const { v, m } = page2((p) => {
+      p.work.items = Array.from({ length: 30 }, (_, i) =>
+        job(`w${i}`, { positionTitle: `Job ${i + 1}` }),
+      );
+    });
+    expect(v['D45:F45']).toBe('Job 28');
+    expect(Object.values(v)).not.toContain('Job 29');
+    expect(m.notes).toEqual([
+      { code: 'workOverflow', params: { count: 30, rows: 28 }, sheet: 'C2' },
     ]);
   });
 });
