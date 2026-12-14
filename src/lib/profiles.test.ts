@@ -1,6 +1,17 @@
 import { GovTrabahoDB, setDb } from './db';
-import { deleteAllData, deleteProfile, getProfile, listProfiles, saveProfile } from './profiles';
+import {
+  deleteAllData,
+  deleteAsset,
+  deleteProfile,
+  getAsset,
+  getAssets,
+  getProfile,
+  listProfiles,
+  putAsset,
+  saveProfile,
+} from './profiles';
 import { createEmptyProfile } from '@/model/profile';
+import { withNodeBlob } from '@/test/nodeBlob';
 
 describe('profile repository (IndexedDB)', () => {
   beforeEach(() => setDb(new GovTrabahoDB(`test-${crypto.randomUUID()}`)));
@@ -29,5 +40,34 @@ describe('profile repository (IndexedDB)', () => {
     expect(await getProfile(a.id)).toBeNull();
     await deleteAllData();
     expect(await listProfiles()).toEqual([]);
+  });
+});
+
+withNodeBlob();
+
+describe('profile assets', () => {
+  beforeEach(() => setDb(new GovTrabahoDB(`test-${crypto.randomUUID()}`)));
+
+  it('puts, reads and deletes one asset without touching others', async () => {
+    const photo = new Blob([new Uint8Array([1, 2, 3])], { type: 'image/jpeg' });
+    const sig = new Blob([new Uint8Array([4, 5])], { type: 'image/png' });
+    await putAsset('p1', 'photo-a', photo);
+    await putAsset('p1', 'sig-a', sig);
+    await putAsset('p2', 'photo-a', sig);
+    expect((await getAsset('p1', 'photo-a'))?.size).toBe(3);
+    expect(Object.keys(await getAssets('p1')).sort()).toEqual(['photo-a', 'sig-a']);
+
+    await deleteAsset('p1', 'photo-a');
+    expect(await getAsset('p1', 'photo-a')).toBeNull();
+    expect(Object.keys(await getAssets('p1'))).toEqual(['sig-a']);
+    expect((await getAsset('p2', 'photo-a'))?.type).toBe('image/png');
+  });
+
+  it('deletes a profile’s assets with the profile', async () => {
+    const p = createEmptyProfile();
+    await saveProfile(p);
+    await putAsset(p.id, 'photo-a', new Blob(['x'], { type: 'image/jpeg' }));
+    await deleteProfile(p.id);
+    expect(await getAssets(p.id)).toEqual({});
   });
 });
