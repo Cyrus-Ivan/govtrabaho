@@ -7,7 +7,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { cn } from '@/lib/cn';
 import { useSession } from '@/stores/session';
 import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
-import { PersonalStep } from './PersonalStep';
+import { SECTION_COMPONENTS } from './sections';
 import { PreviewPanel } from './PreviewPanel';
 import { SectionNav } from './SectionNav';
 import { overallProgress } from './progress';
@@ -61,6 +61,7 @@ export function WizardPage() {
   const group = groupOf(step);
   const groupIndex = GROUPS.indexOf(group);
   const overall = Math.round(overallProgress(profile) * 100);
+  const Section = SECTION_COMPONENTS[step];
 
   const go = (id: StepId) => {
     setMobileView('form');
@@ -178,19 +179,32 @@ export function WizardPage() {
             )}
           >
             <SaveNudgeBanner />
-            <header className="mb-6">
-              {meta.item && (
-                <p className="text-brand-text mb-1 text-xs font-semibold tracking-wide uppercase">
-                  {meta.item === 'WES' ? 'Attachment' : `PDS ${meta.item}`}
-                </p>
-              )}
-              <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
-              <p className="text-support mt-1">{t(`steps.${step}.description`)}</p>
+            <header className="mb-6 flex items-start justify-between gap-4">
+              <div>
+                {meta.item && (
+                  <p className="text-brand-text mb-1 text-xs font-semibold tracking-wide uppercase">
+                    {meta.item === 'WES' ? 'Attachment' : `PDS ${meta.item}`}
+                  </p>
+                )}
+                <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+                <p className="text-support mt-1">{t(`steps.${step}.description`)}</p>
+              </div>
+              {/* 1024–1279: the top bar is gone and there is no side preview yet (plan §6.3). */}
+              <div className="hidden shrink-0 lg:block xl:hidden">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPreviewOpen(true)}
+                  leftIcon={<Eye className="size-4" aria-hidden />}
+                >
+                  {t('nav.preview')}
+                </Button>
+              </div>
             </header>
 
             <section className="border-line bg-surface rounded-xl border p-4 shadow-xs sm:p-6">
-              {step === 'personal' ? (
-                <PersonalStep />
+              {Section ? (
+                <Section />
               ) : (
                 <div className="text-support flex items-start gap-3">
                   <Construction className="mt-0.5 size-5 shrink-0" aria-hidden />

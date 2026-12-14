@@ -1,4 +1,15 @@
 import type { Messages } from './en';
+import personal from './fil/personal';
+import family from './fil/family';
+import education from './fil/education';
+import eligibility from './fil/eligibility';
+import work from './fil/work';
+import voluntary from './fil/voluntary';
+import learning from './fil/learning';
+import other from './fil/other';
+import questions from './fil/questions';
+import references from './fil/references';
+import signature from './fil/signature';
 
 const fil: Messages = {
   app: {
@@ -54,6 +65,8 @@ const fil: Messages = {
     save_download: 'I-download ang file',
     save_share: 'Ibahagi / I-save sa…',
     save_failed: 'Hindi ma-save ang file. Subukang muli o pumili ng ibang lugar.',
+    save_unsavable:
+      'Hindi ma-save ang file dahil masyadong mahaba ang ilan sa iyong mga sagot. Paikliin ang mga ito at subukang muli.',
     pass_title: 'Protektado ang file na ito',
     pass_lead: 'Ilagay ang passphrase para sa {{name}}.',
     pass_wrong: 'Mali ang passphrase. Subukang muli.',
@@ -81,6 +94,8 @@ const fil: Messages = {
     'error_wrong-passphrase': 'Mali ang passphrase.',
     error_invalid: 'May datos sa file na hindi mabasa ng GovTrabaho. Maaaring sira ito.',
     error_cancelled: 'Kinansela ang pagbukas.',
+    error_unsavable:
+      'Masyadong mahaba ang ilan sa iyong mga sagot para ma-save. Paikliin ang mga ito at subukang muli.',
     'error_save-failed': 'Hindi ma-save ang file. Subukang muli o pumili ng ibang lugar.',
     error_refresh: 'I-refresh ang pahina',
     nudge_title: 'Magtabi ng kopya ng iyong PDS',
@@ -146,7 +161,6 @@ const fil: Messages = {
     finish: 'Pumunta sa review',
     placeholder: 'Ginagawa pa ang bahaging ito. Malapit nang dumating ang mga field para rito.',
     previewTitle: 'Preview ng form',
-    previewPlaceholder: 'Dito lalabas ang live preview ng opisyal na form.',
     noProfileTitle: 'Magsimula ng bagong PDS',
     noProfileBody: 'Wala pang PDS sa device na ito.',
   },
@@ -208,12 +222,47 @@ const fil: Messages = {
       description: 'Suriin ang mga isyu, pumili ng bersyon at format, at i-download.',
     },
   },
-  personal: {
-    surname: 'Apelyido',
-    firstName: 'Pangalan',
-    middleName: 'Gitnang pangalan',
-    nameExtension: 'Name extension (JR., SR., III)',
-    nameHint: 'Isulat nang buo ang pangalan, gaya ng nasa birth certificate. Huwag paikliin.',
+  list: {
+    moveUp: 'Iakyat ang {{title}}',
+    moveDown: 'Ibaba ang {{title}}',
+    remove: 'Alisin ang {{title}}',
+    added: 'Naidagdag ang {{title}}.',
+    removed: 'Naalis ang {{title}}.',
+    moved: 'Nailipat ang {{title}} sa posisyon {{position}}.',
+    sorted: 'Naayos ang listahan.',
+  },
+  form: {
+    yes: 'Oo',
+    no: 'Hindi',
+    useToday: 'Gamitin ang petsa ngayon',
+  },
+  preview: {
+    page: 'Pahina {{n}} ng {{total}}',
+    pageLabel: 'Pahina {{n}} ng {{total}} ng {{title}}, may laman na ng iyong mga sagot',
+    previousPage: 'Nakaraang pahina',
+    nextPage: 'Susunod na pahina',
+    zoomIn: 'Palakihin',
+    zoomOut: 'Paliitin',
+    fitWidth: 'Ikasya sa lapad',
+    loading: 'Nilo-load ang form…',
+    failed:
+      'Hindi ma-load ang preview ng form. Tingnan ang iyong koneksyon at i-refresh ang pahina.',
+    clipped:
+      'Sa aktuwal na laki, hindi kasya ang pahinang ito sa napiling papel. Piliin ang “fit to page” para buo itong mai-print.',
+    childrenOverflow:
+      'Naglista ka ng {{count}} anak. {{rows}} lang ang kasya sa pahina 1; ang iba ay ipi-print sa karagdagang sheet.',
+    educationOverflow:
+      '{{level}}: {{count}} paaralan. Isa lang ang kasya sa pahina 1; ang iba ay ipi-print sa karagdagang sheet.',
+    eligibilityOverflow:
+      'Naglista ka ng {{count}} eligibility. {{rows}} lang ang kasya sa pahina 2; ang iba ay ipi-print sa karagdagang sheet (C7).',
+    workOverflow:
+      'Naglista ka ng {{count}} trabaho. {{rows}} lang ang kasya sa pahina 2; ang iba ay ipi-print sa karagdagang sheet (C8).',
+    voluntaryOverflow:
+      'Naglista ka ng {{count}} boluntaryong gawain. {{rows}} lang ang kasya sa pahina 3; ang iba ay ipi-print sa karagdagang sheet (C9).',
+    learningOverflow:
+      'Naglista ka ng {{count}} training. {{rows}} lang ang kasya sa pahina 3; ang iba ay ipi-print sa karagdagang sheet (C10).',
+    otherOverflow:
+      '{{list}}: {{count}} item. {{rows}} lang ang kasya sa pahina 3; ang iba ay ipi-print sa karagdagang sheet (C11).',
   },
   footer: {
     disclaimer:
@@ -254,6 +303,40 @@ const fil: Messages = {
     title: 'Hindi makita ang pahina',
     body: 'Walang pahinang ganito.',
     home: 'Pumunta sa home',
+  },
+  personal: personal.personal,
+  family: family.family,
+  education: education.education,
+  eligibility: eligibility.eligibility,
+  work: work.work,
+  voluntary: voluntary.voluntary,
+  learning: learning.learning,
+  other: other.other,
+  questions: questions.questions,
+  references: references.references,
+  signature: signature.signature,
+  issues: {
+    dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
+    dateFuture: 'Nasa hinaharap ang petsang ito.',
+    dateOrder: 'Mas maaga ang petsang ito kaysa sa petsa ng simula.',
+    hoursPositive: 'Maglagay ng bilang ng oras na higit sa 0.',
+    numberInvalid: 'Maglagay ng numero, hal. {{example}}.',
+    telephoneFormat: 'Mga numero lang, kasama ang area code, hal. (02) 8123 4567.',
+    yearInvalid: 'Gumamit ng 4 na digit na taon, hal. 2010.',
+    yearFuture: 'Nasa hinaharap ang taong ito.',
+    yearOrder: 'Mas maaga ang taong ito kaysa sa taon ng pagpasok.',
+    abbreviation: 'Huwag paikliin. Isulat nang buo: {{list}}.',
+    ...personal.issues,
+    ...family.issues,
+    ...education.issues,
+    ...eligibility.issues,
+    ...work.issues,
+    ...voluntary.issues,
+    ...learning.issues,
+    ...other.issues,
+    ...questions.issues,
+    ...references.issues,
+    ...signature.issues,
   },
 };
 

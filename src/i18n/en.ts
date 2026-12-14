@@ -1,3 +1,16 @@
+import type { DeepStrings } from './types';
+import personal from './en/personal';
+import family from './en/family';
+import education from './en/education';
+import eligibility from './en/eligibility';
+import work from './en/work';
+import voluntary from './en/voluntary';
+import learning from './en/learning';
+import other from './en/other';
+import questions from './en/questions';
+import references from './en/references';
+import signature from './en/signature';
+
 const en = {
   app: {
     name: 'GovTrabaho',
@@ -51,6 +64,8 @@ const en = {
     save_download: 'Download file',
     save_share: 'Share / Save to…',
     save_failed: 'Could not save the file. Try again or choose another location.',
+    save_unsavable:
+      'Could not save the file because some of your answers are too long. Shorten them and try again.',
     pass_title: 'This file is protected',
     pass_lead: 'Enter the passphrase for {{name}}.',
     pass_wrong: 'Wrong passphrase. Try again.',
@@ -77,6 +92,7 @@ const en = {
     'error_wrong-passphrase': 'Wrong passphrase.',
     error_invalid: 'The file contains data GovTrabaho cannot read. It may be damaged.',
     error_cancelled: 'Opening was cancelled.',
+    error_unsavable: 'Some of your answers are too long to save. Shorten them and try again.',
     'error_save-failed': 'Could not save the file. Try again or choose another location.',
     error_refresh: 'Refresh page',
     nudge_title: 'Keep a copy of your PDS',
@@ -141,7 +157,6 @@ const en = {
     finish: 'Go to review',
     placeholder: 'This section is being built. Fields for this part of the form are coming soon.',
     previewTitle: 'Form preview',
-    previewPlaceholder: 'A live preview of the official form will appear here.',
     noProfileTitle: 'Start a new PDS',
     noProfileBody: 'There is no PDS on this device yet.',
   },
@@ -203,12 +218,46 @@ const en = {
       description: 'Check for issues, choose a version and format, then download.',
     },
   },
-  personal: {
-    surname: 'Surname',
-    firstName: 'First name',
-    middleName: 'Middle name',
-    nameExtension: 'Name extension (JR., SR., III)',
-    nameHint: 'Write your name in full, as on your birth certificate. Do not abbreviate.',
+  list: {
+    moveUp: 'Move {{title}} up',
+    moveDown: 'Move {{title}} down',
+    remove: 'Remove {{title}}',
+    added: '{{title}} added.',
+    removed: '{{title}} removed.',
+    moved: '{{title}} moved to position {{position}}.',
+    sorted: 'List sorted.',
+  },
+  form: {
+    yes: 'Yes',
+    no: 'No',
+    useToday: 'Use today',
+  },
+  preview: {
+    page: 'Page {{n}} of {{total}}',
+    pageLabel: 'Page {{n}} of {{total}} of {{title}}, with your answers filled in',
+    previousPage: 'Previous page',
+    nextPage: 'Next page',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    fitWidth: 'Fit to width',
+    loading: 'Loading the form…',
+    failed: 'The form preview could not be loaded. Check your connection and refresh the page.',
+    clipped:
+      'At actual size this page does not fit on the selected paper. Choose “fit to page” to print it whole.',
+    childrenOverflow:
+      'You listed {{count}} children. Page 1 holds {{rows}}; the rest will be printed on a continuation sheet.',
+    educationOverflow:
+      '{{level}}: {{count}} schools. Page 1 holds one; the others will be printed on a continuation sheet.',
+    eligibilityOverflow:
+      'You listed {{count}} eligibilities. Page 2 holds {{rows}}; the rest will be printed on a continuation sheet (C7).',
+    workOverflow:
+      'You listed {{count}} jobs. Page 2 holds {{rows}}; the rest will be printed on a continuation sheet (C8).',
+    voluntaryOverflow:
+      'You listed {{count}} voluntary work entries. Page 3 holds {{rows}}; the rest will be printed on a continuation sheet (C9).',
+    learningOverflow:
+      'You listed {{count}} trainings. Page 3 holds {{rows}}; the rest will be printed on a continuation sheet (C10).',
+    otherOverflow:
+      '{{list}}: {{count}} items. Page 3 holds {{rows}}; the rest will be printed on a continuation sheet (C11).',
   },
   footer: {
     disclaimer:
@@ -250,9 +299,42 @@ const en = {
     body: 'The page you are looking for does not exist.',
     home: 'Go to home',
   },
+  personal: personal.personal,
+  family: family.family,
+  education: education.education,
+  eligibility: eligibility.eligibility,
+  work: work.work,
+  voluntary: voluntary.voluntary,
+  learning: learning.learning,
+  other: other.other,
+  questions: questions.questions,
+  references: references.references,
+  signature: signature.signature,
+  issues: {
+    dateInvalid: 'This is not a valid date. Use {{format}}.',
+    dateFuture: 'This date is in the future.',
+    dateOrder: 'This date is before the start date.',
+    hoursPositive: 'Enter a number of hours greater than 0.',
+    numberInvalid: 'Enter a number, e.g. {{example}}.',
+    telephoneFormat: 'Use numbers only, with the area code, e.g. (02) 8123 4567.',
+    yearInvalid: 'Use a 4-digit year, e.g. 2010.',
+    yearFuture: 'This year is in the future.',
+    yearOrder: 'This year is before the year you started.',
+    abbreviation: 'Do not abbreviate. Write in full: {{list}}.',
+    ...personal.issues,
+    ...family.issues,
+    ...education.issues,
+    ...eligibility.issues,
+    ...work.issues,
+    ...voluntary.issues,
+    ...learning.issues,
+    ...other.issues,
+    ...questions.issues,
+    ...references.issues,
+    ...signature.issues,
+  },
 };
 
 export default en;
 
-type DeepStrings<T> = { [K in keyof T]: T[K] extends string ? string : DeepStrings<T[K]> };
 export type Messages = DeepStrings<typeof en>;

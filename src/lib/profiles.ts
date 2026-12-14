@@ -38,6 +38,25 @@ export async function getAssets(profileId: string): Promise<Record<string, Blob>
   return Object.fromEntries(rows.map((r) => [r.assetId, r.blob]));
 }
 
+export async function getAsset(profileId: string, assetId: string): Promise<Blob | null> {
+  return (await getDb().assets.get(`${profileId}/${assetId}`))?.blob ?? null;
+}
+
+/** Store one asset (e.g. a new photo), replacing any with the same id. */
+export async function putAsset(profileId: string, assetId: string, blob: Blob): Promise<void> {
+  await getDb().assets.put({
+    key: `${profileId}/${assetId}`,
+    profileId,
+    assetId,
+    type: blob.type,
+    blob,
+  });
+}
+
+export async function deleteAsset(profileId: string, assetId: string): Promise<void> {
+  await getDb().assets.delete(`${profileId}/${assetId}`);
+}
+
 /** Replace all assets of a profile. */
 export async function replaceAssets(
   profileId: string,

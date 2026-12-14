@@ -1,0 +1,46 @@
+import {
+  closePreview,
+  expect,
+  expectAccessible,
+  expectNoHorizontalScroll,
+  openPreview,
+  test,
+} from './fixtures';
+
+test('the preview shows the official form with the answers filled in', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await page.getByLabel('Surname').fill('Dela Cruz');
+  await page.getByLabel('Date of birth').pressSequentially('07031990');
+  await page.getByRole('radio', { name: 'Female' }).check();
+
+  const preview = await openPreview(page);
+  await expect(preview).toHaveAccessibleName(/Page 1 of 4 of CS Form No\. 212, Revised 2026/);
+  await expect(preview).toContainText('PERSONAL DATA SHEET');
+  await expect(preview.locator('[data-value="D10:N10"]')).toHaveText('Dela Cruz');
+  await expect(preview.locator('[data-value="D13:F14"]')).toHaveText('07/03/1990');
+  await expect(preview.locator('[data-checked="Female"]')).toHaveCount(1);
+  await expectNoHorizontalScroll(page);
+  await expectAccessible(page);
+
+  await page.getByRole('button', { name: 'Next page' }).filter({ visible: true }).click();
+  await expect(preview).toHaveAccessibleName(/Page 2 of 4/);
+  await expect(preview).toContainText('CIVIL SERVICE ELIGIBILITY');
+});
+
+test('the preview follows the form version and new answers', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await page.getByLabel('Date of birth').pressSequentially('07031990');
+
+  await page.getByRole('button', { name: /Form version/ }).click();
+  await page.getByRole('menuitemradio', { name: /Revised 2017/ }).click();
+  let preview = await openPreview(page);
+  await expect(preview).toHaveAccessibleName(/Revised 2017/);
+  await expect(preview.locator('[data-value="D13:F14"]')).toHaveText('03/07/1990');
+  await closePreview(page);
+
+  await page.getByLabel('Surname').fill('Santos');
+  preview = await openPreview(page);
+  await expect(preview.locator('[data-value="D10:N10"]')).toHaveText('Santos');
+});
