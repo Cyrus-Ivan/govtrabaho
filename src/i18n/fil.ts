@@ -54,6 +54,8 @@ const fil: Messages = {
     save_download: 'I-download ang file',
     save_share: 'Ibahagi / I-save sa…',
     save_failed: 'Hindi ma-save ang file. Subukang muli o pumili ng ibang lugar.',
+    save_unsavable:
+      'Hindi ma-save ang file dahil masyadong mahaba ang ilan sa iyong mga sagot. Paikliin ang mga ito at subukang muli.',
     pass_title: 'Protektado ang file na ito',
     pass_lead: 'Ilagay ang passphrase para sa {{name}}.',
     pass_wrong: 'Mali ang passphrase. Subukang muli.',
@@ -81,6 +83,8 @@ const fil: Messages = {
     'error_wrong-passphrase': 'Mali ang passphrase.',
     error_invalid: 'May datos sa file na hindi mabasa ng GovTrabaho. Maaaring sira ito.',
     error_cancelled: 'Kinansela ang pagbukas.',
+    error_unsavable:
+      'Masyadong mahaba ang ilan sa iyong mga sagot para ma-save. Paikliin ang mga ito at subukang muli.',
     'error_save-failed': 'Hindi ma-save ang file. Subukang muli o pumili ng ibang lugar.',
     error_refresh: 'I-refresh ang pahina',
     nudge_title: 'Magtabi ng kopya ng iyong PDS',

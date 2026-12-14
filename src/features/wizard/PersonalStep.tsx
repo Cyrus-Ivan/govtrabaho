@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '@/stores/session';
 import type { PersonName } from '@/model/profile';
+import { TEXT_MAX } from '@/model/constants';
 
 function TextField({
   label,
@@ -9,12 +10,15 @@ function TextField({
   onChange,
   autoComplete,
   className,
+  maxLength = TEXT_MAX,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   autoComplete?: string;
   className?: string;
+  /** Must not exceed the schema limit for the field. */
+  maxLength?: number;
 }) {
   const id = useId();
   return (
@@ -26,6 +30,7 @@ function TextField({
         id={id}
         value={value}
         autoComplete={autoComplete}
+        maxLength={maxLength}
         onChange={(e) => onChange(e.target.value)}
         className="border-line-strong bg-surface text-strong placeholder:text-disabled focus-visible:border-line-focus min-h-12 w-full rounded-lg border px-3"
       />

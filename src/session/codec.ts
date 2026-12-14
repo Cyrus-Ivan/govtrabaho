@@ -26,7 +26,8 @@ export type FileErrorCode =
   | 'newer-version'
   | 'wrong-passphrase'
   | 'cancelled'
-  | 'invalid';
+  | 'invalid'
+  | 'unsavable';
 
 /** A file could not be opened. `code` drives the plain-language message shown to the user. */
 export class FileError extends Error {
@@ -52,12 +53,18 @@ export interface EncodeOptions {
   now?: Date;
 }
 
-/** Build a `.govtrabaho` file. Encrypts the whole plain file when a passphrase is given. */
+/**
+ * Build a `.govtrabaho` file. Encrypts the whole plain file when a passphrase is given.
+ * Throws FileError('unsavable') if the profile would not pass validation when opened again,
+ * so a backup that cannot be reopened is never written.
+ */
 export async function encodeFile(
   profile: Profile,
   assets: Record<string, FileAsset> = {},
   options: EncodeOptions = {},
 ): Promise<Blob> {
+  const check = profileSchema.safeParse(profile);
+  if (!check.success) throw new FileError('unsavable', check.error.issues[0]?.message);
   const plain: PlainFile = {
     format: FORMAT_ID,
     formatVersion: FORMAT_VERSION,

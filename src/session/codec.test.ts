@@ -1,4 +1,6 @@
+import { TEXT_MAX } from '@/model/constants';
 import { createEmptyProfile } from '@/model/profile';
+import { sha256Checksum } from './checksum';
 import { decodeFile, encodeFile, FileError, type FileErrorCode } from './codec';
 import { MAX_FILE_BYTES } from './format';
 import { migrateProfile } from './migrations';
@@ -107,10 +109,24 @@ describe('.govtrabaho codec', () => {
   });
 
   it('rejects a profile that fails validation even with a valid checksum', async () => {
-    const profile = sample() as unknown as { personal: { birthDate: string } };
-    profile.personal.birthDate = 'not a date';
-    const blob = await encodeFile(profile as never);
-    await expectCode(decodeFile(blob, noPassphrase), 'invalid');
+    const blob = await encodeFile(sample());
+    const json = JSON.parse(await blob.text());
+    json.profile.personal.birthDate = 'not a date';
+    json.checksum = await sha256Checksum({ profile: json.profile, assets: json.assets });
+    await expectCode(decodeFile(new Blob([JSON.stringify(json)]), noPassphrase), 'invalid');
+  });
+
+  it('refuses to write a file that could not be opened again', async () => {
+    const profile = sample();
+    profile.personal.name.surname = 'X'.repeat(TEXT_MAX + 1);
+    await expectCode(encodeFile(profile), 'unsavable');
+  });
+
+  it('round-trips text at the maximum length', async () => {
+    const profile = sample();
+    profile.personal.name.surname = 'X'.repeat(TEXT_MAX);
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.personal.name.surname).toHaveLength(TEXT_MAX);
   });
 });
 

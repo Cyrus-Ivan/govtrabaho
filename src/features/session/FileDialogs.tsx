@@ -7,6 +7,7 @@ import { cn } from '@/lib/cn';
 import { useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
 import { saveAs, type SaveMethod } from '@/session/actions';
+import { FileError } from '@/session/codec';
 import {
   asDownloadFile,
   canShareFile,
@@ -89,7 +90,7 @@ function SaveDialog() {
   const [confirm, setConfirm] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<'failed' | 'unsavable' | false>(false);
 
   const canPick = supportsFileSystemAccess();
   const canShare = useMemo(
@@ -120,8 +121,8 @@ function SaveDialog() {
         method,
       });
       if (ok) close();
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      setFailed(e instanceof FileError && e.code === 'unsavable' ? 'unsavable' : 'failed');
     } finally {
       setBusy(false);
     }
@@ -208,7 +209,7 @@ function SaveDialog() {
 
         {failed && (
           <p role="alert" className="text-danger-text text-sm">
-            {t('file.save_failed')}
+            {t(failed === 'unsavable' ? 'file.save_unsavable' : 'file.save_failed')}
           </p>
         )}
 
