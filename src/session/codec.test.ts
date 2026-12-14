@@ -144,6 +144,23 @@ describe('.govtrabaho codec', () => {
     expect(decoded.profile.personal).toEqual(profile.personal);
   });
 
+  it('round-trips Section II with children in order', async () => {
+    const profile = sample();
+    profile.family.spouse.na = true;
+    profile.family.children.items = [
+      { id: 'c1', fullName: 'Ben Dela Cruz', birthDate: '2012-08-15' },
+      { id: 'c2', fullName: 'Ana Dela Cruz', birthDate: '2018-02-01' },
+    ];
+    profile.family.mother = {
+      surname: 'Reyes',
+      firstName: 'Rosa',
+      middleName: '',
+      nameExtension: '',
+    };
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.family).toEqual(profile.family);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);

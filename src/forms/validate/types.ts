@@ -23,4 +23,5 @@ export type IssueCode =
   | 'zipFormat'
   | 'civilStatusOther'
   | 'dualBy'
-  | 'dualCountry';
+  | 'dualCountry'
+  | 'childName';

@@ -7,6 +7,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { cn } from '@/lib/cn';
 import { useSession } from '@/stores/session';
 import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
+import { FamilyStep } from './FamilyStep';
 import { PersonalStep } from './PersonalStep';
 import { PreviewPanel } from './PreviewPanel';
 import { SectionNav } from './SectionNav';
@@ -191,6 +192,8 @@ export function WizardPage() {
             <section className="border-line bg-surface rounded-xl border p-4 shadow-xs sm:p-6">
               {step === 'personal' ? (
                 <PersonalStep />
+              ) : step === 'family' ? (
+                <FamilyStep />
               ) : (
                 <div className="text-support flex items-start gap-3">
                   <Construction className="mt-0.5 size-5 shrink-0" aria-hidden />
