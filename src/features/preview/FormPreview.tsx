@@ -8,6 +8,7 @@ import { loadLayout, type Layout } from '@/forms/layouts';
 import { toRenderModel } from '@/forms/render/model';
 import { placePage } from '@/forms/render/placement';
 import { VERSION_INFO } from '@/forms/versions';
+import { useAssetUrls } from '@/lib/useAssetUrls';
 import { useSession } from '@/stores/session';
 import { FormPage } from './FormPage';
 
@@ -65,6 +66,10 @@ export function FormPreview() {
     () => (profile && layout ? toRenderModel(profile, layout) : null),
     [profile, layout],
   );
+  const assetUrls = useAssetUrls(profile?.id, [
+    profile?.declaration.photoAssetId,
+    profile?.declaration.signatureAssetId,
+  ]);
   if (!profile) return null;
 
   const title = VERSION_INFO[profile.meta.pdsVersion].title;
@@ -187,7 +192,12 @@ export function FormPreview() {
                   transformOrigin: '0 0',
                 }}
               >
-                <FormPage layout={layout} index={index} render={model?.pages[index]} />
+                <FormPage
+                  layout={layout}
+                  index={index}
+                  render={model?.pages[index]}
+                  assetUrls={assetUrls}
+                />
               </div>
             </div>
             {placement.clipped && (

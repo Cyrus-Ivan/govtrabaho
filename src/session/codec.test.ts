@@ -50,6 +50,25 @@ describe('.govtrabaho codec', () => {
     expect(decoded.assets['photo-1']?.data).toBe(PNG);
   });
 
+  it('round-trips the photo and e-signature together, also encrypted', async () => {
+    const profile = sample();
+    profile.declaration.signatureAssetId = 'sig-1';
+    const JPEG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+    const assets = {
+      'photo-1': { type: 'image/jpeg' as const, data: JPEG },
+      'sig-1': { type: 'image/png' as const, data: PNG },
+    };
+    for (const passphrase of [undefined, 'tama ito']) {
+      const blob = await encodeFile(profile, assets, { passphrase, iterations: 1000 });
+      const decoded = await decodeFile(blob, async () => passphrase ?? null);
+      expect(decoded.profile.declaration).toMatchObject({
+        photoAssetId: 'photo-1',
+        signatureAssetId: 'sig-1',
+      });
+      expect(decoded.assets).toEqual(assets);
+    }
+  });
+
   it('round-trips with a passphrase and retries after a wrong one', async () => {
     const profile = sample();
     const blob = await encodeFile(profile, {}, { passphrase: 'tama ito', iterations: 1000 });

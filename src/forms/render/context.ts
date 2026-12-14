@@ -21,11 +21,26 @@ export interface RenderValue {
   ref: string;
 }
 
+/** An image (photo, e-signature) placed on a page, in layout points. */
+export interface RenderImage {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Asset id in the profile's assets (IndexedDB / `.govtrabaho` file). */
+  assetId: string;
+  /** `cover` fills the box (cropping), `contain` fits inside it. */
+  fit: 'cover' | 'contain';
+  /** What the image is for, e.g. "photo" or the cell range, for tests and writers. */
+  ref: string;
+}
+
 export interface RenderPage {
   sheet: string;
   values: RenderValue[];
   /** VML ids of ticked boxes. */
   checked: string[];
+  images: RenderImage[];
 }
 
 /**
@@ -87,6 +102,14 @@ export interface RenderContext {
   ) => void;
   /** Tick a box by its printed label (labels unique on the page) or its VML id. */
   tick: (sheet: string, labelOrId: string) => void;
+  /** Place an image asset in a rectangle on a page (nothing for a null asset id). */
+  image: (
+    sheet: string,
+    box: { x: number; y: number; w: number; h: number },
+    assetId: string | null,
+    fit: RenderImage['fit'],
+    ref: string,
+  ) => void;
   page: (sheet: string) => LayoutPage | undefined;
   note: (note: RenderNote) => void;
 }
@@ -98,6 +121,7 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
     sheet: p.sheet,
     values: [],
     checked: [],
+    images: [],
   }));
   const notes: RenderNote[] = [];
   const indexOf = (sheet: string) => layout.pages.findIndex((p) => p.sheet === sheet);
@@ -150,6 +174,11 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
         (b) => b.label === labelOrId || b.id === labelOrId,
       );
       if (box) pages[index]!.checked.push(box.id);
+    },
+    image: (sheet, box, assetId, fit, ref) => {
+      const index = indexOf(sheet);
+      if (index < 0 || !assetId) return;
+      pages[index]!.images.push({ ...box, assetId, fit, ref });
     },
     page: (sheet) => layout.pages[indexOf(sheet)],
     note: (n) => notes.push(n),

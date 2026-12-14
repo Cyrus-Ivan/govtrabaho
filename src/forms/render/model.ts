@@ -6,6 +6,7 @@ import { SECTION_RENDERERS } from './sections';
 export {
   NA,
   rangeRect,
+  type RenderImage,
   type RenderNote,
   type RenderOptions,
   type RenderPage,

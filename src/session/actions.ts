@@ -1,7 +1,6 @@
 import { router } from '@/app/router';
 import { newId, profileDisplayName, type Profile } from '@/model/profile';
 import {
-  getAssets,
   getFileRecord,
   getProfile,
   putFileRecord,
@@ -19,8 +18,7 @@ import { usePrefs } from '@/stores/prefs';
 import { useSession, type FileState } from '@/stores/session';
 import { canonicalJson } from './checksum';
 import { decodeFile, encodeFile, FileError, type DecodedFile } from './codec';
-import { base64ToBytes } from './crypto';
-import { ASSET_TYPES, type AssetType, type FileAsset } from './format';
+import { assetsForFile, assetsToBlobs } from './assets';
 import {
   asDownloadFile,
   downloadFile,
@@ -33,37 +31,6 @@ import {
 
 /** Passphrases live in memory only (per tab), so Save can re-encrypt without asking again. */
 const passphrases = new Map<string, string>();
-
-// ── Assets: IndexedDB Blobs ⇄ data URLs in the file ──────────────────────────
-
-async function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function assetsForFile(profileId: string): Promise<Record<string, FileAsset>> {
-  const blobs = await getAssets(profileId);
-  const out: Record<string, FileAsset> = {};
-  for (const [id, blob] of Object.entries(blobs)) {
-    if (!(ASSET_TYPES as readonly string[]).includes(blob.type)) continue;
-    out[id] = { type: blob.type as AssetType, data: await blobToDataUrl(blob) };
-  }
-  return out;
-}
-
-/** Decoded without fetch(), which the Content-Security-Policy blocks for data: URLs. */
-function assetsToBlobs(assets: Record<string, FileAsset>): Record<string, Blob> {
-  return Object.fromEntries(
-    Object.entries(assets).map(([id, a]) => [
-      id,
-      new Blob([base64ToBytes(a.data.slice(a.data.indexOf(',') + 1))], { type: a.type }),
-    ]),
-  );
-}
 
 // ── Save ─────────────────────────────────────────────────────────────────────
 

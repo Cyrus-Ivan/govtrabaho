@@ -9,6 +9,7 @@ import learning from './fil/learning';
 import other from './fil/other';
 import questions from './fil/questions';
 import references from './fil/references';
+import signature from './fil/signature';
 
 const fil: Messages = {
   app: {
@@ -313,6 +314,7 @@ const fil: Messages = {
   other: other.other,
   questions: questions.questions,
   references: references.references,
+  signature: signature.signature,
   issues: {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
     dateFuture: 'Nasa hinaharap ang petsang ito.',
@@ -334,6 +336,7 @@ const fil: Messages = {
     ...other.issues,
     ...questions.issues,
     ...references.issues,
+    ...signature.issues,
   },
 };
 

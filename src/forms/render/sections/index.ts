@@ -9,6 +9,7 @@ import { renderWork } from './work';
 import { renderVoluntary } from './voluntary';
 import { renderQuestions } from './questions';
 import { renderReferences } from './references';
+import { renderSignature } from './signature';
 
 /** Each section's renderer, in form order. */
 export const SECTION_RENDERERS: Array<(ctx: RenderContext) => void> = [
@@ -22,4 +23,5 @@ export const SECTION_RENDERERS: Array<(ctx: RenderContext) => void> = [
   renderOther,
   renderQuestions,
   renderReferences,
+  renderSignature,
 ];

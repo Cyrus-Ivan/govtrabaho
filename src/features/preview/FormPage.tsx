@@ -258,10 +258,12 @@ function Values({
   page,
   render,
   fonts,
+  assetUrls,
 }: {
   page: LayoutPage;
   render: RenderPage;
   fonts: Layout['fonts'];
+  assetUrls: Record<string, string>;
 }) {
   const checked = new Set(render.checked);
   return (
@@ -304,18 +306,44 @@ function Values({
           <span data-value={v.ref}>{v.text}</span>
         </TextBox>
       ))}
+      {render.images.map((img) => {
+        const url = assetUrls[img.assetId];
+        return url ? (
+          <img
+            key={`${img.ref}-${img.assetId}`}
+            src={url}
+            alt=""
+            data-image={img.ref}
+            draggable={false}
+            style={{
+              position: 'absolute',
+              left: img.x,
+              top: img.y,
+              width: img.w,
+              height: img.h,
+              objectFit: img.fit,
+              maxWidth: 'none',
+            }}
+          />
+        ) : null;
+      })}
     </>
   );
 }
+
+const NO_ASSETS: Record<string, string> = {};
 
 export function FormPage({
   layout,
   index,
   render,
+  assetUrls = NO_ASSETS,
 }: {
   layout: Layout;
   index: number;
   render: RenderPage | undefined;
+  /** Object URLs of the profile's images (photo, e-signature), keyed by asset id. */
+  assetUrls?: Record<string, string>;
 }) {
   const page = layout.pages[index]!;
   return (
@@ -323,7 +351,7 @@ export function FormPage({
       style={{ position: 'relative', width: page.width, height: page.height, background: '#fff' }}
     >
       <StaticLayer page={page} fonts={layout.fonts} />
-      {render && <Values page={page} render={render} fonts={layout.fonts} />}
+      {render && <Values page={page} render={render} fonts={layout.fonts} assetUrls={assetUrls} />}
     </div>
   );
 }

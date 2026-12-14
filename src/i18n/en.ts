@@ -9,6 +9,7 @@ import learning from './en/learning';
 import other from './en/other';
 import questions from './en/questions';
 import references from './en/references';
+import signature from './en/signature';
 
 const en = {
   app: {
@@ -308,6 +309,7 @@ const en = {
   other: other.other,
   questions: questions.questions,
   references: references.references,
+  signature: signature.signature,
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
@@ -329,6 +331,7 @@ const en = {
     ...other.issues,
     ...questions.issues,
     ...references.issues,
+    ...signature.issues,
   },
 };
 
