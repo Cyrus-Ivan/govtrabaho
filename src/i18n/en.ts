@@ -4,6 +4,7 @@ import family from './en/family';
 import education from './en/education';
 import eligibility from './en/eligibility';
 import work from './en/work';
+import voluntary from './en/voluntary';
 
 const en = {
   app: {
@@ -241,6 +242,8 @@ const en = {
       'You listed {{count}} eligibilities. Page 2 holds {{rows}}; the rest will be printed on a continuation sheet (C7).',
     workOverflow:
       'You listed {{count}} jobs. Page 2 holds {{rows}}; the rest will be printed on a continuation sheet (C8).',
+    voluntaryOverflow:
+      'You listed {{count}} voluntary work entries. Page 3 holds {{rows}}; the rest will be printed on a continuation sheet (C9).',
   },
   footer: {
     disclaimer:
@@ -287,9 +290,12 @@ const en = {
   education: education.education,
   eligibility: eligibility.eligibility,
   work: work.work,
+  voluntary: voluntary.voluntary,
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
+    dateOrder: 'This date is before the start date.',
+    hoursPositive: 'Enter a number of hours greater than 0.',
     numberInvalid: 'Enter a number, e.g. {{example}}.',
     telephoneFormat: 'Use numbers only, with the area code, e.g. (02) 8123 4567.',
     yearInvalid: 'Use a 4-digit year, e.g. 2010.',
@@ -301,6 +307,7 @@ const en = {
     ...education.issues,
     ...eligibility.issues,
     ...work.issues,
+    ...voluntary.issues,
   },
 };
 

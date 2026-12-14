@@ -5,6 +5,7 @@ import { FamilyStep } from './FamilyStep';
 import { PersonalStep } from './PersonalStep';
 import type { StepId } from './steps';
 import { WorkStep } from './WorkStep';
+import { VoluntaryStep } from './VoluntaryStep';
 
 /** The form for each wizard step. Steps without an entry show the "being built" placeholder. */
 export const SECTION_COMPONENTS: Partial<Record<StepId, ComponentType>> = {
@@ -13,4 +14,5 @@ export const SECTION_COMPONENTS: Partial<Record<StepId, ComponentType>> = {
   education: EducationStep,
   eligibility: EligibilityStep,
   work: WorkStep,
+  voluntary: VoluntaryStep,
 };

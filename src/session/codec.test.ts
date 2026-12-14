@@ -242,6 +242,23 @@ describe('.govtrabaho codec', () => {
     expect(decoded.profile.work).toEqual(profile.work);
   });
 
+  it('round-trips Section VI', async () => {
+    const profile = sample();
+    profile.voluntary.items = [
+      {
+        id: 'v1',
+        organization: 'Philippine Red Cross, Bonifacio Drive, Manila',
+        from: '2020-03-07',
+        to: '2020-03-08',
+        hours: 12.5,
+        position: 'Volunteer',
+      },
+      { id: 'v2', organization: 'Gawad Kalinga', from: '', to: '', hours: null, position: '' },
+    ];
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.voluntary).toEqual(profile.voluntary);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);

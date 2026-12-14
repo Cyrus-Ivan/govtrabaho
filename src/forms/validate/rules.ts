@@ -25,3 +25,27 @@ export function issueCollector(section: string) {
       issues.push({ path: `${section}.${path}`, severity, code, ...(params ? { params } : {}) });
   return { issues, error: add('error'), warning: add('warning') };
 }
+
+/**
+ * Inclusive dates ("from"/"to", ISO or '') of a list entry: neither in the future, and "to" not
+ * before "from". `at` turns a field name into the entry's issue path.
+ */
+export function dateRangeIssues(
+  e: { from: string; to: string },
+  today: string,
+  at: (field: string) => string,
+  error: (path: string, code: IssueCode) => void,
+) {
+  if (e.from && e.from > today) error(at('from'), 'dateFuture');
+  if (e.to && e.to > today) error(at('to'), 'dateFuture');
+  else if (e.from && e.to && e.to < e.from) error(at('to'), 'dateOrder');
+}
+
+/** Number of hours, when given, must be more than zero. */
+export function hoursIssues(
+  hours: number | null,
+  path: string,
+  error: (path: string, code: IssueCode) => void,
+) {
+  if (hours !== null && !(hours > 0)) error(path, 'hoursPositive');
+}

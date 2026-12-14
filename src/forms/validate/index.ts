@@ -4,6 +4,7 @@ import { validateEligibility } from './eligibility';
 import { validateFamily } from './family';
 import { validatePersonal } from './personal';
 import { validateWork } from './work';
+import { validateVoluntary } from './voluntary';
 import type { Issue } from './types';
 
 export type { Issue, IssueCode } from './types';
@@ -15,6 +16,7 @@ export const VALIDATORS: Array<(p: Profile) => Issue[]> = [
   validateEducation,
   validateEligibility,
   validateWork,
+  validateVoluntary,
 ];
 
 /** All issues in the profile, in form order. */

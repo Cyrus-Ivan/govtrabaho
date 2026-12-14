@@ -85,6 +85,26 @@ describe('FormPreview', () => {
     expect(screen.getByText(/You listed 8 eligibilities/)).toBeInTheDocument();
   });
 
+  it('shows each note under the page it is about', async () => {
+    const { user } = setup();
+    useSession.getState().update((p) => {
+      p.voluntary.items = Array.from({ length: 8 }, (_, i) => ({
+        id: `v${i}`,
+        organization: `Org ${i}`,
+        from: '',
+        to: '',
+        hours: null,
+        position: '',
+      }));
+    });
+    await screen.findByRole('img', { name: /Page 1 of 4/ });
+    const note = /You listed 8 voluntary work entries/;
+    expect(screen.queryByText(note)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getByText(note)).toBeInTheDocument();
+  }, 15_000);
+
   it('zooms in and back to fit', async () => {
     const { user } = setup();
     await screen.findByRole('img', { name: /Page 1 of 4/ });

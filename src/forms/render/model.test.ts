@@ -8,15 +8,19 @@ import { NA, rangeRect, toRenderModel } from './model';
 
 const L2026 = layout2026 as Layout;
 const L2017 = layout2017 as Layout;
+const L2025 = layout2025 as Layout;
+const LAYOUTS = [L2026, L2025, L2017];
 
 function model(edit: (p: Profile) => void, layout = L2026, uppercase = false) {
   const p = createEmptyProfile();
   edit(p);
-  p.meta.pdsVersion = layout === L2017 ? 'pds-2017' : 'pds-2026';
+  p.meta.pdsVersion = layout === L2017 ? 'pds-2017' : layout === L2025 ? 'pds-2025' : 'pds-2026';
   return toRenderModel(p, layout, { uppercase });
 }
-const valuesOf = (m: ReturnType<typeof model>) =>
-  Object.fromEntries(m.pages[0]!.values.map((v) => [v.ref, v.text]));
+const valuesOf = (m: ReturnType<typeof model>, page = 0) =>
+  Object.fromEntries(m.pages[page]!.values.map((v) => [v.ref, v.text]));
+/** Page 3 (sheet C3). */
+const page3 = (m: ReturnType<typeof model>) => valuesOf(m, 2);
 const checkedLabels = (m: ReturnType<typeof model>, layout = L2026) =>
   m.pages[0]!.checked.map((id) => layout.pages[0]!.checkboxes.find((b) => b.id === id)!.label);
 
@@ -201,6 +205,38 @@ describe('toRenderModel', () => {
     );
     expect(v['L57']).toBeUndefined();
     expect(v['M57']).toBeUndefined();
+  });
+
+  it('fills voluntary work rows 6–12 in every version and notes the overflow', () => {
+    for (const layout of LAYOUTS) {
+      const m = model((p) => {
+        p.voluntary.items = Array.from({ length: 8 }, (_, i) => ({
+          id: `v${i}`,
+          organization: `Organization ${i + 1}`,
+          from: '2020-03-07',
+          to: '2020-03-08',
+          hours: i === 0 ? 12.5 : 8,
+          position: 'Volunteer',
+        }));
+      }, layout);
+      const v = page3(m);
+      expect(v).toMatchObject({
+        'A6:D6': 'Organization 1',
+        G6: '12.5',
+        'H6:K6': 'Volunteer',
+        'A12:D12': 'Organization 7',
+      });
+      expect(v['E6']).toBe(layout === L2017 ? '03/07/2020' : '07/03/2020');
+      expect(Object.values(v)).not.toContain('Organization 8');
+      expect(m.notes).toEqual([
+        { code: 'voluntaryOverflow', params: { count: 8, rows: 7 }, sheet: 'C3' },
+      ]);
+    }
+  });
+
+  it('writes N/A in the first voluntary work row when not applicable', () => {
+    const v = page3(model((p) => void (p.voluntary.na = true)));
+    expect(v).toEqual({ 'A6:D6': NA, E6: NA, F6: NA, G6: NA, 'H6:K6': NA });
   });
 
   it('can write everything in capital letters', () => {
