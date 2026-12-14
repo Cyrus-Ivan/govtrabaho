@@ -7,6 +7,7 @@ import work from './fil/work';
 import voluntary from './fil/voluntary';
 import learning from './fil/learning';
 import other from './fil/other';
+import questions from './fil/questions';
 
 const fil: Messages = {
   app: {
@@ -228,6 +229,10 @@ const fil: Messages = {
     moved: 'Nailipat ang {{title}} sa posisyon {{position}}.',
     sorted: 'Naayos ang listahan.',
   },
+  form: {
+    yes: 'Oo',
+    no: 'Hindi',
+  },
   preview: {
     page: 'Pahina {{n}} ng {{total}}',
     pageLabel: 'Pahina {{n}} ng {{total}} ng {{title}}, may laman na ng iyong mga sagot',
@@ -304,6 +309,7 @@ const fil: Messages = {
   voluntary: voluntary.voluntary,
   learning: learning.learning,
   other: other.other,
+  questions: questions.questions,
   issues: {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
     dateFuture: 'Nasa hinaharap ang petsang ito.',
@@ -323,6 +329,7 @@ const fil: Messages = {
     ...voluntary.issues,
     ...learning.issues,
     ...other.issues,
+    ...questions.issues,
   },
 };
 

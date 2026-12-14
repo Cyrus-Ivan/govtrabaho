@@ -14,10 +14,12 @@ Each wizard section is self-contained. To add one (e.g. `eligibility`), touch th
 
 ## Shared parts to reuse
 
-- Fields (`src/components/form/`): `TextField` (with `suggestions`), `DateField` (version date
-  order), `YearField`, `NumberField`, `ChoiceGroup`, `SelectField`, `CheckboxField`,
-  `NotApplicable`, `RepeatableList` (add/remove/move/sort, page-capacity note), `StringList`
-  (a `RepeatableList` for lists stored as plain strings, e.g. skills), `FieldSection`.
+- Fields (`src/components/form/`): `TextField` (with `suggestions`), `TextAreaField` (long text),
+  `DateField` (version date order), `YearField`, `NumberField`, `ChoiceGroup` (with optional
+  `description`), `YesNoQuestion` (a Yes/No card whose follow-up fields show after Yes),
+  `SelectField`, `CheckboxField`, `NotApplicable`, `RepeatableList` (add/remove/move/sort,
+  page-capacity note), `StringList` (a `RepeatableList` for lists stored as plain strings, e.g.
+  skills), `FieldSection`.
   Every text input needs a `maxLength` within the schema limit (`TEXT_MAX`, `LONG_TEXT_MAX`).
 - `bind(path)` from `useSectionForm` gives a field its error/warning/blur. Paths are relative to
   the section and use entry ids for list items (`${entry.id}.agency`).

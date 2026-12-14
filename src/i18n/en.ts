@@ -7,6 +7,7 @@ import work from './en/work';
 import voluntary from './en/voluntary';
 import learning from './en/learning';
 import other from './en/other';
+import questions from './en/questions';
 
 const en = {
   app: {
@@ -224,6 +225,10 @@ const en = {
     moved: '{{title}} moved to position {{position}}.',
     sorted: 'List sorted.',
   },
+  form: {
+    yes: 'Yes',
+    no: 'No',
+  },
   preview: {
     page: 'Page {{n}} of {{total}}',
     pageLabel: 'Page {{n}} of {{total}} of {{title}}, with your answers filled in',
@@ -299,6 +304,7 @@ const en = {
   voluntary: voluntary.voluntary,
   learning: learning.learning,
   other: other.other,
+  questions: questions.questions,
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
@@ -318,6 +324,7 @@ const en = {
     ...voluntary.issues,
     ...learning.issues,
     ...other.issues,
+    ...questions.issues,
   },
 };
 

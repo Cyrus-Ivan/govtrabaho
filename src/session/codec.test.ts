@@ -287,6 +287,24 @@ describe('.govtrabaho codec', () => {
     expect(decoded.profile.other).toEqual(profile.other);
   });
 
+  it('round-trips items 34–40 with their follow-ups', async () => {
+    const profile = sample();
+    const q = profile.questions;
+    q.q34a = { answer: false, details: 'Cousin, Municipal Mayor' };
+    q.q34b = { answer: true, details: 'Cousin, Municipal Mayor' };
+    q.q35b = {
+      answer: true,
+      details: 'Crim. Case No. 123',
+      dateFiled: '2020-01-15',
+      caseStatus: 'Dismissed',
+    };
+    q.q39 = { answer: true, details: '', country: 'Canada' };
+    q.q40b = { answer: true, details: '', idNumber: 'PWD-123' };
+    q.q40c = { answer: false, details: '' };
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.questions).toEqual(profile.questions);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);

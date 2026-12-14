@@ -10,6 +10,8 @@ export interface Choice<T extends string> {
 export interface ChoiceGroupProps<T extends string> {
   legend: ReactNode;
   item?: string;
+  /** Plain-language explanation shown under the legend, before the options. */
+  description?: ReactNode;
   hint?: ReactNode;
   error?: string;
   warning?: string;
@@ -29,6 +31,7 @@ export interface ChoiceGroupProps<T extends string> {
 export function ChoiceGroup<T extends string>({
   legend,
   item,
+  description,
   hint,
   error,
   warning,
@@ -41,10 +44,15 @@ export function ChoiceGroup<T extends string>({
 }: ChoiceGroupProps<T>) {
   const name = useId();
   const noteId = `${name}-note`;
+  const descriptionId = `${name}-description`;
+  const describedBy =
+    [description ? descriptionId : '', hasNote({ error, warning, hint }) ? noteId : '']
+      .filter(Boolean)
+      .join(' ') || undefined;
   return (
     <fieldset
       className={className}
-      aria-describedby={hasNote({ error, warning, hint }) ? noteId : undefined}
+      aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlur?.();
@@ -58,6 +66,11 @@ export function ChoiceGroup<T extends string>({
         )}
         {legend}
       </legend>
+      {description && (
+        <p id={descriptionId} className="text-support mb-3 text-sm">
+          {description}
+        </p>
+      )}
       <div
         className={cn('grid gap-2', columns === 3 ? 'grid-cols-2 @md:grid-cols-3' : 'grid-cols-2')}
       >

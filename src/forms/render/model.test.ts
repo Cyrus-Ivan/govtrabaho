@@ -3,18 +3,25 @@ import layout2025 from '@/forms/layouts/pds-2025.json';
 import layout2026 from '@/forms/layouts/pds-2026.json';
 import type { Layout } from '@/forms/layouts/types';
 import type { PdsVersionId } from '@/forms/versions';
-import { createEmptyProfile, type Profile, type WorkEntry } from '@/model/profile';
+import { createEmptyProfile, QUESTION_IDS, type Profile, type WorkEntry } from '@/model/profile';
 import { NA, rangeRect, toRenderModel } from './model';
+import { questionBoxes } from './sections/questions';
 
 const L2026 = layout2026 as Layout;
-const L2017 = layout2017 as Layout;
 const L2025 = layout2025 as Layout;
+const L2017 = layout2017 as Layout;
+/** Every layout, for checks that hold in all versions. */
 const LAYOUTS = [L2026, L2025, L2017];
+const VERSIONED_LAYOUTS: Array<[PdsVersionId, Layout]> = [
+  ['pds-2026', L2026],
+  ['pds-2025', L2025],
+  ['pds-2017', L2017],
+];
 
 function model(edit: (p: Profile) => void, layout = L2026, uppercase = false) {
   const p = createEmptyProfile();
   edit(p);
-  p.meta.pdsVersion = layout === L2017 ? 'pds-2017' : layout === L2025 ? 'pds-2025' : 'pds-2026';
+  p.meta.pdsVersion = VERSIONED_LAYOUTS.find(([, l]) => l === layout)![0];
   return toRenderModel(p, layout, { uppercase });
 }
 const valuesOf = (m: ReturnType<typeof model>, page = 0) =>
@@ -530,5 +537,88 @@ describe('toRenderModel, page 2 (C2)', () => {
     expect(m.notes).toEqual([
       { code: 'workOverflow', params: { count: 30, rows: 28 }, sheet: 'C2' },
     ]);
+  });
+});
+
+describe('items 34–40 (page 4)', () => {
+  /** YES/NO box ids per question, checked by hand against each workbook (the same in all three). */
+  const BOXES = {
+    q34a: ['s4097', 's4098'],
+    q34b: ['s4099', 's4100'],
+    q35a: ['s4101', 's4102'],
+    q35b: ['s4103', 's4104'],
+    q36: ['s4105', 's4106'],
+    q37: ['s4107', 's4108'],
+    q38a: ['s4122', 's4123'],
+    q38b: ['s4124', 's4125'],
+    q39: ['s4109', 's4110'],
+    q40a: ['s4111', 's4114'],
+    q40b: ['s4112', 's4115'],
+    q40c: ['s4113', 's4116'],
+  };
+
+  it.each(VERSIONED_LAYOUTS)('finds each question’s YES and NO boxes (%s)', (_, layout) => {
+    const map = questionBoxes(layout.pages[3]!);
+    expect(map).not.toBeNull();
+    for (const q of QUESTION_IDS) expect([map![q].yes, map![q].no]).toEqual(BOXES[q]);
+  });
+
+  it.each(VERSIONED_LAYOUTS)(
+    'ticks YES or NO and leaves unanswered questions blank (%s)',
+    (_, layout) => {
+      const m = model((p) => {
+        p.questions.q34a.answer = false;
+        p.questions.q35b.answer = true;
+        p.questions.q40c.answer = false;
+      }, layout);
+      expect(m.pages[3]!.checked.sort()).toEqual(
+        [BOXES.q34a[1], BOXES.q35b[0], BOXES.q40c[1]].sort(),
+      );
+    },
+  );
+
+  it.each(VERSIONED_LAYOUTS)('prints the follow-up of Yes answers only (%s)', (version, layout) => {
+    const m = model((p) => {
+      const q = p.questions;
+      q.q34a = { answer: false, details: 'Uncle, Mayor' };
+      q.q34b = { answer: true, details: 'Uncle, Mayor' };
+      q.q35a = { answer: true, details: 'Simple neglect of duty, 2015' };
+      q.q35b = {
+        answer: true,
+        details: 'Crim. Case No. 123',
+        dateFiled: '2020-01-15',
+        caseStatus: 'Dismissed',
+      };
+      q.q36 = { answer: false, details: 'not printed' };
+      q.q37 = { answer: true, details: 'Resigned, ABC Corp., 2019' };
+      q.q38a = { answer: true, details: 'Councilor, 2025' };
+      q.q38b = { answer: true, details: 'March 2025' };
+      q.q39 = { answer: true, details: '', country: 'Canada' };
+      q.q40a = { answer: true, details: 'Ifugao' };
+      q.q40b = { answer: true, details: '', idNumber: 'PWD-123' };
+      q.q40c = { answer: true, details: '', idNumber: 'SP-456' };
+    }, layout);
+    expect(valuesOf(m, 3)).toEqual({
+      'I11:L11': 'Uncle, Mayor',
+      'I15:L15': 'Simple neglect of duty, 2015',
+      'K19:L19': 'Crim. Case No. 123',
+      'J20:L20': version === 'pds-2017' ? '01/15/2020' : '15/01/2020',
+      'J21:L21': 'Dismissed',
+      'I29:L29': 'Resigned, ABC Corp., 2019',
+      'K32:L32': 'Councilor, 2025',
+      'K35:L35': 'March 2025',
+      'I39:L39': 'Canada',
+      L44: 'Ifugao',
+      L46: 'PWD-123',
+      L48: 'SP-456',
+    });
+  });
+
+  it('prints both item 34 details when a and b differ', () => {
+    const m = model((p) => {
+      p.questions.q34a = { answer: true, details: 'Father, Director' };
+      p.questions.q34b = { answer: true, details: 'Cousin, Mayor' };
+    });
+    expect(valuesOf(m, 3)['I11:L11']).toBe('Father, Director; Cousin, Mayor');
   });
 });
