@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { parseDecimal } from '@/lib/numbers';
 import { Field, inputClass } from './Field';
+import { useDraftValue } from './useDraftValue';
 
 export interface NumberFieldProps {
   label: ReactNode;
@@ -30,46 +31,33 @@ export function NumberField({
   error,
   ...field
 }: NumberFieldProps) {
-  const [text, setText] = useState(() => (value === null ? '' : String(value)));
-  const [synced, setSynced] = useState(value);
-  const [showInvalid, setShowInvalid] = useState(false);
-
-  if (synced !== value) {
-    setSynced(value);
-    const typed = parseDecimal(text);
-    if (!(typed === value || (Number.isNaN(typed) && value === null))) {
-      setText(value === null ? '' : String(value));
-      setShowInvalid(false);
-    }
-  }
-
-  const change = (next: string) => {
-    setText(next);
-    const n = parseDecimal(next);
-    if (n === null || !Number.isNaN(n)) {
-      setShowInvalid(false);
-      if (n !== value) onChange(n);
-    } else if (value !== null) {
-      onChange(null);
-    }
-  };
+  const draft = useDraftValue<number | null>({
+    value,
+    empty: null,
+    format: (n) => (n === null ? '' : String(n)),
+    parse: (text) => {
+      const n = parseDecimal(text);
+      return Number.isNaN(n) ? { ok: false } : { ok: true, value: n };
+    },
+    onChange,
+  });
 
   return (
-    <Field {...field} error={showInvalid ? invalidMessage : error}>
+    <Field {...field} error={draft.invalid ? invalidMessage : error}>
       {({ id, describedBy, invalid }) => (
         <div className="relative">
           <input
             id={id}
-            value={text}
+            value={draft.text}
             inputMode="decimal"
             autoComplete="off"
             placeholder={placeholder}
             maxLength={8}
             aria-describedby={describedBy}
             aria-invalid={invalid || undefined}
-            onChange={(e) => change(e.target.value)}
+            onChange={(e) => draft.change(e.target.value)}
             onBlur={() => {
-              setShowInvalid(Number.isNaN(parseDecimal(text)));
+              draft.blur();
               onBlur?.();
             }}
             className={`${inputClass} ${unit ? 'pr-12' : ''}`}

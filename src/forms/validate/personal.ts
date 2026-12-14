@@ -1,6 +1,19 @@
 import type { Profile } from '@/model/profile';
 import { todayIso } from '@/lib/dates';
+import { digitsOnly, filled, isEmail, isPhMobile, isTelephone, issueCollector } from './rules';
 import type { Issue } from './types';
+
+export type PersonalIssueCode =
+  | 'heightRange'
+  | 'weightRange'
+  | 'mobileFormat'
+  | 'emailFormat'
+  | 'digits16'
+  | 'tinFormat'
+  | 'zipFormat'
+  | 'civilStatusOther'
+  | 'dualBy'
+  | 'dualCountry';
 
 /**
  * Section I checks (plan §5.7 layers 1–2): formats and cross-field rules. Empty fields are not
@@ -8,16 +21,13 @@ import type { Issue } from './types';
  */
 export function validatePersonal(p: Profile, today: string = todayIso()): Issue[] {
   const x = p.personal;
-  const issues: Issue[] = [];
-  const error = (path: string, code: Issue['code']) =>
-    issues.push({ path: `personal.${path}`, severity: 'error', code });
-  const digits = (s: string) => s.replace(/[\s-]/g, '');
+  const { issues, error } = issueCollector('personal');
 
   if (x.birthDate && x.birthDate > today) error('birthDate', 'dateFuture');
   if (x.heightM !== null && (x.heightM < 0.5 || x.heightM > 2.5)) error('heightM', 'heightRange');
   if (x.weightKg !== null && (x.weightKg < 2 || x.weightKg > 300)) error('weightKg', 'weightRange');
 
-  if (x.civilStatus === 'other' && !x.civilStatusOther.trim())
+  if (x.civilStatus === 'other' && !filled(x.civilStatusOther))
     error('civilStatusOther', 'civilStatusOther');
 
   if (x.citizenship.type === 'dual') {
@@ -25,8 +35,9 @@ export function validatePersonal(p: Profile, today: string = todayIso()): Issue[
     if (!x.citizenship.country) error('citizenship.country', 'dualCountry');
   }
 
-  if (x.ids.philsys && !/^\d{16}$/.test(digits(x.ids.philsys))) error('ids.philsys', 'digits16');
-  if (x.ids.tin && !/^\d{9}(\d{3})?$/.test(digits(x.ids.tin))) error('ids.tin', 'tinFormat');
+  if (x.ids.philsys && !/^\d{16}$/.test(digitsOnly(x.ids.philsys)))
+    error('ids.philsys', 'digits16');
+  if (x.ids.tin && !/^\d{9}(\d{3})?$/.test(digitsOnly(x.ids.tin))) error('ids.tin', 'tinFormat');
 
   for (const key of ['residentialAddress', 'permanentAddress'] as const) {
     if (key === 'permanentAddress' && x.permanentSameAsResidential) continue;
@@ -34,12 +45,9 @@ export function validatePersonal(p: Profile, today: string = todayIso()): Issue[
     if (zip && !/^\d{4}$/.test(zip)) error(`${key}.zipCode`, 'zipFormat');
   }
 
-  const mobile = digits(x.mobile);
-  if (mobile && !/^(09\d{9}|\+639\d{9})$/.test(mobile)) error('mobile', 'mobileFormat');
-  if (x.telephone.trim() && !/^[\d\s()+-]{7,20}$/.test(x.telephone.trim()))
-    error('telephone', 'telephoneFormat');
-  if (x.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email.trim()))
-    error('email', 'emailFormat');
+  if (filled(x.mobile) && !isPhMobile(x.mobile)) error('mobile', 'mobileFormat');
+  if (filled(x.telephone) && !isTelephone(x.telephone)) error('telephone', 'telephoneFormat');
+  if (filled(x.email) && !isEmail(x.email)) error('email', 'emailFormat');
 
   return issues;
 }

@@ -1,0 +1,156 @@
+import type { Layout, LayoutPage } from '@/forms/layouts/types';
+import { filled } from '@/forms/validate/rules';
+import { VERSION_INFO, type PdsVersionId } from '@/forms/versions';
+import { formatDate } from '@/lib/dates';
+import type { Profile } from '@/model/profile';
+import type { Target } from './target';
+
+/** A value placed on a page, in layout points (see `Layout`). */
+export interface RenderValue {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  text: string;
+  /** Index into `Layout.fonts`. */
+  font: number;
+  h_align: 'left' | 'center' | 'right' | 'justify';
+  v_align: 'top' | 'center' | 'bottom';
+  wrap: boolean;
+  /** The cell's reference, for tests and the Excel writer. */
+  ref: string;
+}
+
+export interface RenderPage {
+  sheet: string;
+  values: RenderValue[];
+  /** VML ids of ticked boxes. */
+  checked: string[];
+}
+
+/**
+ * Something the user should know about the printout, e.g. entries that go to a continuation
+ * sheet. `code` is a message key under `preview.`; `labels` are message keys translated and
+ * passed to the message along with `params`.
+ */
+export interface RenderNote {
+  code: string;
+  params?: Record<string, string | number>;
+  labels?: Record<string, string>;
+}
+
+export interface RenderOptions {
+  /** Write every value in capital letters (FR-1.9). */
+  uppercase?: boolean;
+}
+
+export const NA = 'N/A';
+
+/** Rectangle covering a cell range on a page, from the layout's column and row geometry. */
+export function rangeRect(page: LayoutPage, range: string) {
+  const [a, b = a] = range.split(':') as [string, string?];
+  const split = (ref: string) => {
+    const m = /^([A-Z]+)(\d+)$/.exec(ref);
+    if (!m) throw new Error(`Bad reference ${ref}`);
+    return { col: m[1]!, row: Number(m[2]) };
+  };
+  const p = split(a);
+  const q = split(b!);
+  const c1 = page.columns.find((c) => c.name === p.col);
+  const c2 = page.columns.find((c) => c.name === q.col);
+  const r1 = page.rows.find((r) => r.n === p.row);
+  const r2 = page.rows.find((r) => r.n === q.row);
+  if (!c1 || !c2 || !r1 || !r2) throw new Error(`Range ${range} is not on page ${page.sheet}`);
+  return { x: c1.x, y: r1.y, w: c2.x + c2.w - c1.x, h: r2.y + r2.h - r1.y };
+}
+
+/** What a section renderer gets: the profile and helpers that place values on the pages. */
+export interface RenderContext {
+  profile: Profile;
+  layout: Layout;
+  version: PdsVersionId;
+  /** An ISO date in the version's format ('' stays ''). */
+  date: (iso: string) => string;
+  /** Write a value into a cell or range (nothing for blank values). */
+  put: (target: Target, value: string | null | undefined) => void;
+  /** Blank optional items print N/A once their part of the form has been started. */
+  putOrNa: (target: Target, value: string, started: boolean) => void;
+  /** Write a value into a rectangle that is not a cell (e.g. a dropdown control). */
+  putAt: (
+    sheet: string,
+    box: { x: number; y: number; w: number; h: number },
+    text: string,
+    fontFromRef: string,
+    ref: string,
+  ) => void;
+  /** Tick a box by its printed label (labels unique on the page) or its VML id. */
+  tick: (sheet: string, labelOrId: string) => void;
+  page: (sheet: string) => LayoutPage | undefined;
+  note: (note: RenderNote) => void;
+}
+
+export function createContext(profile: Profile, layout: Layout, options: RenderOptions) {
+  const version = profile.meta.pdsVersion;
+  const format = VERSION_INFO[version].dateFormat;
+  const pages: RenderPage[] = layout.pages.map((p) => ({
+    sheet: p.sheet,
+    values: [],
+    checked: [],
+  }));
+  const notes: RenderNote[] = [];
+  const indexOf = (sheet: string) => layout.pages.findIndex((p) => p.sheet === sheet);
+  const fontOf = (page: LayoutPage, ref: string) =>
+    page.cells.find((c) => c.ref === ref)?.font ?? 0;
+  const case_ = (text: string) => (options.uppercase ? text.toUpperCase() : text);
+
+  const put: RenderContext['put'] = (target, value) => {
+    if (!filled(value)) return;
+    const index = indexOf(target.sheet);
+    const page = layout.pages[index];
+    if (!page) return;
+    const first = target.ref.split(':')[0]!;
+    const cell = page.cells.find((c) => c.ref === first);
+    pages[index]!.values.push({
+      ...rangeRect(page, target.ref),
+      text: case_(value.trim()),
+      font: fontOf(page, target.fontFrom ?? first),
+      h_align: target.h ?? (cell?.align?.h === 'center' ? 'center' : (cell?.align?.h ?? 'left')),
+      v_align: target.v ?? 'center',
+      wrap: !!cell?.align?.wrap,
+      ref: target.ref,
+    });
+  };
+
+  const ctx: RenderContext = {
+    profile,
+    layout,
+    version,
+    date: (iso) => formatDate(iso, format),
+    put,
+    putOrNa: (target, value, started) => put(target, filled(value) ? value : started ? NA : ''),
+    putAt: (sheet, box, text, fontFromRef, ref) => {
+      const index = indexOf(sheet);
+      const page = layout.pages[index];
+      if (!page || !filled(text)) return;
+      pages[index]!.values.push({
+        ...box,
+        text: case_(text.trim()),
+        font: fontOf(page, fontFromRef),
+        h_align: 'center',
+        v_align: 'center',
+        wrap: false,
+        ref,
+      });
+    },
+    tick: (sheet, labelOrId) => {
+      const index = indexOf(sheet);
+      const box = layout.pages[index]?.checkboxes.find(
+        (b) => b.label === labelOrId || b.id === labelOrId,
+      );
+      if (box) pages[index]!.checked.push(box.id);
+    },
+    page: (sheet) => layout.pages[indexOf(sheet)],
+    note: (n) => notes.push(n),
+  };
+  return { ctx, pages, notes };
+}

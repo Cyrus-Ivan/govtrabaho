@@ -1,0 +1,12 @@
+import type { ComponentType } from 'react';
+import { EducationStep } from './EducationStep';
+import { FamilyStep } from './FamilyStep';
+import { PersonalStep } from './PersonalStep';
+import type { StepId } from './steps';
+
+/** The form for each wizard step. Steps without an entry show the "being built" placeholder. */
+export const SECTION_COMPONENTS: Partial<Record<StepId, ComponentType>> = {
+  personal: PersonalStep,
+  family: FamilyStep,
+  education: EducationStep,
+};

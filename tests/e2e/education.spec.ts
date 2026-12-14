@@ -1,7 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, expectNoHorizontalScroll, test } from './fixtures';
-
-const width = (page: Page) => page.viewportSize()?.width ?? 0;
+import { expect, expectAccessible, expectNoHorizontalScroll, openPreview, test } from './fixtures';
 
 async function openEducation(page: Page) {
   await page.goto('/');
@@ -72,9 +70,7 @@ test('fill out Section III, keep it after reload, and see it in the preview', as
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 
-  if (width(page) < 640) await page.getByRole('tab', { name: 'Preview' }).click();
-  else if (width(page) < 1280) await page.getByRole('button', { name: 'Preview' }).click();
-  const preview = page.getByTestId('preview-page').filter({ visible: true });
+  const preview = await openPreview(page);
   await expect(preview.locator('[data-value="D54:F54"]')).toHaveText('Rizal Elementary School');
   await expect(preview.locator('[data-value="L57"]')).toHaveText('72 units');
   await expect(preview.locator('[data-value="D56:F56"]')).toHaveText('N/A');

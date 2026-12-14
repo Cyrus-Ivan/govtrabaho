@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckboxField } from '@/components/form/CheckboxField';
 import { ChoiceGroup } from '@/components/form/ChoiceGroup';
@@ -12,8 +11,7 @@ import { BLOOD_TYPES, bloodTypeLabel, personalIdFields, sexLabelKey } from '@/fo
 import { validatePersonal } from '@/forms/validate/personal';
 import { VERSION_INFO } from '@/forms/versions';
 import type { Address, Profile } from '@/model/profile';
-import { useSession } from '@/stores/session';
-import { useFieldIssues } from './useFieldIssues';
+import { useSectionForm } from './useSectionForm';
 
 type Personal = Profile['personal'];
 
@@ -31,11 +29,7 @@ const ADDRESS_PARTS = [
 /** PDS Section I: Personal Information (items 1–21). */
 export function PersonalStep() {
   const { t } = useTranslation();
-  const profile = useSession((s) => s.profile);
-  const update = useSession((s) => s.update);
-
-  const issues = useMemo(() => (profile ? validatePersonal(profile) : []), [profile]);
-  const { bind } = useFieldIssues(issues, 'personal.');
+  const { profile, update, bind } = useSectionForm(validatePersonal, 'personal');
   if (!profile) return null;
 
   const x = profile.personal;

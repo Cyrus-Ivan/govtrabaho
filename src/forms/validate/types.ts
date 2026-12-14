@@ -1,3 +1,7 @@
+import type { EducationIssueCode } from './education';
+import type { FamilyIssueCode } from './family';
+import type { PersonalIssueCode } from './personal';
+
 /**
  * A problem found in the profile (plan §5.7). Issues never block typing or autosave; they are shown
  * next to the field once it has been touched, and later on the Review screen (FR-4.1).
@@ -8,25 +12,13 @@ export interface Issue {
   severity: 'error' | 'warning';
   /** Message key under `issues.` in the translations. */
   code: IssueCode;
+  /** Values for the message, e.g. the abbreviations found. */
+  params?: Record<string, string>;
 }
 
-export type IssueCode =
-  | 'dateInvalid'
-  | 'dateFuture'
-  | 'heightRange'
-  | 'weightRange'
-  | 'mobileFormat'
-  | 'telephoneFormat'
-  | 'emailFormat'
-  | 'digits16'
-  | 'tinFormat'
-  | 'zipFormat'
-  | 'civilStatusOther'
-  | 'dualBy'
-  | 'dualCountry'
-  | 'childName'
-  | 'schoolName'
-  | 'yearFuture'
-  | 'yearOrder'
-  | 'educationOutcome'
-  | 'educationBothOutcomes';
+/** Codes used by more than one section (messages in src/i18n/en.ts `issues`). */
+export type CommonIssueCode =
+  'dateInvalid' | 'dateFuture' | 'telephoneFormat' | 'yearFuture' | 'yearOrder' | 'abbreviation';
+
+/** Each section declares its own codes (messages in src/i18n/en/<section>.ts `issues`). */
+export type IssueCode = CommonIssueCode | PersonalIssueCode | FamilyIssueCode | EducationIssueCode;

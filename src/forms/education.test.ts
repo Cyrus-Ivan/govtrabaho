@@ -40,9 +40,14 @@ describe('validateEducation', () => {
         }),
       ),
     ).toEqual([]);
-    expect(check(entry('b', 'college', { school: 'UP', highestLevelUnits: '72 units' }))).toEqual(
-      [],
-    );
+    expect(
+      check(
+        entry('b', 'college', {
+          school: 'University of the Philippines',
+          highestLevelUnits: '72 units',
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it('flags a missing school name, future and out-of-order years', () => {
@@ -62,18 +67,30 @@ describe('validateEducation', () => {
       'education.a.yearGraduated:yearFuture:error',
     ]);
     expect(
-      check(entry('a', 'college', { school: 'UP', fromYear: '2010', yearGraduated: '2008' })),
+      check(
+        entry('a', 'college', {
+          school: 'University of the Philippines',
+          fromYear: '2010',
+          yearGraduated: '2008',
+        }),
+      ),
     ).toEqual(['education.a.yearGraduated:yearOrder:error']);
   });
 
+  it('warns about abbreviated school names', () => {
+    expect(check(entry('a', 'college', { school: 'UP Diliman', yearGraduated: '2010' }))).toEqual([
+      'education.a.school:abbreviation:warning',
+    ]);
+  });
+
   it('warns when the outcome is missing or contradictory', () => {
-    expect(check(entry('a', 'college', { school: 'UP' }))).toEqual([
+    expect(check(entry('a', 'college', { school: 'University of the Philippines' }))).toEqual([
       'education.a.yearGraduated:educationOutcome:warning',
     ]);
     expect(
       check(
         entry('a', 'college', {
-          school: 'UP',
+          school: 'University of the Philippines',
           yearGraduated: '2010',
           highestLevelUnits: '72 units',
         }),

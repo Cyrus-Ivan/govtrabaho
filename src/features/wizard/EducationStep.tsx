@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FieldSection } from '@/components/form/FieldSection';
 import { RepeatableList } from '@/components/form/RepeatableList';
@@ -15,16 +14,12 @@ import {
 } from '@/forms/education';
 import { validateEducation } from '@/forms/validate/education';
 import { newId, type EducationEntry } from '@/model/profile';
-import { useSession } from '@/stores/session';
-import { useFieldIssues } from './useFieldIssues';
+import { useSectionForm } from './useSectionForm';
 
 /** PDS Section III: Educational Background (item 26), one group per level. */
 export function EducationStep() {
   const { t } = useTranslation();
-  const profile = useSession((s) => s.profile);
-  const update = useSession((s) => s.update);
-  const issues = useMemo(() => (profile ? validateEducation(profile) : []), [profile]);
-  const { bind } = useFieldIssues(issues, 'education.');
+  const { profile, update, bind } = useSectionForm(validateEducation, 'education');
   if (!profile) return null;
 
   const setLevel = (level: EducationLevel) => (entries: EducationEntry[]) =>

@@ -1,19 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, expectNoHorizontalScroll, test } from './fixtures';
-
-const isNarrow = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
-
-async function aboutYouProgress(page: Page): Promise<string | null> {
-  if (isNarrow(page)) await page.getByRole('button', { name: /Part 1 of 5/ }).click();
-  const nav = isNarrow(page)
-    ? page.getByRole('dialog', { name: 'Sections' })
-    : page.getByRole('navigation', { name: 'Sections' });
-  const value = await nav
-    .getByRole('progressbar', { name: /About you/ })
-    .getAttribute('aria-valuenow');
-  if (isNarrow(page)) await page.keyboard.press('Escape');
-  return value;
-}
+import { expect, expectAccessible, expectNoHorizontalScroll, partProgress, test } from './fixtures';
 
 /** Fills every item the form needs in Section I (PDS 2026). */
 async function fillSection(page: Page) {
@@ -49,7 +35,7 @@ test('fill out all of Section I, keep it after reload, and complete its progress
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');
   await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   // Personal information is complete (100%); About you averages it with Family (0%).
-  expect(await aboutYouProgress(page)).toBe('50');
+  expect(await partProgress(page, 'About you', 1)).toBe('50');
 
   await page.reload();
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');

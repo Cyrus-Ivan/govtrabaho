@@ -1,7 +1,4 @@
-import type { Page } from '@playwright/test';
-import { expect, expectAccessible, expectNoHorizontalScroll, test } from './fixtures';
-
-const isNarrow = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
+import { expect, expectAccessible, expectNoHorizontalScroll, isNarrow, test } from './fixtures';
 
 test('landing page renders, fits the screen, and is accessible', async ({ page }) => {
   await page.goto('/');

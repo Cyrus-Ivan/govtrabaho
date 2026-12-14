@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Field, inputClass } from './Field';
+import { useDraftValue } from './useDraftValue';
 
 export interface YearFieldProps {
   label: ReactNode;
@@ -28,42 +29,31 @@ export function YearField({
   error,
   ...field
 }: YearFieldProps) {
-  const [text, setText] = useState(value);
-  const [synced, setSynced] = useState(value);
-  const [showInvalid, setShowInvalid] = useState(false);
-
-  if (synced !== value) {
-    setSynced(value);
-    const typed = /^\d{4}$/.test(text) ? text : '';
-    if (typed !== value) {
-      setText(value);
-      setShowInvalid(false);
-    }
-  }
-
-  const change = (raw: string) => {
-    const next = raw.replace(/\D/g, '').slice(0, 4);
-    setText(next);
-    const year = next.length === 4 ? next : '';
-    if (year) setShowInvalid(false);
-    if (year !== value) onChange(year);
-  };
+  const draft = useDraftValue({
+    value,
+    empty: '',
+    format: (year) => year,
+    parse: (text) =>
+      text === '' || /^\d{4}$/.test(text) ? { ok: true, value: text } : { ok: false },
+    onChange,
+    normalize: (next) => next.replace(/\D/g, '').slice(0, 4),
+  });
 
   return (
-    <Field {...field} error={showInvalid ? invalidMessage : error}>
+    <Field {...field} error={draft.invalid ? invalidMessage : error}>
       {({ id, describedBy, invalid }) => (
         <input
           id={id}
-          value={text}
+          value={draft.text}
           inputMode="numeric"
           autoComplete="off"
           placeholder="yyyy"
           maxLength={4}
           aria-describedby={describedBy}
           aria-invalid={invalid || undefined}
-          onChange={(e) => change(e.target.value)}
+          onChange={(e) => draft.change(e.target.value)}
           onBlur={() => {
-            setShowInvalid(text.length > 0 && text.length < 4);
+            draft.blur();
             onBlur?.();
           }}
           className={`${inputClass} font-mono`}
