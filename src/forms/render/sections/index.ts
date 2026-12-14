@@ -8,6 +8,7 @@ import { renderPersonal } from './personal';
 import { renderWork } from './work';
 import { renderVoluntary } from './voluntary';
 import { renderQuestions } from './questions';
+import { renderReferences } from './references';
 
 /** Each section's renderer, in form order. */
 export const SECTION_RENDERERS: Array<(ctx: RenderContext) => void> = [
@@ -20,4 +21,5 @@ export const SECTION_RENDERERS: Array<(ctx: RenderContext) => void> = [
   renderLearning,
   renderOther,
   renderQuestions,
+  renderReferences,
 ];

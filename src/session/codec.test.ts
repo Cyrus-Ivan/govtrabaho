@@ -305,6 +305,25 @@ describe('.govtrabaho codec', () => {
     expect(decoded.profile.questions).toEqual(profile.questions);
   });
 
+  it('round-trips references, the government ID and the date accomplished', async () => {
+    const profile = sample();
+    profile.references = [
+      { name: 'Maria L. Santos', address: 'Quezon City', contact: '0917 123 4567' },
+      { name: 'Jose Rizal', address: 'Calamba, Laguna', contact: 'jose@example.com' },
+      { name: '', address: '', contact: '' },
+    ];
+    profile.declaration.governmentId = {
+      type: 'Passport',
+      number: 'P1234567A',
+      issuedDate: '2020-01-15',
+      issuedPlace: 'DFA Manila',
+    };
+    profile.declaration.dateAccomplished = '2026-12-01';
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.references).toEqual(profile.references);
+    expect(decoded.profile.declaration).toEqual(profile.declaration);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);
