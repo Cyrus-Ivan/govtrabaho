@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DateField } from '@/components/form/DateField';
 import { FieldSection } from '@/components/form/FieldSection';
@@ -9,8 +8,7 @@ import { CHILDREN_ROWS_ON_PAGE, sortChildrenByBirthDate } from '@/forms/family';
 import { validateFamily } from '@/forms/validate/family';
 import { VERSION_INFO } from '@/forms/versions';
 import { newId, type PersonName, type Profile } from '@/model/profile';
-import { useSession } from '@/stores/session';
-import { useFieldIssues } from './useFieldIssues';
+import { useSectionForm } from './useSectionForm';
 
 type Family = Profile['family'];
 
@@ -63,10 +61,7 @@ function NameFields({
 /** PDS Section II: Family Background (items 22–25). */
 export function FamilyStep() {
   const { t } = useTranslation();
-  const profile = useSession((s) => s.profile);
-  const update = useSession((s) => s.update);
-  const issues = useMemo(() => (profile ? validateFamily(profile) : []), [profile]);
-  const { bind } = useFieldIssues(issues, 'family.');
+  const { profile, update, bind } = useSectionForm(validateFamily, 'family');
   if (!profile) return null;
 
   const f = profile.family;

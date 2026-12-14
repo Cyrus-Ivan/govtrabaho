@@ -194,17 +194,14 @@ export function FormPreview() {
               <p className="text-warning-text mt-3 text-center text-sm">{t('preview.clipped')}</p>
             )}
             {index === 0 &&
-              model?.notes.map((n) => (
-                <p
-                  key={n.code === 'educationOverflow' ? `${n.code}-${n.level}` : n.code}
-                  className="text-support mt-3 text-center text-sm"
-                >
-                  {n.code === 'childrenOverflow'
-                    ? t('preview.childrenOverflow', { count: n.count, rows: n.rows })
-                    : t('preview.educationOverflow', {
-                        count: n.count,
-                        level: t(`education.level_${n.level}`),
-                      })}
+              model?.notes.map((n, i) => (
+                <p key={i} className="text-support mt-3 text-center text-sm">
+                  {t(`preview.${n.code}` as never, {
+                    ...n.params,
+                    ...Object.fromEntries(
+                      Object.entries(n.labels ?? {}).map(([k, key]) => [k, t(key as never)]),
+                    ),
+                  })}
                 </p>
               ))}
           </>

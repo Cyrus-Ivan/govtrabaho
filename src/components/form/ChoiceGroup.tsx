@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { FieldNote, hasNote } from './FieldNote';
 
 export interface Choice<T extends string> {
   value: T;
@@ -43,7 +44,7 @@ export function ChoiceGroup<T extends string>({
   return (
     <fieldset
       className={className}
-      aria-describedby={error || warning || hint ? noteId : undefined}
+      aria-describedby={hasNote({ error, warning, hint }) ? noteId : undefined}
       aria-invalid={error ? true : undefined}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlur?.();
@@ -83,17 +84,7 @@ export function ChoiceGroup<T extends string>({
           </label>
         ))}
       </div>
-      {(error || warning || hint) && (
-        <p
-          id={noteId}
-          className={cn(
-            'mt-1.5 text-sm',
-            error ? 'text-danger-text' : warning ? 'text-warning-text' : 'text-support',
-          )}
-        >
-          {error ?? warning ?? hint}
-        </p>
-      )}
+      <FieldNote id={noteId} error={error} warning={warning} hint={hint} />
     </fieldset>
   );
 }

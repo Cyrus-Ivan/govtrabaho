@@ -115,7 +115,7 @@ describe('toRenderModel', () => {
     expect(v['I48:L48']).toBe('Child 12');
     expect(v['M48:N48']).toBe('02/01/2015');
     expect(Object.values(v)).not.toContain('Child 13');
-    expect(m.notes).toEqual([{ code: 'childrenOverflow', count: 14, rows: 12 }]);
+    expect(m.notes).toEqual([{ code: 'childrenOverflow', params: { count: 14, rows: 12 } }]);
   });
 
   it('fills one row per education level, N/A for empty levels, and notes extra schools', () => {
@@ -172,7 +172,11 @@ describe('toRenderModel', () => {
       'D58:F58': NA,
     });
     expect(Object.values(v)).not.toContain('Ateneo de Manila University');
-    expect(m.notes).toContainEqual({ code: 'educationOverflow', level: 'college', count: 2 });
+    expect(m.notes).toContainEqual({
+      code: 'educationOverflow',
+      params: { count: 2 },
+      labels: { level: 'education.level_college' },
+    });
   });
 
   it('leaves both outcome cells blank when neither is given', () => {

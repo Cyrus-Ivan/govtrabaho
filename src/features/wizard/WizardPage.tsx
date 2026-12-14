@@ -7,9 +7,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { cn } from '@/lib/cn';
 import { useSession } from '@/stores/session';
 import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
-import { EducationStep } from './EducationStep';
-import { FamilyStep } from './FamilyStep';
-import { PersonalStep } from './PersonalStep';
+import { SECTION_COMPONENTS } from './sections';
 import { PreviewPanel } from './PreviewPanel';
 import { SectionNav } from './SectionNav';
 import { overallProgress } from './progress';
@@ -63,6 +61,7 @@ export function WizardPage() {
   const group = groupOf(step);
   const groupIndex = GROUPS.indexOf(group);
   const overall = Math.round(overallProgress(profile) * 100);
+  const Section = SECTION_COMPONENTS[step];
 
   const go = (id: StepId) => {
     setMobileView('form');
@@ -204,12 +203,8 @@ export function WizardPage() {
             </header>
 
             <section className="border-line bg-surface rounded-xl border p-4 shadow-xs sm:p-6">
-              {step === 'personal' ? (
-                <PersonalStep />
-              ) : step === 'family' ? (
-                <FamilyStep />
-              ) : step === 'education' ? (
-                <EducationStep />
+              {Section ? (
+                <Section />
               ) : (
                 <div className="text-support flex items-start gap-3">
                   <Construction className="mt-0.5 size-5 shrink-0" aria-hidden />

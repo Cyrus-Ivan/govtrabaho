@@ -17,7 +17,7 @@ export function useFieldIssues(issues: Issue[], prefix = '') {
 
   const messageFor = (path: string, severity: Issue['severity']) => {
     const issue = issues.find((i) => i.path === path && i.severity === severity);
-    return issue && touched.has(path) ? t(`issues.${issue.code}`) : undefined;
+    return issue && touched.has(path) ? t(`issues.${issue.code}`, issue.params ?? {}) : undefined;
   };
 
   /** `error`, `warning`, and `onBlur` props for the field bound to `<prefix><path>`. */

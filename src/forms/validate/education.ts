@@ -1,18 +1,20 @@
 import type { Profile } from '@/model/profile';
+import { abbreviationWarnings } from './abbreviations';
+import { filled, issueCollector } from './rules';
 import type { Issue } from './types';
+
+export type EducationIssueCode = 'schoolName' | 'educationOutcome' | 'educationBothOutcomes';
 
 /**
  * Section III checks. Entries are addressed by id so issues follow an entry when it moves.
  * Years are already 4 digits (the field only stores complete years).
  */
 export function validateEducation(p: Profile, now: Date = new Date()): Issue[] {
-  const issues: Issue[] = [];
+  const { issues, error, warning } = issueCollector('education');
   const thisYear = String(now.getFullYear());
-  const add = (id: string, field: string, code: Issue['code'], severity: Issue['severity']) =>
-    issues.push({ path: `education.${id}.${field}`, severity, code });
-  const filled = (s: string) => s.trim().length > 0;
 
   for (const e of p.education) {
+    const at = (field: string) => `${e.id}.${field}`;
     const started = [
       e.school,
       e.degree,
@@ -23,18 +25,18 @@ export function validateEducation(p: Profile, now: Date = new Date()): Issue[] {
       e.honors,
     ].some(filled);
     if (!started) continue;
-    if (!filled(e.school)) add(e.id, 'school', 'schoolName', 'error');
-    if (e.fromYear && e.fromYear > thisYear) add(e.id, 'fromYear', 'yearFuture', 'error');
-    if (e.fromYear && e.toYear && e.toYear < e.fromYear) add(e.id, 'toYear', 'yearOrder', 'error');
+    if (!filled(e.school)) error(at('school'), 'schoolName');
+    if (e.fromYear && e.fromYear > thisYear) error(at('fromYear'), 'yearFuture');
+    if (e.fromYear && e.toYear && e.toYear < e.fromYear) error(at('toYear'), 'yearOrder');
     if (e.yearGraduated) {
-      if (e.yearGraduated > thisYear) add(e.id, 'yearGraduated', 'yearFuture', 'error');
-      else if (e.fromYear && e.yearGraduated < e.fromYear)
-        add(e.id, 'yearGraduated', 'yearOrder', 'error');
+      if (e.yearGraduated > thisYear) error(at('yearGraduated'), 'yearFuture');
+      else if (e.fromYear && e.yearGraduated < e.fromYear) error(at('yearGraduated'), 'yearOrder');
     }
     if (filled(e.school) && !e.yearGraduated && !filled(e.highestLevelUnits))
-      add(e.id, 'yearGraduated', 'educationOutcome', 'warning');
+      warning(at('yearGraduated'), 'educationOutcome');
     if (e.yearGraduated && filled(e.highestLevelUnits))
-      add(e.id, 'highestLevelUnits', 'educationBothOutcomes', 'warning');
+      warning(at('highestLevelUnits'), 'educationBothOutcomes');
+    abbreviationWarnings(e.school, at('school'), warning);
   }
   return issues;
 }

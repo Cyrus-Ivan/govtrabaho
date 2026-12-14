@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { cn } from '@/lib/cn';
+import { FieldNote, hasNote } from './FieldNote';
 
 export const inputClass =
   'min-h-12 w-full rounded-lg border border-line-strong bg-surface px-3 text-strong placeholder:text-disabled focus-visible:border-line-focus aria-[invalid=true]:border-danger';
@@ -27,8 +27,7 @@ export interface FieldProps {
 export function Field({ label, item, hint, error, warning, className, children }: FieldProps) {
   const id = useId();
   const noteId = `${id}-note`;
-  const note = error ?? warning ?? hint;
-  const describedBy = note ? noteId : undefined;
+  const describedBy = hasNote({ error, warning, hint }) ? noteId : undefined;
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
@@ -40,17 +39,7 @@ export function Field({ label, item, hint, error, warning, className, children }
         {label}
       </label>
       {children({ id, describedBy, invalid: !!error })}
-      {note && (
-        <p
-          id={noteId}
-          className={cn(
-            'mt-1.5 text-sm',
-            error ? 'text-danger-text' : warning ? 'text-warning-text' : 'text-support',
-          )}
-        >
-          {note}
-        </p>
-      )}
+      <FieldNote id={noteId} error={error} warning={warning} hint={hint} />
     </div>
   );
 }

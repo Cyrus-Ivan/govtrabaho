@@ -1,27 +1,11 @@
-import type { Locator, Page } from '@playwright/test';
-import { expect, expectAccessible, expectNoHorizontalScroll, test } from './fixtures';
-
-const width = (page: Page) => page.viewportSize()?.width ?? 0;
-
-/**
- * Opens the preview the way each screen size shows it (plan §6.3): a tab on phones, a slide-over
- * from 640 to 1279 px, and a side panel from 1280 px. Returns the preview's page element.
- */
-async function openPreview(page: Page): Promise<Locator> {
-  if (width(page) < 640) {
-    await page.getByRole('tab', { name: 'Preview' }).click();
-  } else if (width(page) < 1280) {
-    await page.getByRole('button', { name: 'Preview' }).click();
-  }
-  const preview = page.getByTestId('preview-page').filter({ visible: true });
-  await expect(preview).toBeVisible();
-  return preview;
-}
-
-async function closePreview(page: Page) {
-  if (width(page) < 640) await page.getByRole('tab', { name: 'Form' }).click();
-  else if (width(page) < 1280) await page.keyboard.press('Escape');
-}
+import {
+  closePreview,
+  expect,
+  expectAccessible,
+  expectNoHorizontalScroll,
+  openPreview,
+  test,
+} from './fixtures';
 
 test('the preview shows the official form with the answers filled in', async ({ page }) => {
   await page.goto('/');

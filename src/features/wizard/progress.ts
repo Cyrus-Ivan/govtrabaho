@@ -1,5 +1,6 @@
 import type { Profile } from '@/model/profile';
 import { QUESTION_IDS } from '@/model/constants';
+import { filled } from '@/forms/validate/rules';
 import { GROUPS, type GroupId, type StepId } from './steps';
 
 /**
@@ -7,7 +8,6 @@ import { GROUPS, type GroupId, type StepId } from './steps';
  * were marked "N/A"). Optional fields such as middle name, e-mail, and ID numbers are not counted.
  * `null` means the section has nothing to fill in (Review), so it is left out of group progress.
  */
-const filled = (s: string | null | undefined) => !!s && s.trim().length > 0;
 const ratio = (checks: boolean[]) =>
   checks.length === 0 ? 1 : checks.filter(Boolean).length / checks.length;
 const listOrNa = (section: { na: boolean; items: unknown[] }) =>
