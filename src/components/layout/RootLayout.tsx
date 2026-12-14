@@ -1,13 +1,20 @@
 import { Outlet, useRouterState } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AppBar } from './AppBar';
 import { Footer } from './Footer';
 import { InfoStrip } from './InfoStrip';
+import { SiteHeader } from './SiteHeader';
 import { FileLayer } from '@/features/session/FileLayer';
 
+/**
+ * App shell. Public pages get the site header and footer. The tools under /pds (documents page and
+ * editor) bring their own header, like a document app.
+ */
 export function RootLayout() {
   const { t } = useTranslation();
-  const inWizard = useRouterState({ select: (s) => s.location.pathname.startsWith('/pds') });
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const inTool = pathname === '/pds' || pathname.startsWith('/pds/');
+  // The landing page puts the footer inside its last full-screen section.
+  const onLanding = pathname === '/';
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -16,12 +23,16 @@ export function RootLayout() {
       >
         {t('app.skipToContent')}
       </a>
-      <InfoStrip />
-      <AppBar />
+      {!inTool && (
+        <>
+          <SiteHeader />
+          {onLanding && <InfoStrip />}
+        </>
+      )}
       <div id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         <Outlet />
       </div>
-      {!inWizard && <Footer />}
+      {!inTool && !onLanding && <Footer />}
       <FileLayer />
     </div>
   );

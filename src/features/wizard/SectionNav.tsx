@@ -99,6 +99,7 @@ export function SectionNav({ current, onNavigate }: SectionNavProps) {
   const { t } = useTranslation();
   const baseId = useId();
   const profile = useSession((s) => s.profile);
+  const docId = profile?.id ?? '';
   const currentGroup = groupOf(current).id;
   // The part being worked on is open by default; the user's own clicks override that.
   const [toggled, setToggled] = useState<Partial<Record<GroupId, boolean>>>({});
@@ -182,8 +183,8 @@ export function SectionNav({ current, onNavigate }: SectionNavProps) {
                     return (
                       <li key={step}>
                         <Link
-                          to="/pds/$step"
-                          params={{ step }}
+                          to="/pds/d/$docId/$step"
+                          params={{ docId, step }}
                           onClick={onNavigate}
                           aria-current={active ? 'step' : undefined}
                           className={cn(

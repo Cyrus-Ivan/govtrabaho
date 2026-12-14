@@ -93,7 +93,7 @@ describe('session store: file state', () => {
     expect(s.fileDirty).toBe(false);
   });
 
-  it('switches between PDS on this device', async () => {
+  it('switches between PDS in this browser', async () => {
     const first = await useSession.getState().startNew();
     const second = await useSession.getState().startNew();
     expect(useSession.getState().profile?.id).toBe(second.id);

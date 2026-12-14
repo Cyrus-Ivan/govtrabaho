@@ -2,7 +2,7 @@
   "name": "govtrabaho",
   "private": true,
   "version": "0.2.1",
-  "description": "Free, open-source, privacy-first builder for the Philippine Personal Data Sheet (CS Form No. 212) and Work Experience Sheet.",
+  "description": "Free, open-source, privacy-first tools for applying to Philippine government jobs, starting with a Personal Data Sheet (CS Form No. 212) and Work Experience Sheet builder.",
   "license": "MIT",
   "author": "Cyrus Ivan H. Cruz",
   "repository": {

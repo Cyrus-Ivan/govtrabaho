@@ -52,19 +52,21 @@ Old files must always open:
 
 ## Pull requests
 
-Read **[BRANCHING.md](BRANCHING.md)** first. In short:
-
 1. Branch from **`staging`** (the default branch) with a prefix: `feature/`, `fix/`, `docs/` or `chore/`.
 2. Keep PRs focused. Include tests for behaviour changes. Run `npm run verify` before opening the PR.
 3. Open the pull request **into `staging`**. The quick CI tier must pass, and we squash-merge it.
 4. `main` is production. Only release pull requests from `staging` (and hotfixes) go there.
+
+CI runs on pull requests only: into `staging`, the quick tier (checks plus e2e on a phone and a desktop
+screen size); into `main`, the full tier (e2e on all 6 screen sizes with accessibility checks). Feature-branch
+pushes do not run CI, so run `npm run verify` locally.
 
 ## Deployment
 
 The site is a static build hosted on **Cloudflare Workers** (static assets, free plan). Cloudflare's Git
 integration builds and deploys it directly from this repository. **There is no deploy workflow in GitHub
 Actions and no deploy secrets in GitHub.** GitHub Actions only runs CI (`.github/workflows/ci-staging.yml`
-and `ci-release.yml`; see [BRANCHING.md](BRANCHING.md#ci-what-runs-where)).
+and `ci-release.yml`; see [Pull requests](#pull-requests)).
 
 How it works:
 

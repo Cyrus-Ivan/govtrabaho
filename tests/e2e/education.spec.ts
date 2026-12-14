@@ -1,9 +1,15 @@
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, expectNoHorizontalScroll, openPreview, test } from './fixtures';
+import {
+  expect,
+  expectAccessible,
+  expectNoHorizontalScroll,
+  openPreview,
+  test,
+  startBlankPds,
+} from './fixtures';
 
 async function openEducation(page: Page) {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
   await page.getByRole('button', { name: 'Save & continue' }).click();
   await page.getByRole('button', { name: 'Save & continue' }).click();
   await expect(
@@ -59,7 +65,7 @@ test('fill out Section III, keep it after reload, and see it in the preview', as
     to: '2008',
     units: '72 units',
   });
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
 
   await page.reload();
   const college = page.getByRole('region', { name: 'College', exact: true });

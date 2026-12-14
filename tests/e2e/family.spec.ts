@@ -1,9 +1,15 @@
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, expectNoHorizontalScroll, partProgress, test } from './fixtures';
+import {
+  expect,
+  expectAccessible,
+  expectNoHorizontalScroll,
+  partProgress,
+  test,
+  startBlankPds,
+} from './fixtures';
 
 async function openFamily(page: Page) {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
   await page.getByRole('button', { name: 'Save & continue' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Family background' })).toBeVisible();
 }
@@ -32,7 +38,7 @@ test('fill out Section II with children, keep it after reload, and complete its 
   await mother.getByLabel('First name').fill('Rosa');
   await expect(mother.getByLabel(/Name extension/)).toHaveCount(0);
 
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
   // Family complete (100%), Personal empty (0%) → About you 50%.
   expect(await partProgress(page, 'About you', 1)).toBe('50');
 

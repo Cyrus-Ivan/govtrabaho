@@ -1,121 +1,207 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useEffect } from 'react';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowRight,
-  FileStack,
-  FolderOpen,
-  HeartHandshake,
-  Lock,
-  Save,
-  Smartphone,
-} from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { ArrowRight, HeartHandshake, Lock, MousePointerClick, ShieldCheck } from 'lucide-react';
+import { Footer } from '@/components/layout/Footer';
 import { buttonClasses } from '@/components/ui/buttonStyles';
-import { useSession } from '@/stores/session';
-import { requestOpen } from '@/stores/fileUi';
+import { FaqItem, faqList } from '@/features/pages/FaqItem';
 import { profileDisplayName } from '@/model/profile';
+import { useSession } from '@/stores/session';
 
+/** The few that matter most, so the section fits on one screen. */
+const FEATURES = [
+  { icon: MousePointerClick, key: 'easy' },
+  { icon: HeartHandshake, key: 'free' },
+  { icon: Lock, key: 'private' },
+] as const;
+
+/** The most asked questions; the help page has all of them. */
+const FAQ = ['version', 'saving', 'device', 'clear', 'passphrase'] as const;
+
+/** Each section fills the screen below the header and snaps into place (see app.css). */
+const section = 'snap-section flex flex-col justify-center';
+const inner = 'container-page py-6 sm:py-10';
+/** Compact on phones so both hero buttons fit on one row. */
+const heroButton = 'px-3 text-sm sm:min-h-12 sm:px-6 sm:text-lg';
+const link = 'text-link font-medium underline underline-offset-4';
+
+/**
+ * GovTrabaho's front page, one full-screen section at a time: the hero, the PDS & WES Builder,
+ * how it works, help, privacy, and about.
+ */
 export function LandingPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const profile = useSession((s) => s.profile);
-  const startNew = useSession((s) => s.startNew);
 
-  const start = async () => {
-    await startNew();
-    await navigate({ to: '/pds/$step', params: { step: 'personal' } });
-  };
-
-  const values = [
-    { icon: HeartHandshake, title: t('landing.free'), body: t('landing.freeBody') },
-    { icon: Lock, title: t('landing.private'), body: t('landing.privateBody') },
-    { icon: FileStack, title: t('landing.versions'), body: t('landing.versionsBody') },
-    { icon: Smartphone, title: t('landing.mobile'), body: t('landing.mobileBody') },
-  ];
+  // Snap scrolling applies to this page only.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add('snap-page');
+    return () => root.classList.remove('snap-page');
+  }, []);
 
   return (
     <main>
-      <section className="from-kapwa-brand-900 to-kapwa-brand-700 dark:from-kapwa-brand-950 dark:to-kapwa-gray-950 bg-gradient-to-b text-white">
-        <div className="container-page grid gap-6 py-12 sm:py-16 lg:py-24">
-          <h1 className="max-w-3xl text-[clamp(1.875rem,5vw,3.25rem)] leading-tight font-bold tracking-tight">
+      <section
+        id="home"
+        aria-labelledby="home-title"
+        className="snap-section-first from-kapwa-brand-900 to-kapwa-brand-700 dark:from-kapwa-brand-950 dark:to-kapwa-gray-950 flex flex-col justify-center bg-gradient-to-b text-white"
+      >
+        <div className={`${inner} grid grid-cols-[minmax(0,1fr)] gap-5`}>
+          <h1
+            id="home-title"
+            className="max-w-3xl text-[clamp(1.875rem,5vw,3.5rem)] leading-tight font-bold tracking-tight"
+          >
             {t('landing.title')}
           </h1>
-          <p className="max-w-2xl text-base text-white/85 sm:text-lg">{t('landing.lead')}</p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            {profile ? (
-              <>
-                <Link
-                  to="/pds/$step"
-                  params={{ step: 'personal' }}
-                  className={buttonClasses(
-                    'primary',
-                    'lg',
-                    '!text-kapwa-brand-900 hover:!bg-kapwa-brand-50 bg-white',
-                  )}
-                >
-                  {t('landing.continueNamed', { name: profileDisplayName(profile) })}
-                  <ArrowRight className="size-5" aria-hidden />
-                </Link>
-                <Button
-                  size="lg"
-                  variant="ghost"
-                  className="text-white hover:bg-white/10"
-                  onClick={start}
-                >
-                  {t('landing.start')}
-                </Button>
-              </>
-            ) : (
-              <Button
-                size="lg"
-                className="!text-kapwa-brand-900 hover:!bg-kapwa-brand-50 bg-white"
-                onClick={start}
-                rightIcon={<ArrowRight className="size-5" aria-hidden />}
-              >
-                {t('landing.start')}
-              </Button>
-            )}
-            <Button
-              size="lg"
-              variant="ghost"
-              className="border border-white/40 text-white hover:bg-white/10"
-              onClick={() => requestOpen()}
-              leftIcon={<FolderOpen className="size-5" aria-hidden />}
+          <p className="max-w-2xl text-white/85 sm:text-lg">{t('landing.lead')}</p>
+          <div className="flex items-center gap-2 pt-2 sm:gap-3">
+            <Link
+              to="/pds"
+              className={buttonClasses(
+                'primary',
+                'md',
+                `${heroButton} !text-kapwa-brand-900 hover:!bg-kapwa-brand-50 shrink-0 bg-white`,
+              )}
             >
-              {t('landing.open')}
-            </Button>
+              {t('landing.openBuilder')}
+              <ArrowRight className="size-5" aria-hidden />
+            </Link>
+            {profile && (
+              <Link
+                to="/pds/d/$docId/$step"
+                params={{ docId: profile.id, step: 'personal' }}
+                className={buttonClasses(
+                  'ghost',
+                  'md',
+                  `${heroButton} min-w-0 border border-white/40 text-white hover:bg-white/10`,
+                )}
+              >
+                <span className="truncate">
+                  {t('landing.continueNamed', {
+                    name: profileDisplayName(profile, t('file.untitled')),
+                  })}
+                </span>
+              </Link>
+            )}
           </div>
         </div>
       </section>
 
-      <section className="container-page py-12 sm:py-16" aria-labelledby="values-title">
-        <h2 id="values-title" className="mb-6 text-2xl font-bold">
-          {t('landing.valuesTitle')}
-        </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {values.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="border-line bg-surface rounded-xl border p-5 shadow-xs">
-              <Icon className="text-brand-text mb-3 size-7" aria-hidden />
-              <h3 className="mb-1 font-semibold">{title}</h3>
-              <p className="text-support text-sm">{body}</p>
-            </li>
-          ))}
-        </ul>
+      <section id="builder" aria-labelledby="builder-title" className={section}>
+        <div className={inner}>
+          <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <h2 id="builder-title" className="mb-2 text-2xl font-bold sm:text-3xl">
+                {t('landing.featuresTitle')}
+              </h2>
+              <p className="text-support text-sm sm:text-lg">{t('landing.featuresLead')}</p>
+            </div>
+            <Link
+              to="/pds"
+              className={buttonClasses('primary', 'md', 'shrink-0 self-start sm:self-auto')}
+            >
+              {t('landing.openBuilder')}
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+          <ul className="grid gap-2.5 sm:grid-cols-3 sm:gap-4">
+            {FEATURES.map(({ icon: Icon, key }) => (
+              <li
+                key={key}
+                className="border-line bg-surface rounded-xl border p-3 shadow-xs sm:p-4"
+              >
+                <Icon className="text-brand-text mb-1.5 size-5 sm:mb-2 sm:size-6" aria-hidden />
+                <h3 className="mb-1 font-semibold">{t(`landing.${key}`)}</h3>
+                <p className="text-support text-sm">{t(`landing.${key}Body`)}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      <section className="container-page grid gap-4 pb-16 md:grid-cols-2">
-        <article className="border-line bg-surface rounded-xl border p-6">
-          <h2 className="mb-2 text-lg font-bold">{t('landing.versionTitle')}</h2>
-          <p className="text-support">{t('landing.versionBody')}</p>
-        </article>
-        <article className="border-line bg-surface rounded-xl border p-6">
-          <h2 className="mb-2 flex items-center gap-2 text-lg font-bold">
-            <Save className="text-brand-text size-5" aria-hidden />
-            {t('landing.savingTitle')}
+      <section
+        id="how"
+        aria-labelledby="how-title"
+        className={`${section} bg-surface border-line border-y`}
+      >
+        <div className={inner}>
+          <p className="text-brand-text mb-1 text-sm font-semibold">{t('landing.featuresTitle')}</p>
+          <h2 id="how-title" className="mb-10 text-2xl font-bold sm:text-3xl">
+            {t('landing.howTitle')}
           </h2>
-          <p className="text-support">{t('landing.savingBody')}</p>
-        </article>
+          <ol className="grid gap-8 md:grid-cols-3">
+            {(['how1', 'how2', 'how3'] as const).map((key, i) => (
+              <li key={key} className="flex gap-4">
+                <span
+                  className="bg-brand grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold text-white"
+                  aria-hidden
+                >
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="mb-1 text-lg font-semibold">{t(`landing.${key}`)}</h3>
+                  <p className="text-support">{t(`landing.${key}Body`)}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
+
+      <section id="help" aria-labelledby="help-title" className={section}>
+        <div className={`${inner} max-w-3xl`}>
+          <h2 id="help-title" className="mb-2 text-2xl font-bold sm:text-3xl">
+            {t('landing.helpTitle')}
+          </h2>
+          <p className="text-support mb-6 sm:text-lg">{t('landing.helpLead')}</p>
+          <div className={`${faqList} mb-6`}>
+            {FAQ.map((key) => (
+              <FaqItem
+                key={key}
+                question={t(`help.faq.${key}.q`)}
+                answer={t(`help.faq.${key}.a`)}
+              />
+            ))}
+          </div>
+          <Link to="/help" className={link}>
+            {t('landing.moreHelp')}
+          </Link>
+        </div>
+      </section>
+
+      <section
+        id="privacy"
+        aria-labelledby="privacy-title"
+        className={`${section} bg-surface border-line border-y`}
+      >
+        <div className={`${inner} max-w-3xl`}>
+          <ShieldCheck className="text-brand-text mb-4 size-12" aria-hidden />
+          <h2 id="privacy-title" className="mb-3 text-2xl font-bold sm:text-3xl">
+            {t('landing.privacyTitle')}
+          </h2>
+          <p className="text-support mb-6 sm:text-lg">{t('landing.privacyBody')}</p>
+          <Link to="/privacy" className={link}>
+            {t('landing.privacyLink')}
+          </Link>
+        </div>
+      </section>
+
+      {/* The last screen also holds the footer, so it never shows half a section. */}
+      <div id="about" className="snap-section flex flex-col">
+        <section aria-labelledby="about-title" className="flex flex-1 flex-col justify-center">
+          <div className={`${inner} max-w-3xl`}>
+            <h2 id="about-title" className="mb-3 text-2xl font-bold sm:text-3xl">
+              {t('landing.aboutTitle')}
+            </h2>
+            <p className="text-support mb-6 sm:text-lg">{t('landing.aboutBody')}</p>
+            <Link to="/about" className={link}>
+              {t('landing.aboutLink')}
+            </Link>
+          </div>
+        </section>
+        <Footer />
+      </div>
     </main>
   );
 }

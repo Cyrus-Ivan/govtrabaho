@@ -6,6 +6,7 @@ import {
   openPreview,
   startAt,
   test,
+  switchVersion,
 } from './fixtures';
 
 async function openLearning(page: Page) {
@@ -62,7 +63,7 @@ test('fill out Section VII, sort it, keep it after reload, and see it in the pre
   await expect(page.getByLabel('Title of L&D intervention / training program').first()).toHaveValue(
     'Leadership and Management Program',
   );
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
 
   await page.reload();
   await expect(page.getByLabel('Title of L&D intervention / training program')).toHaveCount(2);
@@ -82,8 +83,7 @@ test('fill out Section VII, sort it, keep it after reload, and see it in the pre
 
 test('the 2017 form starts one row lower; not applicable prints N/A', async ({ page }) => {
   await openLearning(page);
-  await page.getByRole('button', { name: /Form version/ }).click();
-  await page.getByRole('menuitemradio', { name: /Revised 2017/ }).click();
+  await switchVersion(page, /Revised 2017/);
   await addTraining(page, {
     title: 'Orientation by DILG',
     from: '05012024',

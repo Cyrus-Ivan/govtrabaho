@@ -27,12 +27,15 @@ interface SessionState {
   /** When the profile first had unsaved file changes (drives the gentle save reminder). */
   dirtySince: number | null;
   init: () => Promise<void>;
-  startNew: () => Promise<Profile>;
+  /** Create, store and activate an empty document (Revised 2026 unless a version is given). */
+  startNew: (version?: PdsVersionId) => Promise<Profile>;
   /** Make a stored profile the active one. */
   load: (profile: Profile, file: FileState | null) => void;
   switchProfile: (id: string) => Promise<boolean>;
   update: (recipe: (draft: Profile) => void) => void;
   setPdsVersion: (version: PdsVersionId) => void;
+  /** Rename the active document (empty means: named after the applicant). */
+  setLabel: (label: string) => void;
   markFileSaved: (file: FileState) => void;
   flush: () => Promise<void>;
   reset: () => void;
@@ -45,6 +48,8 @@ const repo = () => import('@/lib/profiles');
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 let persistRequested = false;
+/** Bumped whenever the active document changes, so an older, slower switch cannot win. */
+let activation = 0;
 
 export function isFileDirty(profile: Profile, file: FileState | null): boolean {
   return !file || profile.meta.updatedAt > file.profileUpdatedAt;
@@ -112,21 +117,30 @@ export const useSession = create<SessionState>((set, get) => {
     dirtySince: null,
 
     async init() {
+      const ticket = activation;
       const { getProfile, listProfiles } = await repo();
       const { lastProfileId } = loadPrefs();
       let profile = lastProfileId ? await getProfile(lastProfileId) : null;
       if (!profile) profile = (await listProfiles())[0] ?? null;
+      const file = profile ? await readFileState(profile.id) : null;
+      // A document was created or opened while this was loading; keep that one.
+      if (ticket !== activation) return;
       if (!profile) {
         set({ status: 'ready', profile: null, saveState: 'idle', lastSavedAt: null });
         return;
       }
-      activate(profile, await readFileState(profile.id));
+      activate(profile, file);
     },
 
-    async startNew() {
+    async startNew(version) {
       await get().flush();
+      activation++;
       const profile = createEmptyProfile();
       profile.meta.paper = structuredClone(loadPrefs().paper);
+      if (version) {
+        profile.meta.pdsVersion = version;
+        profile.meta.wesVersion = VERSION_INFO[version].wes ?? profile.meta.wesVersion;
+      }
       set({ profile, status: 'ready', file: null, fileDirty: true, dirtySince: Date.now() });
       updatePrefs({ lastProfileId: profile.id });
       await persist();
@@ -138,15 +152,20 @@ export const useSession = create<SessionState>((set, get) => {
         clearTimeout(timer);
         timer = null;
       }
+      activation++;
       activate(profile, file);
     },
 
     async switchProfile(id) {
+      const ticket = ++activation;
       await get().flush();
       const { getProfile } = await repo();
       const profile = await getProfile(id);
       if (!profile) return false;
-      activate(profile, await readFileState(id));
+      const file = await readFileState(id);
+      // Another document was activated meanwhile; leave it alone.
+      if (ticket !== activation) return true;
+      activate(profile, file);
       return true;
     },
 
@@ -172,6 +191,14 @@ export const useSession = create<SessionState>((set, get) => {
       });
     },
 
+    setLabel(label) {
+      const next = label.trim();
+      if (next === get().profile?.meta.label) return;
+      get().update((p) => {
+        p.meta.label = next;
+      });
+    },
+
     markFileSaved(file) {
       const { profile } = get();
       const dirty = profile ? isFileDirty(profile, file) : false;
@@ -189,6 +216,7 @@ export const useSession = create<SessionState>((set, get) => {
     reset() {
       if (timer) clearTimeout(timer);
       timer = null;
+      activation++;
       set({
         status: 'ready',
         profile: null,

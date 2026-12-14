@@ -179,7 +179,7 @@ export async function openBlob(
     const incoming = decoded.profile;
     const local = await getProfile(incoming.id);
 
-    let choice: 'file' | 'device' | 'copy' = 'file';
+    let choice: 'file' | 'browser' | 'copy' = 'file';
     if (
       local &&
       canonicalJson(local) !== canonicalJson(incoming) &&
@@ -207,6 +207,7 @@ export async function openBlob(
       ...(handle ? { handle } : {}),
     };
     const blobs = assetsToBlobs(decoded.assets);
+    let openedId = incoming.id;
 
     if (choice === 'file') {
       await saveProfile(incoming);
@@ -214,8 +215,8 @@ export async function openBlob(
       await putFileRecord(fileRecord);
       if (decoded.encrypted && lastPassphrase) passphrases.set(incoming.id, lastPassphrase);
       useSession.getState().load(incoming, fileState);
-    } else if (choice === 'device' && local) {
-      // Keep this device's newer version, linked to the file (so it shows as "not saved to the file").
+    } else if (choice === 'browser' && local) {
+      // Keep this browser's newer version, linked to the file (so it shows as "not saved to the file").
       await putFileRecord(fileRecord);
       if (decoded.encrypted && lastPassphrase) passphrases.set(incoming.id, lastPassphrase);
       useSession.getState().load(local, fileState);
@@ -229,8 +230,12 @@ export async function openBlob(
       await saveProfile(copy);
       await replaceAssets(copy.id, blobs);
       useSession.getState().load(copy, null);
+      openedId = copy.id;
     }
-    await router.navigate({ to: '/pds/$step', params: { step: 'personal' } });
+    await router.navigate({
+      to: '/pds/d/$docId/$step',
+      params: { docId: openedId, step: 'personal' },
+    });
   } finally {
     useFileUi.getState().setBusy(false);
   }

@@ -39,7 +39,7 @@ test('fill out Section VIII, keep it after reload, and see it in the preview', a
   await field(page, 'Recognition 1').fill(
     'Outstanding Barangay Health Worker, Department of Health, 2022',
   );
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
 
   await page.reload();
   await expect(field(page, 'Skill or hobby 1')).toHaveValue('Playing the guitar');

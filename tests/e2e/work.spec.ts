@@ -7,6 +7,7 @@ import {
   openPreview,
   startAt,
   test,
+  switchVersion,
 } from './fixtures';
 
 async function openWork(page: Page) {
@@ -48,7 +49,7 @@ test('fill out Section V, keep it after reload, and see it in the preview', asyn
 
   await page.getByRole('button', { name: 'Sort by date (newest first)' }).click();
   await expect(page.getByLabel('Position title').first()).toHaveValue('Administrative Officer II');
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
 
   await page.reload();
   await expect(page.getByLabel('Position title')).toHaveCount(2);
@@ -76,8 +77,7 @@ test('the 2025 form hides the salary fields and prints status and service in J a
   page,
 }) => {
   await openWork(page);
-  await page.getByRole('button', { name: /Form version/ }).click();
-  await page.getByRole('menuitemradio', { name: /Revised 2025/ }).click();
+  await switchVersion(page, /Revised 2025/);
   await expect(page.getByText(/2025 form has no monthly salary/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Add a job' }).click();
@@ -102,7 +102,7 @@ test('not applicable hides the list and prints N/A', async ({ page }) => {
   await openWork(page);
   await page.getByLabel('Not applicable: I have no work experience').check();
   await expect(page.getByRole('button', { name: 'Add a job' })).toHaveCount(0);
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
   await page.reload();
   await expect(page.getByLabel('Not applicable: I have no work experience')).toBeChecked();
   const preview = await openPreview(page);

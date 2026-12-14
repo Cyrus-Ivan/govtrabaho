@@ -1,5 +1,14 @@
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, expectNoHorizontalScroll, partProgress, test } from './fixtures';
+import {
+  expect,
+  expectAccessible,
+  expectNoHorizontalScroll,
+  partProgress,
+  test,
+  startBlankPds,
+  editorUrl,
+  switchVersion,
+} from './fixtures';
 
 /** Fills every item the form needs in Section I (PDS 2026). */
 async function fillSection(page: Page) {
@@ -27,13 +36,12 @@ async function fillSection(page: Page) {
 test('fill out all of Section I, keep it after reload, and complete its progress', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
-  await expect(page).toHaveURL(/\/pds\/personal$/);
+  await startBlankPds(page);
+  await expect(page).toHaveURL(editorUrl('personal'));
 
   await fillSection(page);
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
   // Personal information is complete (100%); About you averages it with Family (0%).
   expect(await partProgress(page, 'About you', 1)).toBe('50');
 
@@ -48,8 +56,7 @@ test('fill out all of Section I, keep it after reload, and complete its progress
 });
 
 test('dual citizenship and problems in the answers are explained', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
 
   await page.getByRole('radio', { name: 'Dual citizenship' }).check();
   await page.getByRole('radio', { name: 'By birth' }).check();
@@ -67,21 +74,18 @@ test('dual citizenship and problems in the answers are explained', async ({ page
 test('switching to PDS 2017 changes date order and ID fields, keeping the data', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
   await page.getByLabel('Date of birth').pressSequentially('07031990');
   await page.getByLabel('PhilSys Number (PSN)').fill('1234567890123456');
 
-  await page.getByRole('button', { name: /Form version/ }).click();
-  await page.getByRole('menuitemradio', { name: /Revised 2017/ }).click();
+  await switchVersion(page, /Revised 2017/);
   await expect(page.getByLabel('Date of birth')).toHaveValue('03/07/1990');
   await expect(page.getByLabel('GSIS ID no.')).toBeVisible();
   await expect(page.getByLabel('SSS no.')).toBeVisible();
   await expect(page.getByLabel('PhilSys Number (PSN)')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Sex', exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: /Form version/ }).click();
-  await page.getByRole('menuitemradio', { name: /Revised 2026/ }).click();
+  await switchVersion(page, /Revised 2026/);
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');
   await expect(page.getByLabel('PhilSys Number (PSN)')).toHaveValue('1234567890123456');
 });

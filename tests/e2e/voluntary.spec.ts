@@ -51,7 +51,7 @@ test('fill out Section VI, keep it after reload, and see it in the preview', asy
     hours: '40',
     position: 'House builder',
   });
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
 
   await page.reload();
   await expect(page.getByLabel('Name and address of organization')).toHaveCount(2);
