@@ -1,9 +1,9 @@
-import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Download, FileCheck2, HardDrive, Lock, Share2, ShieldAlert } from 'lucide-react';
+import { Field, inputClass } from '@/components/form/Field';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { cn } from '@/lib/cn';
 import { useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
 import { saveAs, type SaveMethod } from '@/session/actions';
@@ -38,41 +38,6 @@ function useClose() {
     if (!open) close();
   };
 }
-
-function Field({
-  label,
-  hint,
-  error,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  error?: string;
-  children: (id: string, describedBy: string | undefined) => ReactNode;
-}) {
-  const id = useId();
-  const hintId = `${id}-hint`;
-  const describedBy = error || hint ? hintId : undefined;
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
-        {label}
-      </label>
-      {children(id, describedBy)}
-      {(error || hint) && (
-        <p
-          id={hintId}
-          className={cn('mt-1.5 text-sm', error ? 'text-danger-text' : 'text-support')}
-        >
-          {error ?? hint}
-        </p>
-      )}
-    </div>
-  );
-}
-
-const inputClass =
-  'min-h-12 w-full rounded-lg border border-line-strong bg-surface px-3 text-strong focus-visible:border-line-focus';
 
 function SaveDialog() {
   const { t } = useTranslation();
@@ -144,7 +109,7 @@ function SaveDialog() {
     >
       <form onSubmit={onSubmit} className="grid gap-4" noValidate>
         <Field label={t('file.save_name')}>
-          {(id) => (
+          {({ id }) => (
             <input
               id={id}
               value={name}
@@ -174,7 +139,7 @@ function SaveDialog() {
               hint={t('file.save_passphraseHint')}
               error={passError}
             >
-              {(id, describedBy) => (
+              {({ id, describedBy }) => (
                 <input
                   id={id}
                   type="password"
@@ -188,7 +153,7 @@ function SaveDialog() {
               )}
             </Field>
             <Field label={t('file.save_confirm')}>
-              {(id) => (
+              {({ id }) => (
                 <input
                   id={id}
                   type="password"
@@ -275,7 +240,7 @@ function PassphraseDialog({ dialog }: { dialog: Extract<FileDialog, { kind: 'pas
         }}
       >
         <Field label={t('file.save_passphrase')} error={wrong ? t('file.pass_wrong') : undefined}>
-          {(id, describedBy) => (
+          {({ id, describedBy }) => (
             <input
               id={id}
               type="password"

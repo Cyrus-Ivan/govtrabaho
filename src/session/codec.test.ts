@@ -122,6 +122,28 @@ describe('.govtrabaho codec', () => {
     await expectCode(encodeFile(profile), 'unsavable');
   });
 
+  it('round-trips a complete Section I', async () => {
+    const profile = sample();
+    Object.assign(profile.personal, {
+      birthDate: '1990-03-07',
+      birthPlace: 'Quezon City',
+      sexAtBirth: 'male',
+      civilStatus: 'other',
+      civilStatusOther: 'Annulled',
+      heightM: 1.65,
+      weightKg: 58,
+      bloodType: 'O-',
+      citizenship: { type: 'dual', dualBy: 'naturalization', country: 'Bahamas, The' },
+      permanentSameAsResidential: true,
+      mobile: '09171234567',
+      email: 'juan@example.com',
+    });
+    profile.personal.ids.philsys = '1234-5678-9012-3456';
+    profile.personal.residentialAddress.zipCode = '1105';
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.personal).toEqual(profile.personal);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);
