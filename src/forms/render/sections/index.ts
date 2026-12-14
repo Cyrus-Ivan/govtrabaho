@@ -4,6 +4,7 @@ import { renderEligibility } from './eligibility';
 import { renderFamily } from './family';
 import { renderPersonal } from './personal';
 import { renderWork } from './work';
+import { renderVoluntary } from './voluntary';
 
 /** Each section's renderer, in form order. */
 export const SECTION_RENDERERS: Array<(ctx: RenderContext) => void> = [
@@ -12,4 +13,5 @@ export const SECTION_RENDERERS: Array<(ctx: RenderContext) => void> = [
   renderEducation,
   renderEligibility,
   renderWork,
+  renderVoluntary,
 ];

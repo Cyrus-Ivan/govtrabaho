@@ -3,6 +3,7 @@ import type { EligibilityIssueCode } from './eligibility';
 import type { FamilyIssueCode } from './family';
 import type { PersonalIssueCode } from './personal';
 import type { WorkIssueCode } from './work';
+import type { VoluntaryIssueCode } from './voluntary';
 
 /**
  * A problem found in the profile (plan §5.7). Issues never block typing or autosave; they are shown
@@ -20,7 +21,14 @@ export interface Issue {
 
 /** Codes used by more than one section (messages in src/i18n/en.ts `issues`). */
 export type CommonIssueCode =
-  'dateInvalid' | 'dateFuture' | 'telephoneFormat' | 'yearFuture' | 'yearOrder' | 'abbreviation';
+  | 'dateInvalid'
+  | 'dateFuture'
+  | 'dateOrder'
+  | 'hoursPositive'
+  | 'telephoneFormat'
+  | 'yearFuture'
+  | 'yearOrder'
+  | 'abbreviation';
 
 /** Each section declares its own codes (messages in src/i18n/en/<section>.ts `issues`). */
 export type IssueCode =
@@ -29,4 +37,5 @@ export type IssueCode =
   | FamilyIssueCode
   | EducationIssueCode
   | EligibilityIssueCode
-  | WorkIssueCode;
+  | WorkIssueCode
+  | VoluntaryIssueCode;
