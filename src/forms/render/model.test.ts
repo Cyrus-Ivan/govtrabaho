@@ -327,6 +327,19 @@ describe('toRenderModel', () => {
     expect(page3(model((p) => void (p.other.skills = [''])))).toEqual({});
   });
 
+  it('prints the permanent city and province like the residential ones', () => {
+    for (const layout of LAYOUTS) {
+      const m = model((p) => {
+        p.personal.residentialAddress.cityMunicipality = 'Quezon City';
+        p.personal.residentialAddress.province = 'Metro Manila';
+        p.personal.permanentSameAsResidential = true;
+      }, layout);
+      const at = (ref: string) => m.pages[0]!.values.find((v) => v.ref === ref)!;
+      expect(at('I29:K29')).toMatchObject({ font: at('I22:K22').font, h_align: 'center' });
+      expect(at('L29:N29')).toMatchObject({ font: at('L22:N22').font, h_align: 'center' });
+    }
+  });
+
   it('can write everything in capital letters', () => {
     const v = valuesOf(model((p) => void (p.personal.name.surname = 'Dela Cruz'), L2026, true));
     expect(v['D10:N10']).toBe('DELA CRUZ');
