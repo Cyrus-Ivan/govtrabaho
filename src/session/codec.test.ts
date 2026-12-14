@@ -209,6 +209,39 @@ describe('.govtrabaho codec', () => {
     expect(again.profile.eligibility).toEqual(profile.eligibility);
   });
 
+  it('round-trips Section V, including salary data the 2025 form does not print', async () => {
+    const profile = sample();
+    profile.meta.pdsVersion = 'pds-2025';
+    profile.work.items = [
+      {
+        id: 'w1',
+        from: '2023-02-01',
+        to: '',
+        present: true,
+        positionTitle: 'Administrative Officer II',
+        agency: 'Department of Education',
+        monthlySalary: 21877.5,
+        salaryGradeStep: '11-1',
+        appointmentStatus: 'Permanent',
+        governmentService: true,
+      },
+      {
+        id: 'w2',
+        from: '2019-06-03',
+        to: '2023-01-31',
+        present: false,
+        positionTitle: 'Sales Associate',
+        agency: 'SM Supermalls',
+        monthlySalary: null,
+        salaryGradeStep: '',
+        appointmentStatus: 'Contractual',
+        governmentService: false,
+      },
+    ];
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.work).toEqual(profile.work);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);

@@ -3,6 +3,7 @@ import personal from './en/personal';
 import family from './en/family';
 import education from './en/education';
 import eligibility from './en/eligibility';
+import work from './en/work';
 
 const en = {
   app: {
@@ -238,6 +239,8 @@ const en = {
       '{{level}}: {{count}} schools. Page 1 holds one; the others will be printed on a continuation sheet.',
     eligibilityOverflow:
       'You listed {{count}} eligibilities. Page 2 holds {{rows}}; the rest will be printed on a continuation sheet (C7).',
+    workOverflow:
+      'You listed {{count}} jobs. Page 2 holds {{rows}}; the rest will be printed on a continuation sheet (C8).',
   },
   footer: {
     disclaimer:
@@ -283,6 +286,7 @@ const en = {
   family: family.family,
   education: education.education,
   eligibility: eligibility.eligibility,
+  work: work.work,
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
@@ -296,6 +300,7 @@ const en = {
     ...family.issues,
     ...education.issues,
     ...eligibility.issues,
+    ...work.issues,
   },
 };
 
