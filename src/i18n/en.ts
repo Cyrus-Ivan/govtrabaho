@@ -6,6 +6,7 @@ import eligibility from './en/eligibility';
 import work from './en/work';
 import voluntary from './en/voluntary';
 import learning from './en/learning';
+import other from './en/other';
 
 const en = {
   app: {
@@ -247,6 +248,8 @@ const en = {
       'You listed {{count}} voluntary work entries. Page 3 holds {{rows}}; the rest will be printed on a continuation sheet (C9).',
     learningOverflow:
       'You listed {{count}} trainings. Page 3 holds {{rows}}; the rest will be printed on a continuation sheet (C10).',
+    otherOverflow:
+      '{{list}}: {{count}} items. Page 3 holds {{rows}}; the rest will be printed on a continuation sheet (C11).',
   },
   footer: {
     disclaimer:
@@ -295,6 +298,7 @@ const en = {
   work: work.work,
   voluntary: voluntary.voluntary,
   learning: learning.learning,
+  other: other.other,
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
@@ -313,6 +317,7 @@ const en = {
     ...work.issues,
     ...voluntary.issues,
     ...learning.issues,
+    ...other.issues,
   },
 };
 

@@ -289,6 +289,37 @@ describe('toRenderModel', () => {
     expect(page3(model(edit, L2017))['A19:D19']).toBe(NA);
   });
 
+  it('fills the three Section VIII lists (rows 42–48, 43–49 in 2017) and N/A for empty ones', () => {
+    for (const layout of LAYOUTS) {
+      const r = layout === L2017 ? 43 : 42;
+      const m = model((p) => {
+        p.other.skills = Array.from({ length: 9 }, (_, i) => `Skill ${i + 1}`);
+        p.other.distinctions = ['', ' '];
+        p.other.memberships = ['Philippine Association of Social Workers'];
+      }, layout);
+      const v = page3(m);
+      expect(v).toEqual({
+        ...Object.fromEntries(
+          Array.from({ length: 7 }, (_, i) => [`A${r + i}:B${r + i}`, `Skill ${i + 1}`]),
+        ),
+        [`C${r}:H${r}`]: NA,
+        [`I${r}:K${r}`]: 'Philippine Association of Social Workers',
+      });
+      expect(m.notes).toEqual([
+        {
+          code: 'otherOverflow',
+          params: { count: 9, rows: 7 },
+          labels: { list: 'other.skills' },
+          sheet: 'C3',
+        },
+      ]);
+    }
+  });
+
+  it('leaves Section VIII blank until a list has an entry', () => {
+    expect(page3(model((p) => void (p.other.skills = [''])))).toEqual({});
+  });
+
   it('can write everything in capital letters', () => {
     const v = valuesOf(model((p) => void (p.personal.name.surname = 'Dela Cruz'), L2026, true));
     expect(v['D10:N10']).toBe('DELA CRUZ');

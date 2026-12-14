@@ -276,6 +276,17 @@ describe('.govtrabaho codec', () => {
     expect(decoded.profile.learning).toEqual(profile.learning);
   });
 
+  it('round-trips Section VIII', async () => {
+    const profile = sample();
+    profile.other = {
+      skills: ['Public speaking', 'Playing the guitar'],
+      distinctions: [],
+      memberships: ['Philippine Association of Social Workers'],
+    };
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.other).toEqual(profile.other);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);

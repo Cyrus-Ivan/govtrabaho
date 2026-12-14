@@ -2,6 +2,7 @@ import type { EducationIssueCode } from './education';
 import type { EligibilityIssueCode } from './eligibility';
 import type { FamilyIssueCode } from './family';
 import type { LearningIssueCode } from './learning';
+import type { OtherIssueCode } from './other';
 import type { PersonalIssueCode } from './personal';
 import type { WorkIssueCode } from './work';
 import type { VoluntaryIssueCode } from './voluntary';
@@ -40,4 +41,5 @@ export type IssueCode =
   | EligibilityIssueCode
   | WorkIssueCode
   | VoluntaryIssueCode
-  | LearningIssueCode;
+  | LearningIssueCode
+  | OtherIssueCode;
