@@ -38,8 +38,10 @@ export const PERSONAL = {
     street: on.C1('L25:N25'),
     subdivision: on.C1('I27:K27'),
     barangay: on.C1('L27:N27'),
-    cityMunicipality: on.C1('I29:K29'),
-    province: on.C1('L29:N29'),
+    // I29/L29 are unstyled in the official templates (Arial 10 italic, left); print them like
+    // every other address line.
+    cityMunicipality: on.C1('I29:K29', { h: 'center', fontFrom: 'I22' }),
+    province: on.C1('L29:N29', { h: 'center', fontFrom: 'L22' }),
     zipCode: on.C1('I31:N31'),
   },
   telephone: on.C1('I32:N32'),
