@@ -8,6 +8,7 @@ export interface DateFieldProps {
   hint?: ReactNode;
   /** Error from validation (e.g. a date in the future). */
   error?: string;
+  warning?: string;
   /** Shown on blur when the typed text is not a real date. */
   invalidMessage: string;
   /** ISO date (YYYY-MM-DD) or ''. */

@@ -17,15 +17,18 @@ export interface FieldProps {
   item?: string;
   hint?: ReactNode;
   error?: string;
+  /** Advice that does not make the value invalid (shown instead of the hint). */
+  warning?: string;
   className?: string;
   children: (control: FieldControl) => ReactNode;
 }
 
 /** Label, control, and hint or error, wired together for screen readers. */
-export function Field({ label, item, hint, error, className, children }: FieldProps) {
+export function Field({ label, item, hint, error, warning, className, children }: FieldProps) {
   const id = useId();
   const noteId = `${id}-note`;
-  const describedBy = error || hint ? noteId : undefined;
+  const note = error ?? warning ?? hint;
+  const describedBy = note ? noteId : undefined;
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
@@ -37,12 +40,15 @@ export function Field({ label, item, hint, error, className, children }: FieldPr
         {label}
       </label>
       {children({ id, describedBy, invalid: !!error })}
-      {(error || hint) && (
+      {note && (
         <p
           id={noteId}
-          className={cn('mt-1.5 text-sm', error ? 'text-danger-text' : 'text-support')}
+          className={cn(
+            'mt-1.5 text-sm',
+            error ? 'text-danger-text' : warning ? 'text-warning-text' : 'text-support',
+          )}
         >
-          {error ?? hint}
+          {note}
         </p>
       )}
     </div>

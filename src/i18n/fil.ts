@@ -306,6 +306,40 @@ const fil: Messages = {
     motherTitle: 'Pangalan ng ina noong dalaga',
     motherHint: 'Ang kanyang pangalan bago ikasal, noong dalaga pa siya.',
   },
+  education: {
+    intro:
+      'Isulat nang buo ang pangalan ng paaralan at kurso. Huwag paikliin. Kailangan ang elementarya at sekundarya; iwanang blangko ang ibang antas kung hindi angkop (N/A ang ipi-print).',
+    level_elementary: 'Elementarya',
+    level_secondary: 'Sekundarya',
+    level_vocational: 'Bokasyonal / trade course',
+    level_college: 'Kolehiyo',
+    level_graduate: 'Graduate studies',
+    optionalLevelHint: 'Iwanang blangko kung hindi ito angkop sa iyo.',
+    schoolN: 'Paaralan {{n}}',
+    add: 'Magdagdag ng {{level}}',
+    addAnother: 'Magdagdag ng isa pang paaralan sa {{level}}',
+    emptyRequired: 'Idagdag ang paaralang pinasukan mo.',
+    emptyOptional: 'Walang naidagdag. N/A ang ipi-print.',
+    overflow:
+      'Isang hanay lang bawat antas ang nasa form. Ang ibang paaralan sa antas na ito ay ipi-print sa karagdagang sheet (C6).',
+    school: 'Pangalan ng paaralan',
+    schoolHint: 'Buong pangalan, hal. Rizal Elementary School, hindi RES.',
+    degree: 'Basic education, digri o kurso',
+    degreeHint_elementary: 'Kung nagtapos, isulat ang PRIMARY EDUCATION.',
+    degreeHint_secondary:
+      'HIGH SCHOOL (lumang kurikulum), o JUNIOR HIGH SCHOOL o SENIOR HIGH SCHOOL (K to 12).',
+    degreeHint_vocational: 'Buong pangalan ng kurso.',
+    degreeHint_college: 'Nang buo, hal. BACHELOR OF SCIENCE IN PSYCHOLOGY.',
+    degreeHint_graduate: 'Nang buo, hal. MASTER OF ARTS IN HISTORY.',
+    fromYear: 'Pumasok mula (taon)',
+    toYear: 'Hanggang (taon)',
+    yearGraduated: 'Taon ng pagtatapos',
+    yearGraduatedHint: 'Kung nagtapos ka.',
+    highestLevelUnits: 'Pinakamataas na antas o units na natapos',
+    highestLevelUnitsHint: 'Kung hindi nagtapos lamang, hal. Grade 9, o 72 units.',
+    honors: 'Scholarship o academic honors na natanggap',
+    honorsHint: 'Iwanang blangko kung wala.',
+  },
   list: {
     moveUp: 'Iakyat ang {{title}}',
     moveDown: 'Ibaba ang {{title}}',
@@ -330,6 +364,8 @@ const fil: Messages = {
       'Sa aktuwal na laki, hindi kasya ang pahinang ito sa napiling papel. Piliin ang “fit to page” para buo itong mai-print.',
     childrenOverflow:
       'Naglista ka ng {{count}} anak. {{rows}} lang ang kasya sa pahina 1; ang iba ay ipi-print sa karagdagang sheet.',
+    educationOverflow:
+      '{{level}}: {{count}} paaralan. Isa lang ang kasya sa pahina 1; ang iba ay ipi-print sa karagdagang sheet.',
   },
   issues: {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
@@ -347,6 +383,14 @@ const fil: Messages = {
     dualBy: 'Piliin kung dual citizen ka sa kapanganakan o sa naturalisasyon.',
     dualCountry: 'Piliin ang bansa ng iyong ibang pagkamamamayan.',
     childName: 'Isulat ang buong pangalan ng anak (pangalan at apelyido).',
+    yearInvalid: 'Gumamit ng 4 na digit na taon, hal. 2010.',
+    schoolName: 'Isulat ang pangalan ng paaralan.',
+    yearFuture: 'Nasa hinaharap ang taong ito.',
+    yearOrder: 'Mas maaga ang taong ito kaysa sa taon ng pagpasok.',
+    educationOutcome:
+      'Ilagay ang taon ng pagtatapos, o ang pinakamataas na antas o units na natapos.',
+    educationBothOutcomes:
+      'Punan lang ito kung hindi ka nagtapos. Naglagay ka rin ng taon ng pagtatapos.',
   },
   footer: {
     disclaimer:

@@ -118,6 +118,85 @@ describe('toRenderModel', () => {
     expect(m.notes).toEqual([{ code: 'childrenOverflow', count: 14, rows: 12 }]);
   });
 
+  it('fills one row per education level, N/A for empty levels, and notes extra schools', () => {
+    const m = model((p) => {
+      p.education = [
+        {
+          id: 'e',
+          level: 'elementary',
+          school: 'Rizal Elementary School',
+          degree: 'PRIMARY EDUCATION',
+          fromYear: '1996',
+          toYear: '2002',
+          highestLevelUnits: '',
+          yearGraduated: '2002',
+          honors: '',
+        },
+        {
+          id: 'c1',
+          level: 'college',
+          school: 'University of the Philippines',
+          degree: 'BS PSYCHOLOGY',
+          fromYear: '2008',
+          toYear: '2010',
+          highestLevelUnits: '72 units',
+          yearGraduated: '',
+          honors: '',
+        },
+        {
+          id: 'c2',
+          level: 'college',
+          school: 'Ateneo de Manila University',
+          degree: 'AB ECONOMICS',
+          fromYear: '2010',
+          toYear: '2013',
+          highestLevelUnits: '',
+          yearGraduated: '2013',
+          honors: 'Cum Laude',
+        },
+      ];
+    });
+    const v = valuesOf(m);
+    expect(v).toMatchObject({
+      'D54:F54': 'Rizal Elementary School',
+      'G54:I54': 'PRIMARY EDUCATION',
+      J54: '1996',
+      K54: '2002',
+      L54: NA,
+      M54: '2002',
+      N54: NA,
+      'D55:F55': NA, // secondary empty
+      'D57:F57': 'University of the Philippines',
+      L57: '72 units',
+      M57: NA,
+      'D58:F58': NA,
+    });
+    expect(Object.values(v)).not.toContain('Ateneo de Manila University');
+    expect(m.notes).toContainEqual({ code: 'educationOverflow', level: 'college', count: 2 });
+  });
+
+  it('leaves both outcome cells blank when neither is given', () => {
+    const v = valuesOf(
+      model((p) => {
+        p.education = [
+          {
+            id: 'c',
+            level: 'college',
+            school: 'UP',
+            degree: '',
+            fromYear: '',
+            toYear: '',
+            highestLevelUnits: '',
+            yearGraduated: '',
+            honors: '',
+          },
+        ];
+      }),
+    );
+    expect(v['L57']).toBeUndefined();
+    expect(v['M57']).toBeUndefined();
+  });
+
   it('can write everything in capital letters', () => {
     const v = valuesOf(model((p) => void (p.personal.name.surname = 'Dela Cruz'), L2026, true));
     expect(v['D10:N10']).toBe('DELA CRUZ');

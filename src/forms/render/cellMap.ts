@@ -98,6 +98,19 @@ export const FAMILY = {
   }),
 } as const;
 
+/** Section III: one row per level (C1 rows 54–58). */
+export const EDUCATION = {
+  row: (row: number) => ({
+    school: c1(`D${row}:F${row}`),
+    degree: c1(`G${row}:I${row}`),
+    fromYear: c1(`J${row}`),
+    toYear: c1(`K${row}`),
+    highestLevelUnits: c1(`L${row}`),
+    yearGraduated: c1(`M${row}`),
+    honors: c1(`N${row}`),
+  }),
+} as const;
+
 /** Tick boxes on page 1, by their printed label (labels are unique on C1). */
 export const CHECKBOX_LABELS = {
   sex: { female: 'Female', male: 'Male' },
@@ -117,5 +130,5 @@ export const COUNTRY_DROPDOWN_INDEX = 0;
 
 /** Versions share this map today; kept as a function so a future template change has a home. */
 export function cellMapFor(_version: PdsVersionId) {
-  return { PERSONAL, FAMILY, CHECKBOX_LABELS };
+  return { PERSONAL, FAMILY, EDUCATION, CHECKBOX_LABELS };
 }

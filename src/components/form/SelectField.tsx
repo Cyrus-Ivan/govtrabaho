@@ -6,6 +6,7 @@ export interface SelectFieldProps {
   item?: string;
   hint?: ReactNode;
   error?: string;
+  warning?: string;
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;

@@ -1,4 +1,5 @@
 import type { Layout, LayoutPage } from '@/forms/layouts/types';
+import { EDUCATION_LEVELS, EDUCATION_ROW, entriesOf, type EducationLevel } from '@/forms/education';
 import { CHILDREN_ROWS_ON_PAGE } from '@/forms/family';
 import { personalIdFields } from '@/forms/personal';
 import { VERSION_INFO } from '@/forms/versions';
@@ -33,7 +34,10 @@ export interface RenderPage {
   checked: string[];
 }
 
-export type RenderNote = { code: 'childrenOverflow'; count: number; rows: number };
+export type RenderNote =
+  | { code: 'childrenOverflow'; count: number; rows: number }
+  /** More schools for a level than its single row on page 1. */
+  | { code: 'educationOverflow'; level: EducationLevel; count: number };
 
 export interface RenderModel {
   pages: RenderPage[];
@@ -73,7 +77,7 @@ export function toRenderModel(
   options: RenderOptions = {},
 ): RenderModel {
   const version = profile.meta.pdsVersion;
-  const { PERSONAL, FAMILY, CHECKBOX_LABELS } = cellMapFor(version);
+  const { PERSONAL, FAMILY, EDUCATION, CHECKBOX_LABELS } = cellMapFor(version);
   const format = VERSION_INFO[version].dateFormat;
   const pages: RenderPage[] = layout.pages.map((p) => ({
     sheet: p.sheet,
@@ -209,6 +213,31 @@ export function toRenderModel(
         rows: CHILDREN_ROWS_ON_PAGE,
       });
     }
+  }
+
+  // ── III. Educational background ───────────────────────────────────────────
+  // One row per level. Empty levels print N/A once any school is entered; extra schools for a
+  // level go to the continuation sheet (C6), noted for the user.
+  const startedIII = profile.education.some((e) => filled(e.school));
+  for (const level of EDUCATION_LEVELS) {
+    const entries = entriesOf(profile.education, level).filter((e) => filled(e.school));
+    const row = EDUCATION.row(EDUCATION_ROW[level]);
+    const e = entries[0];
+    if (!e) {
+      if (startedIII) put(row.school, NA);
+      continue;
+    }
+    put(row.school, e.school);
+    putOrNa(row.degree, e.degree, true);
+    put(row.fromYear, e.fromYear);
+    put(row.toYear, e.toYear);
+    // Graduates give the year; others give the highest level or units. Once one is given the
+    // other cell is N/A; with neither, both stay blank so the gap shows.
+    const outcome = filled(e.yearGraduated) || filled(e.highestLevelUnits);
+    putOrNa(row.highestLevelUnits, e.highestLevelUnits, outcome);
+    putOrNa(row.yearGraduated, e.yearGraduated, outcome);
+    putOrNa(row.honors, e.honors, true);
+    if (entries.length > 1) notes.push({ code: 'educationOverflow', level, count: entries.length });
   }
 
   return { pages, notes };

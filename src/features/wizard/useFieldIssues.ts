@@ -15,14 +15,15 @@ export function useFieldIssues(issues: Issue[], prefix = '') {
   const touch = (path: string) => () =>
     setTouched((prev) => (prev.has(path) ? prev : new Set(prev).add(path)));
 
-  const errorFor = (path: string) => {
-    const issue = issues.find((i) => i.path === path);
+  const messageFor = (path: string, severity: Issue['severity']) => {
+    const issue = issues.find((i) => i.path === path && i.severity === severity);
     return issue && touched.has(path) ? t(`issues.${issue.code}`) : undefined;
   };
 
-  /** `error` and `onBlur` props for the field bound to `<prefix><path>`. */
+  /** `error`, `warning`, and `onBlur` props for the field bound to `<prefix><path>`. */
   const bind = (path: string) => ({
-    error: errorFor(prefix + path),
+    error: messageFor(prefix + path, 'error'),
+    warning: messageFor(prefix + path, 'warning'),
     onBlur: touch(prefix + path),
   });
 

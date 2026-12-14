@@ -300,6 +300,40 @@ const en = {
     motherTitle: 'Mother’s maiden name',
     motherHint: 'Her name before marriage, when she was single.',
   },
+  education: {
+    intro:
+      'Write school names and courses in full. Do not abbreviate. Elementary and secondary are needed; leave the other levels empty if they do not apply (N/A is printed).',
+    level_elementary: 'Elementary',
+    level_secondary: 'Secondary',
+    level_vocational: 'Vocational / trade course',
+    level_college: 'College',
+    level_graduate: 'Graduate studies',
+    optionalLevelHint: 'Leave empty if this does not apply to you.',
+    schoolN: 'School {{n}}',
+    add: 'Add {{level}}',
+    addAnother: 'Add another {{level}} school',
+    emptyRequired: 'Add the school you attended.',
+    emptyOptional: 'None added. N/A will be printed.',
+    overflow:
+      'The form has one row per level. Other schools for this level are printed on a continuation sheet (C6).',
+    school: 'Name of school',
+    schoolHint: 'Full name, e.g. Rizal Elementary School, not RES.',
+    degree: 'Basic education, degree or course',
+    degreeHint_elementary: 'If you graduated, write PRIMARY EDUCATION.',
+    degreeHint_secondary:
+      'HIGH SCHOOL (old curriculum), or JUNIOR HIGH SCHOOL or SENIOR HIGH SCHOOL (K to 12).',
+    degreeHint_vocational: 'Full name of the course.',
+    degreeHint_college: 'In full, e.g. BACHELOR OF SCIENCE IN PSYCHOLOGY.',
+    degreeHint_graduate: 'In full, e.g. MASTER OF ARTS IN HISTORY.',
+    fromYear: 'Attended from (year)',
+    toYear: 'Attended to (year)',
+    yearGraduated: 'Year graduated',
+    yearGraduatedHint: 'If you graduated.',
+    highestLevelUnits: 'Highest level or units earned',
+    highestLevelUnitsHint: 'Only if you did not graduate, e.g. Grade 9, or 72 units.',
+    honors: 'Scholarship or academic honors received',
+    honorsHint: 'Leave empty if none.',
+  },
   list: {
     moveUp: 'Move {{title}} up',
     moveDown: 'Move {{title}} down',
@@ -323,6 +357,8 @@ const en = {
       'At actual size this page does not fit on the selected paper. Choose “fit to page” to print it whole.',
     childrenOverflow:
       'You listed {{count}} children. Page 1 holds {{rows}}; the rest will be printed on a continuation sheet.',
+    educationOverflow:
+      '{{level}}: {{count}} schools. Page 1 holds one; the others will be printed on a continuation sheet.',
   },
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
@@ -340,6 +376,13 @@ const en = {
     dualBy: 'Choose whether you are a dual citizen by birth or by naturalization.',
     dualCountry: 'Choose the country of your other citizenship.',
     childName: 'Write the child’s full name (first name and surname).',
+    yearInvalid: 'Use a 4-digit year, e.g. 2010.',
+    schoolName: 'Write the name of the school.',
+    yearFuture: 'This year is in the future.',
+    yearOrder: 'This year is before the year you started.',
+    educationOutcome: 'Add the year you graduated, or the highest level or units you earned.',
+    educationBothOutcomes:
+      'Fill in this only if you did not graduate. You also gave a year graduated.',
   },
   footer: {
     disclaimer:
