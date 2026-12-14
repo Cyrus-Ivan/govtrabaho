@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { EducationStep } from './EducationStep';
+import { EligibilityStep } from './EligibilityStep';
 import { FamilyStep } from './FamilyStep';
 import { PersonalStep } from './PersonalStep';
 import type { StepId } from './steps';
@@ -9,4 +10,5 @@ export const SECTION_COMPONENTS: Partial<Record<StepId, ComponentType>> = {
   personal: PersonalStep,
   family: FamilyStep,
   education: EducationStep,
+  eligibility: EligibilityStep,
 };

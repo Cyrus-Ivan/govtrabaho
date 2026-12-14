@@ -193,8 +193,9 @@ export function FormPreview() {
             {placement.clipped && (
               <p className="text-warning-text mt-3 text-center text-sm">{t('preview.clipped')}</p>
             )}
-            {index === 0 &&
-              model?.notes.map((n, i) => (
+            {model?.notes
+              .filter((n) => (n.sheet ?? 'C1') === page.sheet)
+              .map((n, i) => (
                 <p key={i} className="text-support mt-3 text-center text-sm">
                   {t(`preview.${n.code}` as never, {
                     ...n.params,

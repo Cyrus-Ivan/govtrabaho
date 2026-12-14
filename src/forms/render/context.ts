@@ -37,6 +37,8 @@ export interface RenderNote {
   code: string;
   params?: Record<string, string | number>;
   labels?: Record<string, string>;
+  /** The page the note is shown under in the preview (default: page 1, "C1"). */
+  sheet?: Target['sheet'];
 }
 
 export interface RenderOptions {

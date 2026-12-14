@@ -2,6 +2,7 @@ import type { DeepStrings } from './types';
 import personal from './en/personal';
 import family from './en/family';
 import education from './en/education';
+import eligibility from './en/eligibility';
 
 const en = {
   app: {
@@ -235,6 +236,8 @@ const en = {
       'You listed {{count}} children. Page 1 holds {{rows}}; the rest will be printed on a continuation sheet.',
     educationOverflow:
       '{{level}}: {{count}} schools. Page 1 holds one; the others will be printed on a continuation sheet.',
+    eligibilityOverflow:
+      'You listed {{count}} eligibilities. Page 2 holds {{rows}}; the rest will be printed on a continuation sheet (C7).',
   },
   footer: {
     disclaimer:
@@ -279,6 +282,7 @@ const en = {
   personal: personal.personal,
   family: family.family,
   education: education.education,
+  eligibility: eligibility.eligibility,
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
@@ -291,6 +295,7 @@ const en = {
     ...personal.issues,
     ...family.issues,
     ...education.issues,
+    ...eligibility.issues,
   },
 };
 

@@ -1,4 +1,5 @@
 import type { EducationIssueCode } from './education';
+import type { EligibilityIssueCode } from './eligibility';
 import type { FamilyIssueCode } from './family';
 import type { PersonalIssueCode } from './personal';
 
@@ -21,4 +22,5 @@ export type CommonIssueCode =
   'dateInvalid' | 'dateFuture' | 'telephoneFormat' | 'yearFuture' | 'yearOrder' | 'abbreviation';
 
 /** Each section declares its own codes (messages in src/i18n/en/<section>.ts `issues`). */
-export type IssueCode = CommonIssueCode | PersonalIssueCode | FamilyIssueCode | EducationIssueCode;
+export type IssueCode =
+  CommonIssueCode | PersonalIssueCode | FamilyIssueCode | EducationIssueCode | EligibilityIssueCode;

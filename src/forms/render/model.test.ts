@@ -1,6 +1,8 @@
 import layout2017 from '@/forms/layouts/pds-2017.json';
+import layout2025 from '@/forms/layouts/pds-2025.json';
 import layout2026 from '@/forms/layouts/pds-2026.json';
 import type { Layout } from '@/forms/layouts/types';
+import type { PdsVersionId } from '@/forms/versions';
 import { createEmptyProfile, type Profile } from '@/model/profile';
 import { NA, rangeRect, toRenderModel } from './model';
 
@@ -204,5 +206,93 @@ describe('toRenderModel', () => {
   it('can write everything in capital letters', () => {
     const v = valuesOf(model((p) => void (p.personal.name.surname = 'Dela Cruz'), L2026, true));
     expect(v['D10:N10']).toBe('DELA CRUZ');
+  });
+});
+
+describe('toRenderModel, page 2 (C2)', () => {
+  const LAYOUTS = { 'pds-2026': L2026, 'pds-2025': layout2025 as Layout, 'pds-2017': L2017 };
+  function page2(edit: (p: Profile) => void, version: PdsVersionId = 'pds-2026') {
+    const p = createEmptyProfile();
+    edit(p);
+    p.meta.pdsVersion = version;
+    const m = toRenderModel(p, LAYOUTS[version]);
+    return { v: Object.fromEntries(m.pages[1]!.values.map((x) => [x.ref, x.text])), m };
+  }
+  const eligibility = (id: string, name: string) => ({
+    id,
+    name,
+    rating: '',
+    examDate: '',
+    examPlace: '',
+    licenseNumber: '',
+    validUntil: '',
+  });
+
+  it('places an eligibility per version, with N/A for blank optional cells', () => {
+    const edit = (p: Profile) => {
+      p.eligibility.items = [
+        {
+          ...eligibility('a', 'RA 1080 (Board/Bar)'),
+          rating: '85.50',
+          examDate: '2015-08-15',
+          examPlace: 'Manila',
+          licenseNumber: '0123456',
+          validUntil: '2027-08-01',
+        },
+        eligibility('b', 'Career Service Professional'),
+        eligibility('blank', ''),
+      ];
+    };
+    const v26 = page2(edit).v;
+    expect(v26).toMatchObject({
+      'A5:E5': 'RA 1080 (Board/Bar)',
+      F5: '85.50',
+      'G5:H5': '15/08/2015',
+      'I5:K5': 'Manila',
+      L5: '0123456',
+      M5: '01/08/2027',
+      'A6:E6': 'Career Service Professional',
+      F6: NA,
+      L6: NA,
+      M6: NA,
+    });
+    expect(v26['G6:H6']).toBeUndefined();
+    expect(v26['A7:E7']).toBeUndefined();
+
+    const v25 = page2(edit, 'pds-2025').v;
+    expect(v25).toMatchObject({ I5: 'Manila', J5: '0123456', K5: '01/08/2027', J6: NA, K6: NA });
+    expect(v25['I5:K5']).toBeUndefined();
+
+    const v17 = page2(edit, 'pds-2017').v;
+    expect(v17).toMatchObject({ 'G5:H5': '08/15/2015', 'I5:K5': 'Manila', L5: '0123456' });
+    expect(v17.M5).toBe('08/01/2027');
+  });
+
+  it('writes N/A across the first row when eligibility is not applicable', () => {
+    const edit = (p: Profile) => {
+      p.eligibility = { na: true, items: [eligibility('a', 'Kept but hidden')] };
+    };
+    expect(page2(edit).v).toEqual({
+      'A5:E5': NA,
+      F5: NA,
+      'G5:H5': NA,
+      'I5:K5': NA,
+      L5: NA,
+      M5: NA,
+    });
+    expect(Object.keys(page2(edit, 'pds-2025').v).sort()).toEqual(
+      ['A5:E5', 'F5', 'G5:H5', 'I5', 'J5', 'K5'].sort(),
+    );
+  });
+
+  it('fills eligibility rows 5–11 and notes the overflow on page 2', () => {
+    const { v, m } = page2((p) => {
+      p.eligibility.items = Array.from({ length: 9 }, (_, i) => eligibility(`e${i}`, `E${i + 1}`));
+    });
+    expect(v['A11:E11']).toBe('E7');
+    expect(Object.values(v)).not.toContain('E8');
+    expect(m.notes).toEqual([
+      { code: 'eligibilityOverflow', params: { count: 9, rows: 7 }, sheet: 'C2' },
+    ]);
   });
 });

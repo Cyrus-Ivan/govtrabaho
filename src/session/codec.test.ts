@@ -180,6 +180,35 @@ describe('.govtrabaho codec', () => {
     expect(decoded.profile.education).toEqual(profile.education);
   });
 
+  it('round-trips Section IV in order, and its not-applicable flag', async () => {
+    const profile = sample();
+    profile.eligibility.items = [
+      {
+        id: 'el1',
+        name: 'RA 1080 (Board/Bar)',
+        rating: '85.50',
+        examDate: '2015-08-15',
+        examPlace: 'Manila',
+        licenseNumber: '0123456',
+        validUntil: '2027-08-15',
+      },
+      {
+        id: 'el2',
+        name: 'Career Service Professional',
+        rating: '',
+        examDate: '',
+        examPlace: '',
+        licenseNumber: '',
+        validUntil: '',
+      },
+    ];
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.eligibility).toEqual(profile.eligibility);
+    profile.eligibility.na = true;
+    const again = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(again.profile.eligibility).toEqual(profile.eligibility);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);
