@@ -16,16 +16,18 @@ Each wizard section is self-contained. To add one (e.g. `eligibility`), touch th
 
 - Fields (`src/components/form/`): `TextField` (with `suggestions`), `DateField` (version date
   order), `YearField`, `NumberField`, `ChoiceGroup`, `SelectField`, `CheckboxField`,
-  `NotApplicable`, `RepeatableList` (add/remove/move/sort, page-capacity note), `FieldSection`.
+  `NotApplicable`, `RepeatableList` (add/remove/move/sort, page-capacity note), `StringList`
+  (a `RepeatableList` for lists stored as plain strings, e.g. skills), `FieldSection`.
   Every text input needs a `maxLength` within the schema limit (`TEXT_MAX`, `LONG_TEXT_MAX`).
 - `bind(path)` from `useSectionForm` gives a field its error/warning/blur. Paths are relative to
   the section and use entry ids for list items (`${entry.id}.agency`).
 - Validation helpers (`src/forms/validate/rules.ts`): `filled`, `isTelephone`, `isPhMobile`,
-  `isEmail`, `digitsOnly`, `issueCollector`; `abbreviationWarnings` for names that must not be
+  `isEmail`, `digitsOnly`, `issueCollector`, `dateRangeIssues` and `hoursIssues` (list entries
+  with inclusive dates and hours); `abbreviationWarnings` for names that must not be
   abbreviated (schools, agencies, sponsors, organizations).
 - Render context (`src/forms/render/context.ts`): `put`, `putOrNa` (N/A once that part of the form
   is started), `date` (version format), `tick` (tick box by label or VML id), `note` (message key
-  under `preview.`, e.g. continuation-sheet notes).
+  under `preview.`, e.g. continuation-sheet notes; give `sheet` to show it under that page).
 - Cell positions differ between versions on some pages: read them from the compiled layouts
   (`src/forms/layouts/pds-20xx.json`), never guess.
 

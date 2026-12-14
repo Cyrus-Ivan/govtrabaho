@@ -1,0 +1,48 @@
+import { OTHER_LISTS, OTHER_ROWS_ON_PAGE, otherFirstRow, type OtherList } from '@/forms/other';
+import type { PdsVersionId } from '@/forms/versions';
+import { filled } from '@/forms/validate/rules';
+import { NA, type RenderContext } from '../context';
+import { on, type Target } from '../target';
+
+/** Section VIII on page 3 (C3): rows 42–48 in 2025/2026, 43–49 in 2017. */
+export const OTHER = {
+  cell: (version: PdsVersionId, list: OtherList, i: number): Target => {
+    const r = otherFirstRow(version) + i;
+    const cols: Record<OtherList, string> = {
+      skills: `A${r}:B${r}`,
+      distinctions: `C${r}:H${r}`,
+      memberships: `I${r}:K${r}`,
+    };
+    return on.C3(cols[list]);
+  },
+} as const;
+
+/**
+ * Each list fills its column in order; an empty list prints N/A in its first row once any of
+ * the three has an entry. More than 7 in a column are noted as going to the continuation sheet
+ * (C11).
+ */
+export function renderOther(ctx: RenderContext) {
+  const { put, version } = ctx;
+  const lists = Object.fromEntries(
+    OTHER_LISTS.map((list) => [list, ctx.profile.other[list].filter((s) => filled(s))]),
+  ) as Record<OtherList, string[]>;
+  const started = OTHER_LISTS.some((list) => lists[list].length > 0);
+  for (const list of OTHER_LISTS) {
+    const items = lists[list];
+    if (items.length === 0) {
+      if (started) put(OTHER.cell(version, list, 0), NA);
+      continue;
+    }
+    items
+      .slice(0, OTHER_ROWS_ON_PAGE)
+      .forEach((text, i) => put(OTHER.cell(version, list, i), text));
+    if (items.length > OTHER_ROWS_ON_PAGE)
+      ctx.note({
+        code: 'otherOverflow',
+        params: { count: items.length, rows: OTHER_ROWS_ON_PAGE },
+        labels: { list: `other.${list}` },
+        sheet: 'C3',
+      });
+  }
+}

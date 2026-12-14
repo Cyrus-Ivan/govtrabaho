@@ -3,6 +3,7 @@ import { EducationStep } from './EducationStep';
 import { EligibilityStep } from './EligibilityStep';
 import { FamilyStep } from './FamilyStep';
 import { LearningStep } from './LearningStep';
+import { OtherStep } from './OtherStep';
 import { PersonalStep } from './PersonalStep';
 import type { StepId } from './steps';
 import { WorkStep } from './WorkStep';
@@ -17,4 +18,5 @@ export const SECTION_COMPONENTS: Partial<Record<StepId, ComponentType>> = {
   work: WorkStep,
   voluntary: VoluntaryStep,
   learning: LearningStep,
+  other: OtherStep,
 };
