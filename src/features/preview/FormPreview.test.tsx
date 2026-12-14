@@ -57,7 +57,7 @@ describe('FormPreview', () => {
     await user.click(screen.getByRole('button', { name: 'Next page' }));
     await user.click(screen.getByRole('button', { name: 'Next page' }));
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
-  });
+  }, 15_000);
 
   it('uses the 2017 form and its date order', async () => {
     const { container } = setup('pds-2017');

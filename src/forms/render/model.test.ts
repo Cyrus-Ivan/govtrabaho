@@ -239,6 +239,56 @@ describe('toRenderModel', () => {
     expect(v).toEqual({ 'A6:D6': NA, E6: NA, F6: NA, G6: NA, 'H6:K6': NA });
   });
 
+  it('fills L&D rows 18–38 (19–39 in 2017) and notes the overflow', () => {
+    for (const layout of LAYOUTS) {
+      const first = layout === L2017 ? 19 : 18;
+      const last = first + 20;
+      const m = model((p) => {
+        p.learning.items = Array.from({ length: 22 }, (_, i) => ({
+          id: `l${i}`,
+          title: `Training ${i + 1}`,
+          from: '2024-05-01',
+          to: '2024-05-03',
+          hours: 24,
+          type: 'Technical',
+          sponsor: 'Civil Service Commission',
+        }));
+      }, layout);
+      const v = page3(m);
+      expect(v).toMatchObject({
+        [`A${first}:D${first}`]: 'Training 1',
+        [`E${first}`]: layout === L2017 ? '05/01/2024' : '01/05/2024',
+        [`F${first}`]: layout === L2017 ? '05/03/2024' : '03/05/2024',
+        [`G${first}`]: '24',
+        [`H${first}`]: 'Technical',
+        [`I${first}:K${first}`]: 'Civil Service Commission',
+        [`A${last}:D${last}`]: 'Training 21',
+        // Rows whose A–D and I–K cells are not merged in the template.
+        [`A${first + 12}:D${first + 12}`]: 'Training 13',
+        [`I${first + 12}:K${first + 12}`]: 'Civil Service Commission',
+      });
+      expect(Object.values(v)).not.toContain('Training 22');
+      expect(m.notes).toEqual([
+        { code: 'learningOverflow', params: { count: 22, rows: 21 }, sheet: 'C3' },
+      ]);
+      const title = m.pages[2]!.values.find((x) => x.ref === `A${first + 1}:D${first + 1}`)!;
+      expect(title.h_align).toBe('left');
+    }
+  });
+
+  it('writes N/A in the first L&D row when not applicable', () => {
+    const edit = (p: Profile) => void (p.learning.na = true);
+    expect(page3(model(edit))).toEqual({
+      'A18:D18': NA,
+      E18: NA,
+      F18: NA,
+      G18: NA,
+      H18: NA,
+      'I18:K18': NA,
+    });
+    expect(page3(model(edit, L2017))['A19:D19']).toBe(NA);
+  });
+
   it('can write everything in capital letters', () => {
     const v = valuesOf(model((p) => void (p.personal.name.surname = 'Dela Cruz'), L2026, true));
     expect(v['D10:N10']).toBe('DELA CRUZ');
