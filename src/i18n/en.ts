@@ -8,6 +8,7 @@ import voluntary from './en/voluntary';
 import learning from './en/learning';
 import other from './en/other';
 import questions from './en/questions';
+import references from './en/references';
 
 const en = {
   app: {
@@ -228,6 +229,7 @@ const en = {
   form: {
     yes: 'Yes',
     no: 'No',
+    useToday: 'Use today',
   },
   preview: {
     page: 'Page {{n}} of {{total}}',
@@ -305,6 +307,7 @@ const en = {
   learning: learning.learning,
   other: other.other,
   questions: questions.questions,
+  references: references.references,
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
@@ -325,6 +328,7 @@ const en = {
     ...learning.issues,
     ...other.issues,
     ...questions.issues,
+    ...references.issues,
   },
 };
 

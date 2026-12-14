@@ -8,6 +8,7 @@ import voluntary from './fil/voluntary';
 import learning from './fil/learning';
 import other from './fil/other';
 import questions from './fil/questions';
+import references from './fil/references';
 
 const fil: Messages = {
   app: {
@@ -232,6 +233,7 @@ const fil: Messages = {
   form: {
     yes: 'Oo',
     no: 'Hindi',
+    useToday: 'Gamitin ang petsa ngayon',
   },
   preview: {
     page: 'Pahina {{n}} ng {{total}}',
@@ -310,6 +312,7 @@ const fil: Messages = {
   learning: learning.learning,
   other: other.other,
   questions: questions.questions,
+  references: references.references,
   issues: {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
     dateFuture: 'Nasa hinaharap ang petsang ito.',
@@ -330,6 +333,7 @@ const fil: Messages = {
     ...learning.issues,
     ...other.issues,
     ...questions.issues,
+    ...references.issues,
   },
 };
 

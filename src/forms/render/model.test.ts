@@ -622,3 +622,63 @@ describe('items 34–40 (page 4)', () => {
     expect(valuesOf(m, 3)['I11:L11']).toBe('Father, Director; Cousin, Mayor');
   });
 });
+
+describe('items 41–42 and the date accomplished', () => {
+  const DATE_CELLS = {
+    'pds-2026': ['L60:N60', 'J47:M47', 'I50:K50', 'F64:I64'],
+    'pds-2025': ['L60:N60', 'J47:K47', 'I50:K50', 'F64:I64'],
+    'pds-2017': ['L60:N60', 'J47:M47', 'I51:K51', 'F64:I64'],
+  };
+
+  it.each(VERSIONED_LAYOUTS)(
+    'fills references, the ID and the date on every page (%s)',
+    (version, layout) => {
+      const m = model((p) => {
+        p.references[0] = {
+          name: 'Maria L. Santos',
+          address: 'Quezon City',
+          contact: '0917 123 4567',
+        };
+        p.references[2] = {
+          name: 'Jose Rizal',
+          address: 'Calamba, Laguna',
+          contact: 'jose@example.com',
+        };
+        p.declaration.governmentId = {
+          type: 'Passport',
+          number: 'P1234567A',
+          issuedDate: '2020-01-15',
+          issuedPlace: 'DFA Manila',
+        };
+        p.declaration.dateAccomplished = '2026-12-01';
+      }, layout);
+      const us = version === 'pds-2017';
+      expect(valuesOf(m, 3)).toMatchObject({
+        'A52:E52': 'Maria L. Santos',
+        F52: 'Quezon City',
+        'G52:I52': '0917 123 4567',
+        'A54:E54': 'Jose Rizal',
+        F54: 'Calamba, Laguna',
+        'G54:I54': 'jose@example.com',
+        D61: 'Passport',
+        'D62:D63': 'P1234567A',
+        'D64:D65': us ? '01/15/2020, DFA Manila' : '15/01/2020, DFA Manila',
+      });
+      expect(valuesOf(m, 3)['A53:E53']).toBeUndefined();
+      const date = us ? '12/01/2026' : '01/12/2026';
+      DATE_CELLS[version].forEach((ref, page) => {
+        expect(valuesOf(m, page)[ref], `page ${page + 1} ${ref}`).toBe(date);
+        // The cell exists on that page of this version's workbook.
+        expect(layout.pages[page]!.cells.some((c) => c.ref === ref.split(':')[0])).toBe(true);
+      });
+    },
+  );
+
+  it('prints only the part of the issuance that is given', () => {
+    const v = valuesOf(
+      model((p) => void (p.declaration.governmentId.issuedPlace = 'LTO Quezon City')),
+      3,
+    );
+    expect(v['D64:D65']).toBe('LTO Quezon City');
+  });
+});
