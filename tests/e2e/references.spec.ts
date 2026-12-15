@@ -41,7 +41,7 @@ test('fill in references and ID, keep them after reload, and see the date on eve
   await page.getByLabel('Place of issuance').fill('DFA Manila');
   await page.getByRole('button', { name: 'Use today' }).click();
   await expect(page.getByRole('textbox', { name: 'Date accomplished' })).toHaveValue(today());
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
 
   await page.reload();
   await expect(reference(page, 3).getByLabel('Name')).toHaveValue('Ana B. Reyes');

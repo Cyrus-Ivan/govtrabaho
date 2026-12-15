@@ -5,6 +5,8 @@ import {
   expectNoHorizontalScroll,
   partProgress,
   test,
+  startBlankPds,
+  editorUrl,
   switchVersion,
 } from './fixtures';
 
@@ -34,13 +36,12 @@ async function fillSection(page: Page) {
 test('fill out all of Section I, keep it after reload, and complete its progress', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
-  await expect(page).toHaveURL(/\/pds\/personal$/);
+  await startBlankPds(page);
+  await expect(page).toHaveURL(editorUrl('personal'));
 
   await fillSection(page);
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
   // Personal information is complete (100%); About you averages it with Family (0%).
   expect(await partProgress(page, 'About you', 1)).toBe('50');
 
@@ -55,8 +56,7 @@ test('fill out all of Section I, keep it after reload, and complete its progress
 });
 
 test('dual citizenship and problems in the answers are explained', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
 
   await page.getByRole('radio', { name: 'Dual citizenship' }).check();
   await page.getByRole('radio', { name: 'By birth' }).check();
@@ -74,8 +74,7 @@ test('dual citizenship and problems in the answers are explained', async ({ page
 test('switching to PDS 2017 changes date order and ID fields, keeping the data', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
   await page.getByLabel('Date of birth').pressSequentially('07031990');
   await page.getByLabel('PhilSys Number (PSN)').fill('1234567890123456');
 

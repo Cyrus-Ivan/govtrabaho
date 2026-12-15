@@ -69,8 +69,8 @@ export function LandingPage() {
             </Link>
             {profile && (
               <Link
-                to="/pds/$step"
-                params={{ step: 'personal' }}
+                to="/pds/d/$docId/$step"
+                params={{ docId: profile.id, step: 'personal' }}
                 className={buttonClasses(
                   'ghost',
                   'md',

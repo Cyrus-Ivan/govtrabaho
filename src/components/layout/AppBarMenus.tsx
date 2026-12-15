@@ -1,6 +1,5 @@
-import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Menu as MenuIcon, MoreVertical, Settings2 } from 'lucide-react';
+import { Menu as MenuIcon, MoreVertical, Settings2 } from 'lucide-react';
 import {
   MenuContent,
   MenuLabel,
@@ -11,22 +10,21 @@ import {
 } from '@/components/ui/Menu';
 import { FileMenuItems } from './FileMenuItems';
 import { SettingsItems } from './SettingsItems';
-import { appBarIconButton, fileMenuTrigger } from './appBarStyles';
+import { appBarIconButton, docMenuTrigger } from './appBarStyles';
 import { SectionLink } from './SectionLink';
 import { SITE_SECTIONS } from './siteSections';
 
 /**
- * Interactive app-bar menus. Loaded right after first paint (see AppBar) so the dropdown library
+ * Interactive header menus. Loaded after first paint (see the headers) so the dropdown library
  * stays out of the initial bundle.
  */
+
+/** Editor: the "File" text menu under the document title. */
 export function FileMenu() {
   const { t } = useTranslation();
   return (
     <MenuRoot>
-      <MenuTrigger className={fileMenuTrigger}>
-        {t('file.menu')}
-        <ChevronDown className="text-support size-4" aria-hidden />
-      </MenuTrigger>
+      <MenuTrigger className={docMenuTrigger}>{t('file.menu')}</MenuTrigger>
       <MenuContent align="start">
         <FileMenuItems />
       </MenuContent>
@@ -34,48 +32,20 @@ export function FileMenu() {
   );
 }
 
-export function ActionMenus() {
+/** Editor: the "Settings" text menu under the document title. */
+export function SettingsTextMenu() {
   const { t } = useTranslation();
   return (
-    <>
-      <div className="hidden md:block">
-        <MenuRoot>
-          <MenuTrigger
-            className={appBarIconButton}
-            aria-label={`${t('settings.language')} / ${t('settings.theme')}`}
-          >
-            <Settings2 className="size-5" aria-hidden />
-          </MenuTrigger>
-          <MenuContent align="end">
-            <SettingsItems />
-          </MenuContent>
-        </MenuRoot>
-      </div>
-      <div className="md:hidden">
-        <MenuRoot>
-          <MenuTrigger className={appBarIconButton} aria-label={t('nav.menu')}>
-            <MoreVertical className="size-5" aria-hidden />
-          </MenuTrigger>
-          <MenuContent align="end">
-            <MenuLabel>{t('file.menu')}</MenuLabel>
-            <FileMenuItems />
-            <MenuSeparator />
-            <SettingsItems />
-            <MenuSeparator />
-            <MenuLinkItem>
-              <Link to="/privacy">{t('nav.privacy')}</Link>
-            </MenuLinkItem>
-            <MenuLinkItem>
-              <Link to="/about">{t('nav.about')}</Link>
-            </MenuLinkItem>
-          </MenuContent>
-        </MenuRoot>
-      </div>
-    </>
+    <MenuRoot>
+      <MenuTrigger className={docMenuTrigger}>{t('settings.menu')}</MenuTrigger>
+      <MenuContent align="start">
+        <SettingsItems />
+      </MenuContent>
+    </MenuRoot>
   );
 }
 
-/** Site pages: a gear button with language and theme. */
+/** Site and documents pages: a gear button with language and theme. */
 export function SettingsIconMenu() {
   const { t } = useTranslation();
   return (
@@ -84,6 +54,25 @@ export function SettingsIconMenu() {
         <Settings2 className="size-5" aria-hidden />
       </MenuTrigger>
       <MenuContent align="end">
+        <SettingsItems />
+      </MenuContent>
+    </MenuRoot>
+  );
+}
+
+/** Editor on phones: File and Settings in one overflow menu. */
+export function EditorOverflowMenu() {
+  const { t } = useTranslation();
+  return (
+    <MenuRoot>
+      <MenuTrigger className={appBarIconButton} aria-label={t('nav.menu')}>
+        <MoreVertical className="size-5" aria-hidden />
+      </MenuTrigger>
+      <MenuContent align="end">
+        <MenuLabel>{t('file.menu')}</MenuLabel>
+        <FileMenuItems />
+        <MenuSeparator />
+        <MenuLabel>{t('settings.menu')}</MenuLabel>
         <SettingsItems />
       </MenuContent>
     </MenuRoot>

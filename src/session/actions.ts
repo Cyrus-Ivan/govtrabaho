@@ -207,6 +207,7 @@ export async function openBlob(
       ...(handle ? { handle } : {}),
     };
     const blobs = assetsToBlobs(decoded.assets);
+    let openedId = incoming.id;
 
     if (choice === 'file') {
       await saveProfile(incoming);
@@ -229,8 +230,12 @@ export async function openBlob(
       await saveProfile(copy);
       await replaceAssets(copy.id, blobs);
       useSession.getState().load(copy, null);
+      openedId = copy.id;
     }
-    await router.navigate({ to: '/pds/$step', params: { step: 'personal' } });
+    await router.navigate({
+      to: '/pds/d/$docId/$step',
+      params: { docId: openedId, step: 'personal' },
+    });
   } finally {
     useFileUi.getState().setBusy(false);
   }

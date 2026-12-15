@@ -4,30 +4,37 @@ import {
   expectNoHorizontalScroll,
   isNarrow,
   test,
-  switchVersion,
+  startBlankPds,
+  editorUrl,
   openPreview,
   closePreview,
 } from './fixtures';
 
 test('landing page renders, fits the screen, and is accessible', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Fill out your PDS');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('government jobs');
+  await expect(page.getByRole('heading', { level: 2, name: 'PDS & WES Builder' })).toBeVisible();
   await expect(
     page.getByText('Not affiliated with the Civil Service Commission').first(),
   ).toBeAttached();
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
+
+  // Landing → documents page → editor.
+  await page.getByRole('main').getByRole('link', { name: 'Open PDS Builder' }).first().click();
+  await expect(page).toHaveURL(/\/pds$/);
+  await page.getByRole('button', { name: 'New PDS' }).click();
+  await expect(page).toHaveURL(editorUrl('personal'));
 });
 
-test('start a PDS, autosave to this device, and restore after reload', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
-  await expect(page).toHaveURL(/\/pds\/personal$/);
+test('start a PDS, autosave in this browser, and restore after reload', async ({ page }) => {
+  await startBlankPds(page);
+  await expect(page).toHaveURL(editorUrl('personal'));
   await expect(page.getByRole('heading', { level: 1, name: 'Personal information' })).toBeVisible();
 
   await page.getByLabel('Surname').fill('Dela Cruz');
   await page.getByLabel('First name').fill('Juan');
-  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
 
   await page.reload();
   await expect(page.getByLabel('Surname')).toHaveValue('Dela Cruz');
@@ -37,9 +44,8 @@ test('start a PDS, autosave to this device, and restore after reload', async ({ 
 });
 
 test('navigate between wizard sections at every screen size', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
-  await expect(page).toHaveURL(/\/pds\/personal$/);
+  await startBlankPds(page);
+  await expect(page).toHaveURL(editorUrl('personal'));
 
   const nav = isNarrow(page)
     ? (await page.getByRole('button', { name: /Part 1 of 5: About you/ }).click(),
@@ -55,19 +61,18 @@ test('navigate between wizard sections at every screen size', async ({ page }) =
   await expect(experience).toHaveAttribute('aria-expanded', 'true');
   await nav.getByRole('link', { name: 'Work experience' }).click();
 
-  await expect(page).toHaveURL(/\/pds\/work$/);
+  await expect(page).toHaveURL(editorUrl('work'));
   await expect(page.getByRole('heading', { level: 1, name: 'Work experience' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Save & continue' }).click();
-  await expect(page).toHaveURL(/\/pds\/voluntary$/);
+  await expect(page).toHaveURL(editorUrl('voluntary'));
   await page.getByRole('button', { name: 'Back' }).click();
-  await expect(page).toHaveURL(/\/pds\/work$/);
+  await expect(page).toHaveURL(editorUrl('work'));
   await expectNoHorizontalScroll(page);
 });
 
 test('part progress bars fill as sections are filled in', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
   const nav = isNarrow(page)
     ? (await page.getByRole('button', { name: /Part 1 of 5/ }).click(),
       page.getByRole('dialog', { name: 'Sections' }))
@@ -89,12 +94,16 @@ test('part progress bars fill as sections are filled in', async ({ page }) => {
 });
 
 test('switch the PDS version without losing data', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
   await page.getByLabel('Surname').fill('Santos');
 
-  await switchVersion(page, /Revised 2017/);
+  // The version switcher lives with the preview.
   await openPreview(page);
+  await page
+    .getByRole('button', { name: /Form version/ })
+    .filter({ visible: true })
+    .click();
+  await page.getByRole('menuitemradio', { name: /Revised 2017/ }).click();
   await expect(
     page
       .getByRole('button', { name: /Form version: CS Form No\. 212, Revised 2017/ })

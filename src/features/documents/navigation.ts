@@ -1,12 +1,9 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { StepId } from '@/features/wizard/steps';
-import { useSession } from '@/stores/session';
 
-/** Make a document the active one and go to it in the editor. */
+/** Go to a document in the editor. The editor loads it from this browser by the id in the URL. */
 export function useOpenDocument() {
   const navigate = useNavigate();
-  return async (docId: string, step: StepId = 'personal') => {
-    if (await useSession.getState().switchProfile(docId))
-      await navigate({ to: '/pds/$step', params: { step } });
-  };
+  return (docId: string, step: StepId = 'personal') =>
+    navigate({ to: '/pds/d/$docId/$step', params: { docId, step } });
 }

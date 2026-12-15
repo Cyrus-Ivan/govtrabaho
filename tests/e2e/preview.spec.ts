@@ -5,12 +5,12 @@ import {
   expectNoHorizontalScroll,
   openPreview,
   test,
+  startBlankPds,
   switchVersion,
 } from './fixtures';
 
 test('the preview shows the official form with the answers filled in', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
   await page.getByLabel('Surname').fill('Dela Cruz');
   await page.getByLabel('Date of birth').pressSequentially('07031990');
   await page.getByRole('radio', { name: 'Female' }).check();
@@ -30,8 +30,7 @@ test('the preview shows the official form with the answers filled in', async ({ 
 });
 
 test('the preview follows the form version and new answers', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
   await page.getByLabel('Date of birth').pressSequentially('07031990');
 
   await switchVersion(page, /Revised 2017/);

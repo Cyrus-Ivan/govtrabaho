@@ -79,13 +79,8 @@ export function DocumentItem({ row, view, actions }: DocumentItemProps) {
     />
   ) : (
     <Link
-      to="/pds/$step"
-      params={{ step: 'personal' }}
-      onClick={(e) => {
-        // The editor shows the active document: make this one active first.
-        e.preventDefault();
-        actions.open(row.id);
-      }}
+      to="/pds/d/$docId/$step"
+      params={{ docId: row.id, step: 'personal' }}
       className="min-w-0 flex-1 truncate text-sm font-semibold after:absolute after:inset-0 after:content-['']"
     >
       {row.name}

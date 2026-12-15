@@ -1,21 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import type { Browser, Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { disableNativeFilePickers, expect, test, startBlankPds, editorUrl } from './fixtures';
 
 /**
  * Save and open `.govtrabaho` files. The File System Access API and Web Share are removed so the
  * universal download/upload path is exercised on every screen size.
  */
-async function disableNativeFilePickers(page: Page) {
-  await page.addInitScript(() => {
-    const w = window as unknown as Record<string, unknown>;
-    delete w.showSaveFilePicker;
-    delete w.showOpenFilePicker;
-    Object.defineProperty(navigator, 'canShare', { value: undefined });
-  });
-}
-
 /** A second "device": a fresh browser context with its own storage. */
 async function otherDevice(browser: Browser) {
   const context = await browser.newContext();
@@ -31,13 +22,12 @@ test.beforeEach(async ({ page }) => {
 
 async function setSurname(page: Page, surname: string) {
   await page.getByLabel('Surname').fill(surname);
-  await expect(page.getByRole('status').first()).toContainText('Saved on this device');
+  await expect(page.getByRole('status').first()).toContainText('Saved in this browser');
 }
 
 async function startPds(page: Page, surname: string) {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
-  await expect(page).toHaveURL(/\/pds\/personal$/);
+  await startBlankPds(page);
+  await expect(page).toHaveURL(editorUrl('personal'));
   await setSurname(page, surname);
 }
 
@@ -64,10 +54,10 @@ async function saveFile(
 }
 
 async function openFile(page: Page, file: { name: string; content: string }) {
-  await page.goto('/');
+  await page.goto('/pds');
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
-    page.getByRole('button', { name: 'Open a saved file' }).click(),
+    page.getByRole('button', { name: 'Open .govtrabaho file' }).click(),
   ]);
   await chooser.setFiles({
     name: file.name,
@@ -97,7 +87,7 @@ test('save to a file, start over, and open the file again', async ({ page }) => 
 
   await startPds(page, 'Someone Else');
   await openFile(page, second);
-  await expect(page).toHaveURL(/\/pds\/personal$/);
+  await expect(page).toHaveURL(editorUrl('personal'));
   await expect(page.getByLabel('Surname')).toHaveValue('Dela Cruz Jr');
   await expect(page.getByTestId('file-status')).toHaveAccessibleName(/Saved in/);
 });
@@ -140,29 +130,29 @@ test('files that are not GovTrabaho files show a clear error', async ({ page }) 
   await expect(dialog).toBeHidden();
 });
 
-test('opening an older file asks what to do with newer changes on this device', async ({
+test('opening an older file asks what to do with newer changes in this browser', async ({
   page,
 }) => {
   await startPds(page, 'Garcia');
   const file = await saveFile(page);
   await setSurname(page, 'Garcia-Lim');
 
-  // Keep this device's version.
+  // Keep this browser's version.
   await openFile(page, file);
-  let dialog = page.getByRole('dialog', { name: 'This device has newer changes' });
-  await dialog.getByRole('button', { name: /Keep this device’s version/ }).click();
+  let dialog = page.getByRole('dialog', { name: 'This browser has newer changes' });
+  await dialog.getByRole('button', { name: /Keep this browser’s version/ }).click();
   await expect(page.getByLabel('Surname')).toHaveValue('Garcia-Lim');
   await expect(page.getByTestId('file-status')).toHaveAccessibleName(/Unsaved changes/);
 
   // Open as a separate copy.
   await openFile(page, file);
-  dialog = page.getByRole('dialog', { name: 'This device has newer changes' });
+  dialog = page.getByRole('dialog', { name: 'This browser has newer changes' });
   await dialog.getByRole('button', { name: /Open as a separate copy/ }).click();
   await expect(page.getByLabel('Surname')).toHaveValue('Garcia');
 
   // The original is still here; switching back and using the file replaces it.
   await openFile(page, file);
-  dialog = page.getByRole('dialog', { name: 'This device has newer changes' });
+  dialog = page.getByRole('dialog', { name: 'This browser has newer changes' });
   await dialog.getByRole('button', { name: /Use the file/ }).click();
   await expect(page.getByLabel('Surname')).toHaveValue('Garcia');
   await expect(page.getByTestId('file-status')).toHaveAccessibleName(/Saved in/);

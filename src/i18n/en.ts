@@ -171,14 +171,17 @@ const en = {
     finish: 'Go to review',
     placeholder: 'This section is being built. Fields for this part of the form are coming soon.',
     previewTitle: 'Form preview',
-    noProfileTitle: 'Start a new PDS',
-    noProfileBody: 'There is no PDS on this device yet.',
   },
   doc: {
     title: 'Document name',
     rename: 'Rename',
+    menus: 'Document menus',
+    allDocuments: 'All documents',
     makeCopy: 'Make a copy',
     copyOf: '{{name}} (copy)',
+    notFoundTitle: 'Document not found',
+    notFoundBody:
+      'This document is not in this browser. It may have been removed, or it was made in another browser. Open its .govtrabaho file to continue.',
   },
   docs: {
     home: 'GovTrabaho home',

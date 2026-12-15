@@ -4,11 +4,13 @@ import {
   createRouter,
   lazyRouteComponent,
   notFound,
+  redirect,
 } from '@tanstack/react-router';
 import { RootLayout } from '@/components/layout/RootLayout';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { NotFoundPage } from '@/features/pages/NotFoundPage';
 import { isStepId } from '@/features/wizard/steps';
+import { loadPrefs } from '@/lib/prefs';
 
 const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFoundPage });
 
@@ -30,13 +32,43 @@ const pdsIndexRoute = createRoute({
   ),
 });
 
-const pdsStepRoute = createRoute({
+const docRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/pds/$step',
+  path: '/pds/d/$docId',
+  beforeLoad: ({ params }) => {
+    throw redirect({
+      to: '/pds/d/$docId/$step',
+      params: { docId: params.docId, step: 'personal' },
+    });
+  },
+});
+
+/** The editor for one document. The id in the URL decides which document is open. */
+const docStepRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/pds/d/$docId/$step',
   beforeLoad: ({ params }) => {
     if (!isStepId(params.step)) throw notFound();
   },
   component: lazyRouteComponent(() => import('@/features/wizard/WizardPage'), 'WizardPage'),
+});
+
+/** Links from before documents had their own URLs (/pds/<step>): open the last document. */
+const legacyStepRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/pds/$step',
+  beforeLoad: async ({ params }) => {
+    if (!isStepId(params.step)) throw notFound();
+    const { lastProfileId } = loadPrefs();
+    const { getProfile } = await import('@/lib/profiles');
+    if (lastProfileId && (await getProfile(lastProfileId))) {
+      throw redirect({
+        to: '/pds/d/$docId/$step',
+        params: { docId: lastProfileId, step: params.step },
+      });
+    }
+    throw redirect({ to: '/pds' });
+  },
 });
 
 const privacyRoute = createRoute({
@@ -58,7 +90,9 @@ const aboutRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   pdsIndexRoute,
-  pdsStepRoute,
+  docRoute,
+  docStepRoute,
+  legacyStepRoute,
   privacyRoute,
   helpRoute,
   aboutRoute,

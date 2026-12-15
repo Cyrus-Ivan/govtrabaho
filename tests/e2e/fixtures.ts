@@ -92,10 +92,19 @@ export async function closePreview(page: Page) {
   else if (w < 1280) await page.keyboard.press('Escape');
 }
 
+/** Editor URL of a document at a step, e.g. /pds/d/<id>/personal. */
+export const editorUrl = (step: string) => new RegExp(`/pds/d/[0-9a-f-]+/${step}$`);
+
+/** From the documents page, start a new PDS (Revised 2026) and wait for the editor. */
+export async function startBlankPds(page: Page) {
+  await page.goto('/pds');
+  await page.getByRole('button', { name: 'New PDS' }).click();
+  await expect(page).toHaveURL(editorUrl('personal'));
+}
+
 /** Start a new PDS and go to the given wizard step by pressing "Save & continue". */
 export async function startAt(page: Page, stepsForward = 0) {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Start my PDS' }).click();
+  await startBlankPds(page);
   for (let i = 0; i < stepsForward; i++)
     await page.getByRole('button', { name: 'Save & continue' }).click();
 }
@@ -109,4 +118,17 @@ export async function switchVersion(page: Page, version: RegExp) {
     .click();
   await page.getByRole('menuitemradio', { name: version }).click();
   await closePreview(page);
+}
+
+/**
+ * Remove the File System Access API and Web Share, so saving and opening go through the universal
+ * download/upload path on every screen size.
+ */
+export async function disableNativeFilePickers(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    delete w.showSaveFilePicker;
+    delete w.showOpenFilePicker;
+    Object.defineProperty(navigator, 'canShare', { value: undefined });
+  });
 }

@@ -174,14 +174,17 @@ const fil: Messages = {
     finish: 'Pumunta sa review',
     placeholder: 'Ginagawa pa ang bahaging ito. Malapit nang dumating ang mga field para rito.',
     previewTitle: 'Preview ng form',
-    noProfileTitle: 'Magsimula ng bagong PDS',
-    noProfileBody: 'Wala pang PDS sa device na ito.',
   },
   doc: {
     title: 'Pangalan ng dokumento',
     rename: 'Palitan ang pangalan',
+    menus: 'Mga menu ng dokumento',
+    allDocuments: 'Lahat ng dokumento',
     makeCopy: 'Gumawa ng kopya',
     copyOf: '{{name}} (kopya)',
+    notFoundTitle: 'Hindi makita ang dokumento',
+    notFoundBody:
+      'Wala sa browser na ito ang dokumentong ito. Maaaring tinanggal ito, o ginawa sa ibang browser. Buksan ang .govtrabaho file nito para ituloy.',
   },
   docs: {
     home: 'Home ng GovTrabaho',
