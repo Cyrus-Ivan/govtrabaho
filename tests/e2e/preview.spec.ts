@@ -9,6 +9,7 @@ import {
   test,
   startBlankPds,
   switchVersion,
+  viewportWidth,
 } from './fixtures';
 
 test('the preview shows the official form with the answers filled in', async ({ page }) => {
@@ -60,6 +61,20 @@ test('the editor shows one thing at a time: the preview opens only from its butt
   await expectAccessible(page);
   await closePreview(page);
   await expect(page.getByTestId('preview-page')).toHaveCount(0);
+});
+
+test('File → Export opens the preview', async ({ page }) => {
+  await startBlankPds(page);
+  if (viewportWidth(page) < 768) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+  } else {
+    await page
+      .getByRole('navigation', { name: 'Document menus' })
+      .getByRole('button', { name: 'File' })
+      .click();
+  }
+  await page.getByRole('menuitem', { name: 'Export…' }).click();
+  await expect(previewPage(page, 1)).toBeVisible();
 });
 
 test('zoom with double-click and the zoom buttons', async ({ page }) => {

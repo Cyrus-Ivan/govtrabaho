@@ -15,12 +15,13 @@ import { MenuItem, MenuLabel, MenuLinkItem, MenuSeparator } from '@/components/u
 import { profileDisplayName, type Profile } from '@/model/profile';
 import { useOpenDocument } from '@/features/documents/navigation';
 import { requestOpen, requestSave } from '@/stores/fileUi';
+import { openPreview } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
 
 const mod =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 
-/** File menu entries (plan FR-7.1). Export arrives in Phases 4–5. */
+/** File menu entries (plan FR-7.1). */
 export function FileMenuItems() {
   const { t, i18n } = useTranslation();
   const openDocument = useOpenDocument();
@@ -86,7 +87,8 @@ export function FileMenuItems() {
       >
         {t('file.saveAs')}
       </MenuItem>
-      <MenuItem icon={<Download />} disabled hint={t('file.comingSoon')}>
+      {/* Print and export live in the full-screen preview. */}
+      <MenuItem icon={<Download />} disabled={!current} onSelect={() => openPreview()}>
         {t('file.export')}
       </MenuItem>
       {recent.length > 0 && (

@@ -15,6 +15,7 @@ import {
   Minus,
   Plus,
   Printer,
+  Save,
   StickyNote,
   X,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ import { VERSION_INFO } from '@/forms/versions';
 import { cn } from '@/lib/cn';
 import { PAPER_PRESETS, paperDimensionsMm, type PaperPresetId } from '@/model/paper';
 import { profileDisplayName } from '@/model/profile';
+import { requestSave } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
 import type { StepId } from '@/features/wizard/steps';
 import { PDS_STEPS, incompleteSteps } from './completeness';
@@ -251,6 +253,9 @@ export function PreviewModal({
               <MenuContent align="end">
                 <MenuItem icon={<FileDown />} onSelect={() => request('pdf')}>
                   {t('preview.exportPdf')}
+                </MenuItem>
+                <MenuItem icon={<Save />} onSelect={() => requestSave('saveAs')}>
+                  {t('preview.exportFile')}
                 </MenuItem>
               </MenuContent>
             </MenuRoot>
