@@ -42,7 +42,7 @@ export function SaveNudgeBanner() {
         <p className="text-support text-sm">{t('file.nudge_body')}</p>
       </div>
       <div className="flex gap-2">
-        <Button size="sm" onClick={() => requestSave('save')}>
+        <Button size="sm" onClick={() => requestSave()}>
           {t('file.nudge_action')}
         </Button>
         <Button

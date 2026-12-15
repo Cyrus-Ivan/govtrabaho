@@ -120,7 +120,7 @@ export function DocumentsPage() {
     },
     download: async (id: string) => {
       // Saving works on the open document, so make this one the open document first.
-      if (await useSession.getState().switchProfile(id)) requestSave('saveAs');
+      if (await useSession.getState().switchProfile(id)) requestSave();
     },
     remove: async (id: string, name: string) => {
       if (!globalThis.confirm(t('docs.removeConfirm', { name }))) return;

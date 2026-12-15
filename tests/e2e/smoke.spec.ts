@@ -128,9 +128,9 @@ test('the header: logo and document name, then file status, Export and the menu'
     .getByRole('menu')
     .getByRole('menuitemradio', { name: /^(File|Version|Settings)$/ });
   await expect(toggles).toHaveText(['File', 'Version', 'Settings']);
-  await expect(page.getByRole('menuitem', { name: 'Save as…' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Save to file…' })).toBeVisible();
   await page.getByRole('menuitemradio', { name: 'Settings', exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'Save as…' })).toHaveCount(0);
+  await expect(page.getByRole('menuitem', { name: 'Save to file…' })).toHaveCount(0);
   await page.getByRole('menuitemradio', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await expectNoHorizontalScroll(page);

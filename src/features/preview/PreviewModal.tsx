@@ -254,7 +254,7 @@ export function PreviewModal({
                 <MenuItem icon={<FileDown />} onSelect={() => request('pdf')}>
                   {t('preview.exportPdf')}
                 </MenuItem>
-                <MenuItem icon={<Save />} onSelect={() => requestSave('saveAs')}>
+                <MenuItem icon={<Save />} onSelect={() => requestSave()}>
                   {t('preview.exportFile')}
                 </MenuItem>
               </MenuContent>

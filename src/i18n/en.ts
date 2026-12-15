@@ -37,8 +37,7 @@ const en = {
     menu: 'File',
     new: 'New PDS',
     open: 'Open file…',
-    save: 'Save file',
-    saveAs: 'Save as…',
+    saveToFile: 'Save to file…',
     export: 'Export…',
     recent: 'Recent in this browser',
     untitled: 'Untitled PDS',
@@ -50,7 +49,8 @@ const en = {
     cancel: 'Cancel',
     close: 'Close',
     save_title: 'Save your PDS to a file',
-    save_lead: 'Keep this file to continue on any device. Open it in GovTrabaho anytime.',
+    save_lead:
+      'Keep this file as a backup, or to continue on another device. Open it in GovTrabaho anytime.',
     save_name: 'File name',
     save_protect: 'Protect with a passphrase',
     save_passphrase: 'Passphrase',
@@ -79,7 +79,7 @@ const en = {
     conflict_useFile: 'Use the file',
     conflict_useFileHint: 'Replace this browser’s copy with the file.',
     conflict_keepBrowser: 'Keep this browser’s version',
-    conflict_keepBrowserHint: 'Ignore the older file. Save again to update it.',
+    conflict_keepBrowserHint: 'Ignore the older file. Save a new file to back up this version.',
     conflict_copy: 'Open as a separate copy',
     conflict_copyHint: 'Keep both. The file opens as a new PDS.',
     error_title: 'Could not open this file',
@@ -99,7 +99,7 @@ const en = {
     nudge_title: 'Keep a copy of your PDS',
     nudge_body:
       'Your work is saved in this browser only. Save a .govtrabaho file to continue on another device or keep a backup.',
-    nudge_action: 'Save file',
+    nudge_action: 'Save to file',
     nudge_dismiss: 'Dismiss',
   },
   status: {
@@ -147,7 +147,7 @@ const en = {
       'Go through the sections in any order. Your work is saved in this browser automatically.',
     how3: 'Keep a copy',
     how3Body:
-      'Use File → Save to keep a .govtrabaho file. Open it here anytime, on any device, like a document.',
+      'Your work is saved in this browser as you type. From the menu, save a .govtrabaho file as a backup, or to continue on another device.',
     helpTitle: 'Help',
     helpLead: 'Answers to the questions people ask most.',
     moreHelp: 'See all help topics',
@@ -409,11 +409,11 @@ const en = {
       },
       device: {
         q: 'How do I continue on another device?',
-        a: 'Save a .govtrabaho file (File → Save), move it to the other device (for example through Drive, Messenger, or a USB drive), then open it in the PDS & WES Builder or drag it onto the page.',
+        a: 'Save a .govtrabaho file (menu → File → Save to file), move it to the other device (for example through Drive, Messenger, or a USB drive), then open it in the PDS & WES Builder or drag it onto the page.',
       },
       saveAs: {
-        q: 'What is the difference between Save and Save as?',
-        a: 'Save writes to the file you last saved or opened. In Chrome or Edge on a computer it updates that same file. In other browsers it opens the Save dialog. Save as always lets you choose a new name, location or passphrase.',
+        q: 'Is the .govtrabaho file the one I am working on?',
+        a: 'No. You work on the copy in this browser, which saves itself as you type. A .govtrabaho file is a backup: each save writes a new file with everything up to that moment.',
       },
       conflict: {
         q: 'Why am I asked which version to keep when I open a file?',

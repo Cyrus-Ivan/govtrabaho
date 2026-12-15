@@ -1,12 +1,6 @@
 import { router } from '@/app/router';
 import { newId, profileDisplayName, type Profile } from '@/model/profile';
-import {
-  getFileRecord,
-  getProfile,
-  putFileRecord,
-  replaceAssets,
-  saveProfile,
-} from '@/lib/profiles';
+import { getProfile, putFileRecord, replaceAssets, saveProfile } from '@/lib/profiles';
 import {
   askConflict,
   askPassphrase,
@@ -27,83 +21,25 @@ import {
   pickSaveLocation,
   shareFile,
   stripExtension,
-  supportsFileSystemAccess,
   writeToHandle,
 } from './fileSystem';
 
-/** Passphrases live in memory only (per tab), so Save can re-encrypt without asking again. */
-const passphrases = new Map<string, string>();
-
 // ── Save ─────────────────────────────────────────────────────────────────────
 
-export function openSaveDialog(): void {
-  if (useSession.getState().profile) useFileUi.getState().show({ kind: 'save' });
-}
-
-async function recordSaved(
-  profile: Profile,
-  name: string,
-  encrypted: boolean,
-  handle?: FileSystemFileHandle,
-): Promise<void> {
-  const file: FileState = {
-    name,
-    profileUpdatedAt: profile.meta.updatedAt,
-    encrypted,
-    hasHandle: !!handle,
-  };
+async function recordSaved(profile: Profile, name: string, encrypted: boolean): Promise<void> {
+  const file: FileState = { name, profileUpdatedAt: profile.meta.updatedAt, encrypted };
   await putFileRecord({
     profileId: profile.id,
     name,
     profileUpdatedAt: profile.meta.updatedAt,
     savedAt: new Date().toISOString(),
     encrypted,
-    ...(handle ? { handle } : {}),
   });
   useSession.getState().markFileSaved(file);
   const tip = saveNudgeTip(profile.id);
   const prefs = usePrefs.getState();
   if (prefs.dismissedTips.includes(tip)) {
     prefs.set({ dismissedTips: prefs.dismissedTips.filter((t) => t !== tip) });
-  }
-}
-
-/**
- * Ctrl/⌘+S. Writes straight back to the current file when the browser allows it
- * (Chrome/Edge desktop); otherwise opens the Save dialog.
- */
-export async function save(): Promise<void> {
-  const session = useSession.getState();
-  const profile = session.profile;
-  if (!profile) return;
-  await session.flush();
-  const record = await getFileRecord(profile.id);
-  const passphrase = passphrases.get(profile.id);
-  // Renamed since the last save: ask, so the file gets the new name instead of keeping the old one.
-  const renamed = !!record && stripExtension(record.name) !== fileBaseName(profile);
-  if (
-    !record?.handle ||
-    renamed ||
-    !supportsFileSystemAccess() ||
-    (record.encrypted && !passphrase)
-  ) {
-    openSaveDialog();
-    return;
-  }
-  const ui = useFileUi.getState();
-  ui.setBusy(true);
-  try {
-    const current = useSession.getState().profile ?? profile;
-    const blob = await encodeFile(current, await assetsForFile(current.id), {
-      passphrase: record.encrypted ? passphrase : undefined,
-    });
-    await writeToHandle(record.handle, blob);
-    await recordSaved(current, record.name, record.encrypted, record.handle);
-  } catch {
-    // Moved, deleted, or permission withdrawn: let the user pick again.
-    openSaveDialog();
-  } finally {
-    ui.setBusy(false);
   }
 }
 
@@ -119,7 +55,8 @@ export async function saveAs(options: {
   let name = options.name;
   let handle: FileSystemFileHandle | undefined;
   // Pick the location first (while the click still counts as a user gesture): the final name is
-  // only known once the user has chosen it.
+  // only known once the user has chosen it. Every save writes a new file; nothing is overwritten
+  // in place, because the copy in this browser is the working copy.
   if (options.method === 'picker') {
     const picked = await pickSaveLocation(options.name);
     if (!picked) return false;
@@ -145,9 +82,7 @@ export async function saveAs(options: {
     downloadFile(asDownloadFile(blob, name));
   }
 
-  if (encrypted) passphrases.set(profile.id, options.passphrase!);
-  else passphrases.delete(profile.id);
-  await recordSaved(profile, name, encrypted, handle);
+  await recordSaved(profile, name, encrypted);
   return true;
 }
 
@@ -177,26 +112,21 @@ export async function openFromPicker(): Promise<void> {
     showFileProblem('not-govtrabaho');
     return;
   }
-  if (picked) await openBlob(picked.file, picked.file.name, picked.handle);
+  if (picked) await openBlob(picked.file, picked.file.name);
 }
 
 /** Open a `.govtrabaho` file from the picker or drag-and-drop. */
-export async function openBlob(
-  file: Blob,
-  name: string,
-  handle?: FileSystemFileHandle,
-): Promise<void> {
+export async function openBlob(file: Blob, name: string): Promise<void> {
   const ui = useFileUi.getState();
   ui.setBusy(true);
   try {
-    let lastPassphrase: string | null = null;
     let decoded: DecodedFile;
     try {
       decoded = await decodeFile(file, async (attempt) => {
         ui.setBusy(false);
-        lastPassphrase = await askPassphrase(name, attempt);
+        const passphrase = await askPassphrase(name, attempt);
         ui.setBusy(true);
-        return lastPassphrase;
+        return passphrase;
       });
     } catch (e) {
       if (e instanceof FileError) {
@@ -232,7 +162,6 @@ export async function openBlob(
       name,
       profileUpdatedAt: incoming.meta.updatedAt,
       encrypted: decoded.encrypted,
-      hasHandle: !!handle,
     };
     const fileRecord = {
       profileId: incoming.id,
@@ -240,7 +169,6 @@ export async function openBlob(
       profileUpdatedAt: incoming.meta.updatedAt,
       savedAt: decoded.savedAt,
       encrypted: decoded.encrypted,
-      ...(handle ? { handle } : {}),
     };
     const blobs = assetsToBlobs(decoded.assets);
     let openedId = incoming.id;
@@ -249,12 +177,10 @@ export async function openBlob(
       await saveProfile(incoming);
       await replaceAssets(incoming.id, blobs);
       await putFileRecord(fileRecord);
-      if (decoded.encrypted && lastPassphrase) passphrases.set(incoming.id, lastPassphrase);
       useSession.getState().load(incoming, fileState);
     } else if (choice === 'browser' && local) {
       // Keep this browser's newer version, linked to the file (so it shows as "not saved to the file").
       await putFileRecord(fileRecord);
-      if (decoded.encrypted && lastPassphrase) passphrases.set(incoming.id, lastPassphrase);
       useSession.getState().load(local, fileState);
     } else {
       const now = new Date().toISOString();

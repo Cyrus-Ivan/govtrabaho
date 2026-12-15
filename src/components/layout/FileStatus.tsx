@@ -43,7 +43,7 @@ export function FileStatus() {
       )}
       <button
         type="button"
-        onClick={() => requestSave('save')}
+        onClick={() => requestSave()}
         title={fileText}
         aria-label={`${fileText}. ${t('file.save')}`}
         data-testid="file-status"

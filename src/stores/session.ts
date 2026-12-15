@@ -13,8 +13,6 @@ export interface FileState {
   /** profile.meta.updatedAt when the file was last written or opened. */
   profileUpdatedAt: string;
   encrypted: boolean;
-  /** Save can write straight back to this file (File System Access API). */
-  hasHandle: boolean;
 }
 
 interface SessionState {
@@ -66,7 +64,6 @@ async function readFileState(profileId: string): Promise<FileState | null> {
     name: row.name,
     profileUpdatedAt: row.profileUpdatedAt,
     encrypted: row.encrypted,
-    hasHandle: !!row.handle,
   };
 }
 

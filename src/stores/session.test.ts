@@ -57,7 +57,6 @@ describe('session store: file state', () => {
       name: 'PDS.govtrabaho',
       profileUpdatedAt: profile.meta.updatedAt,
       encrypted: false,
-      hasHandle: false,
     });
     expect(useSession.getState().fileDirty).toBe(false);
     expect(useSession.getState().dirtySince).toBeNull();
@@ -88,7 +87,6 @@ describe('session store: file state', () => {
       name: 'Juan.govtrabaho',
       profileUpdatedAt: profile.meta.updatedAt,
       encrypted: true,
-      hasHandle: false,
     });
     expect(s.fileDirty).toBe(false);
   });

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { FileErrorCode } from '@/session/codec';
+import { useSession } from './session';
 
 /** Preference key recording that the save reminder was dismissed for a profile. */
 export const saveNudgeTip = (profileId: string) => `save-nudge:${profileId}`;
@@ -83,9 +84,12 @@ export function showFileProblem(problem: FileProblem): void {
   useFileUi.getState().show({ kind: 'error', problem });
 }
 
-/** Open the Save dialog, or save straight to the current file (loaded lazily). */
-export function requestSave(mode: 'save' | 'saveAs' = 'save'): void {
-  void import('@/session/actions').then((a) => (mode === 'save' ? a.save() : a.openSaveDialog()));
+/**
+ * Open the Save dialog. Saving always writes a new .govtrabaho file: the copy in this browser is
+ * the working copy, and files are backups (or a way to move to another device).
+ */
+export function requestSave(): void {
+  if (useSession.getState().profile) useFileUi.getState().show({ kind: 'save' });
 }
 
 export function requestOpen(): void {

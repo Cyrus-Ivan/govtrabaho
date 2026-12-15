@@ -25,7 +25,7 @@ export interface FileRow {
   profileUpdatedAt: string;
   savedAt: string;
   encrypted: boolean;
-  /** File System Access handle (Chrome/Edge desktop) so Save can write back to the same file. */
+  /** No longer written: saving always makes a new file. Kept so older records still read. */
   handle?: FileSystemFileHandle;
 }
 

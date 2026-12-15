@@ -1,16 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from '@tanstack/react-router';
-import {
-  Copy,
-  Download,
-  FilePlus2,
-  FileText,
-  FolderOpen,
-  LayoutGrid,
-  Save,
-  SaveAll,
-} from 'lucide-react';
+import { Copy, Download, FilePlus2, FileText, FolderOpen, LayoutGrid, Save } from 'lucide-react';
 import { MenuItem, MenuLabel, MenuLinkItem, MenuSeparator } from '@/components/ui/Menu';
 import { profileDisplayName, type Profile } from '@/model/profile';
 import { useOpenDocument } from '@/features/documents/navigation';
@@ -71,21 +62,8 @@ export function FileMenuItems() {
         {t('doc.makeCopy')}
       </MenuItem>
       <MenuSeparator />
-      <MenuItem
-        icon={<Save />}
-        hint={`${mod}S`}
-        disabled={!current}
-        onSelect={() => requestSave('save')}
-      >
-        {t('file.save')}
-      </MenuItem>
-      <MenuItem
-        icon={<SaveAll />}
-        hint={`${mod}⇧S`}
-        disabled={!current}
-        onSelect={() => requestSave('saveAs')}
-      >
-        {t('file.saveAs')}
+      <MenuItem icon={<Save />} hint={`${mod}S`} disabled={!current} onSelect={() => requestSave()}>
+        {t('file.saveToFile')}
       </MenuItem>
       {/* Print and export live in the full-screen preview. */}
       <MenuItem icon={<Download />} disabled={!current} onSelect={() => openPreview()}>

@@ -37,8 +37,7 @@ const fil: Messages = {
     menu: 'File',
     new: 'Bagong PDS',
     open: 'Buksan ang file…',
-    save: 'I-save ang file',
-    saveAs: 'I-save bilang…',
+    saveToFile: 'I-save sa file…',
     export: 'I-export…',
     recent: 'Mga kamakailan sa browser na ito',
     untitled: 'PDS na walang pangalan',
@@ -51,7 +50,7 @@ const fil: Messages = {
     close: 'Isara',
     save_title: 'I-save ang iyong PDS sa file',
     save_lead:
-      'Itago ang file na ito para maituloy sa kahit anong device. Buksan ito sa GovTrabaho anumang oras.',
+      'Itago ang file na ito bilang backup, o para maituloy sa ibang device. Buksan ito sa GovTrabaho anumang oras.',
     save_name: 'Pangalan ng file',
     save_protect: 'Protektahan gamit ang passphrase',
     save_passphrase: 'Passphrase',
@@ -80,7 +79,8 @@ const fil: Messages = {
     conflict_useFile: 'Gamitin ang file',
     conflict_useFileHint: 'Palitan ang kopya sa browser na ito ng laman ng file.',
     conflict_keepBrowser: 'Panatilihin ang bersyon sa browser na ito',
-    conflict_keepBrowserHint: 'Huwag pansinin ang lumang file. Mag-save muli para ma-update ito.',
+    conflict_keepBrowserHint:
+      'Huwag pansinin ang lumang file. Mag-save ng bagong file para may backup ang bersyong ito.',
     conflict_copy: 'Buksan bilang hiwalay na kopya',
     conflict_copyHint: 'Panatilihin pareho. Bubukas ang file bilang bagong PDS.',
     error_title: 'Hindi mabuksan ang file na ito',
@@ -102,7 +102,7 @@ const fil: Messages = {
     nudge_title: 'Magtabi ng kopya ng iyong PDS',
     nudge_body:
       'Sa browser na ito lang naka-save ang iyong trabaho. Mag-save ng .govtrabaho file para maituloy sa ibang device o magkaroon ng backup.',
-    nudge_action: 'I-save ang file',
+    nudge_action: 'I-save sa file',
     nudge_dismiss: 'Isara',
   },
   status: {
@@ -150,7 +150,7 @@ const fil: Messages = {
       'Puntahan ang mga bahagi sa anumang pagkakasunod. Awtomatikong naka-save ang trabaho mo sa browser na ito.',
     how3: 'Magtabi ng kopya',
     how3Body:
-      'Gamitin ang File → I-save para magtabi ng .govtrabaho file. Buksan ito rito anumang oras, sa anumang device, parang dokumento.',
+      'Nase-save ang iyong trabaho sa browser na ito habang nagta-type ka. Mula sa menu, mag-save ng .govtrabaho file bilang backup, o para maituloy sa ibang device.',
     helpTitle: 'Tulong',
     helpLead: 'Mga sagot sa mga madalas itanong.',
     moreHelp: 'Tingnan ang lahat ng paksa ng tulong',
@@ -414,11 +414,11 @@ const fil: Messages = {
       },
       device: {
         q: 'Paano ko itutuloy sa ibang device?',
-        a: 'Mag-save ng .govtrabaho file (File → I-save), ilipat ito sa kabilang device (halimbawa sa Drive, Messenger, o USB drive), at buksan ito sa PDS & WES Builder o i-drag sa pahina.',
+        a: 'Mag-save ng .govtrabaho file (menu → File → I-save sa file), ilipat ito sa kabilang device (halimbawa sa Drive, Messenger, o USB drive), at buksan ito sa PDS & WES Builder o i-drag sa pahina.',
       },
       saveAs: {
-        q: 'Ano ang pagkakaiba ng I-save at I-save bilang?',
-        a: 'Isinusulat ng I-save ang huling file na na-save o binuksan mo. Sa Chrome o Edge sa computer, ina-update nito ang mismong file na iyon. Sa ibang browser, binubuksan nito ang Save dialog. Sa I-save bilang, laging puwedeng pumili ng bagong pangalan, lokasyon o passphrase.',
+        q: 'Ang .govtrabaho file ba ang ginagamit ko habang nagtatrabaho?',
+        a: 'Hindi. Ang kopya sa browser na ito ang ginagamit mo, at kusa itong nase-save habang nagta-type ka. Backup ang .govtrabaho file: bawat save ay gumagawa ng bagong file na may lahat hanggang sa sandaling iyon.',
       },
       conflict: {
         q: 'Bakit ako tinatanong kung aling bersyon ang itatabi kapag nagbukas ako ng file?',
