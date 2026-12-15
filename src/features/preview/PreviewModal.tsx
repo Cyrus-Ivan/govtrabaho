@@ -7,6 +7,8 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Download,
+  FileDown,
   FileText,
   Loader2,
   Maximize2,
@@ -23,6 +25,7 @@ import '@fontsource/arimo/latin-700-italic.css';
 import { Button } from '@/components/ui/Button';
 import {
   MenuContent,
+  MenuItem,
   MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
@@ -47,6 +50,8 @@ import { useZoomPan } from './useZoomPan';
 const GUTTER = 16;
 /** At "fit", pages are as wide as the view, but no wider than this (large screens). */
 const MAX_FIT_WIDTH = 900;
+
+type Action = 'print' | 'pdf';
 
 const barButton =
   'inline-flex min-h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-white ' +
@@ -75,8 +80,8 @@ function useWidth() {
 
 /**
  * Full-screen preview of the official form (plan FR-4.2), like a file preview in a cloud drive:
- * every page stacked for scrolling, zoom and pan, paper size and printing. Parts that are still
- * empty are pointed out, but never block printing.
+ * every page stacked for scrolling, zoom and pan, paper size, printing and export. Parts that are
+ * still empty are pointed out, but never block printing or exporting.
  */
 export function PreviewModal({
   open,
@@ -95,8 +100,10 @@ export function PreviewModal({
   const { zoom, zoomIn, zoomOut, fit, dragging, handlers } = useZoomPan(scrollEl);
   const [current, setCurrent] = useState(0);
   const [showMissing, setShowMissing] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const [confirm, setConfirm] = useState<Action | null>(null);
   const [printing, setPrinting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState(false);
 
   // The page whose top has passed the middle of the view is the current one.
   const onScroll = useCallback(() => {
@@ -140,12 +147,26 @@ export function PreviewModal({
     void navigate({ to: '/pds/d/$docId/$step', params: { docId: profile.id, step } });
   };
 
-  const print = () => {
-    setConfirming(false);
-    setPrinting(true);
+  const run = async (action: Action) => {
+    setConfirm(null);
+    if (action === 'print') {
+      setPrinting(true);
+      return;
+    }
+    if (!layout || !model) return;
+    setExporting(true);
+    setExportError(false);
+    try {
+      const { exportPdf } = await import('@/export/pdf/exportPdf');
+      await exportPdf({ profile, layout, model, assetUrls });
+    } catch {
+      setExportError(true);
+    } finally {
+      setExporting(false);
+    }
   };
-  /** Printing is always allowed; with empty parts, the user confirms first. */
-  const requestPrint = () => (missing.length > 0 ? setConfirming(true) : print());
+  /** Print and export are always allowed; with empty parts, the user confirms first. */
+  const request = (action: Action) => (missing.length > 0 ? setConfirm(action) : void run(action));
 
   const ready = !!layout && !!scale;
 
@@ -206,13 +227,33 @@ export function PreviewModal({
             <button
               type="button"
               className={barButton}
-              onClick={requestPrint}
+              onClick={() => request('print')}
               disabled={!ready || printing}
               aria-label={t('preview.print')}
             >
               <Printer className="size-5" aria-hidden />
               <span className="hidden sm:inline">{t('preview.print')}</span>
             </button>
+
+            <MenuRoot>
+              <MenuTrigger
+                className={barButton}
+                disabled={!ready || exporting}
+                aria-label={exporting ? t('preview.exporting') : t('preview.export')}
+              >
+                {exporting ? (
+                  <Loader2 className="size-5 animate-spin" aria-hidden />
+                ) : (
+                  <Download className="size-5" aria-hidden />
+                )}
+                <span className="hidden sm:inline">{t('preview.export')}</span>
+              </MenuTrigger>
+              <MenuContent align="end">
+                <MenuItem icon={<FileDown />} onSelect={() => request('pdf')}>
+                  {t('preview.exportPdf')}
+                </MenuItem>
+              </MenuContent>
+            </MenuRoot>
           </div>
 
           {/* Parts still empty: a reminder, never a block. */}
@@ -252,6 +293,11 @@ export function PreviewModal({
                 </div>
               )}
             </div>
+          )}
+          {exportError && (
+            <p role="alert" className="bg-danger-weak text-danger-text shrink-0 px-4 py-2 text-sm">
+              {t('preview.exportFailed')}
+            </p>
           )}
 
           {/* Pages */}
@@ -400,8 +446,8 @@ export function PreviewModal({
           </div>
 
           <Modal
-            open={confirming}
-            onOpenChange={setConfirming}
+            open={confirm !== null}
+            onOpenChange={(o) => !o && setConfirm(null)}
             title={t('preview.confirmTitle')}
             closeLabel={t('file.close')}
           >
@@ -415,10 +461,12 @@ export function PreviewModal({
               ))}
             </ul>
             <div className="mt-5 flex flex-wrap justify-end gap-2">
-              <Button variant="outline" onClick={() => setConfirming(false)}>
+              <Button variant="outline" onClick={() => setConfirm(null)}>
                 {t('preview.goBack')}
               </Button>
-              <Button onClick={print}>{t('preview.printAnyway')}</Button>
+              <Button onClick={() => confirm && void run(confirm)}>
+                {confirm === 'print' ? t('preview.printAnyway') : t('preview.exportAnyway')}
+              </Button>
             </div>
           </Modal>
 

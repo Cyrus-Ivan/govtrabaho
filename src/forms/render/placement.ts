@@ -22,7 +22,7 @@ export interface Placement {
 /**
  * Place a form page on the user's paper. "fit" scales the page to the printable area; "actual"
  * uses the official workbook's own print scale. Pages are centred horizontally and top-aligned,
- * like Excel's "center on page horizontally". Shared by the preview and (later) the PDF writer.
+ * like Excel's "center on page horizontally". Shared by the preview, printing and the PDF writer.
  */
 export function placePage(page: LayoutPage, paper: PaperSettings): Placement {
   const { widthMm, heightMm } = paperDimensionsMm(paper.size);

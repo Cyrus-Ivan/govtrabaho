@@ -296,14 +296,20 @@ const fil: Messages = {
     paperSize: 'Laki ng papel',
     customPaper: 'Custom ({{widthMm}} × {{heightMm}} mm)',
     print: 'I-print',
+    export: 'I-export',
+    exportPdf: 'PDF na dokumento (.pdf)',
+    exporting: 'Ine-export…',
+    exportFailed: 'Hindi nagawa ang PDF. Pakisubukang muli.',
     incomplete: '{{count}} sa {{total}} na bahagi ang hindi pa napupunan',
     incompleteShow: 'Ipakita',
     incompleteHide: 'Itago',
-    incompleteHint: 'Puwede mo pa ring i-print. Pumunta sa isang bahagi para tapusin ito:',
+    incompleteHint:
+      'Puwede mo pa ring i-print o i-export. Pumunta sa isang bahagi para tapusin ito:',
     confirmTitle: 'May mga bahaging hindi pa napupunan',
     confirmLead:
       'May mga walang laman pa sa mga bahaging ito ng iyong PDS. Iiwang blangko ang mga puwang nila sa form.',
     printAnyway: 'I-print pa rin',
+    exportAnyway: 'I-export pa rin',
     goBack: 'Bumalik',
     loading: 'Nilo-load ang form…',
     failed:

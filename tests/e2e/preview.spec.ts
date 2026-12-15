@@ -104,12 +104,26 @@ test('the paper size changes the pages and is kept with the document', async ({ 
   await expect(previewDialog(page).getByText(/PDS 2026 · A4/)).toBeVisible();
 });
 
-test('empty parts are pointed out, with links to them', async ({ page }) => {
+test('empty parts are pointed out, and the PDF still exports', async ({ page }) => {
   await startBlankPds(page);
   await page.getByLabel('Surname').fill('Dela Cruz');
+  await page.getByLabel('First name').fill('Juan');
   await openPreview(page);
   const dialog = previewDialog(page);
   await expect(dialog.getByText(/11 of 11 parts are not filled in yet/)).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'Export' }).click();
+  await page.getByRole('menuitem', { name: 'PDF document (.pdf)' }).click();
+  const confirm = page.getByRole('dialog', { name: 'Some parts are not filled in yet' });
+  await expect(confirm).toContainText('Family background');
+  const download = page.waitForEvent('download');
+  await confirm.getByRole('button', { name: 'Export anyway' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('PDS-2026_DELA-CRUZ_Juan.pdf');
+  const path = await file.path();
+  expect(path).toBeTruthy();
+  const { size } = await import('node:fs').then((fs) => fs.statSync(path!));
+  expect(size).toBeGreaterThan(10_000);
 
   // A part in the list takes you there.
   await dialog.getByRole('button', { name: 'Show' }).click();
