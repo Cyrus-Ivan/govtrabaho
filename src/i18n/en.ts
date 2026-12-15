@@ -38,6 +38,7 @@ const en = {
     new: 'New PDS',
     open: 'Open file…',
     saveToFile: 'Save to file…',
+    saveShort: 'Save',
     state_unsaved: 'Unsaved',
     state_unsaved_hint:
       'This PDS is only in this browser. Save it to a .govtrabaho file to back it up or move it to another device.',

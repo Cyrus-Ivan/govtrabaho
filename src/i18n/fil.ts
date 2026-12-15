@@ -38,6 +38,7 @@ const fil: Messages = {
     new: 'Bagong PDS',
     open: 'Buksan ang file…',
     saveToFile: 'I-save sa file…',
+    saveShort: 'I-save',
     state_unsaved: 'Hindi naka-save',
     state_unsaved_hint:
       'Nasa browser na ito lang ang PDS na ito. I-save ito sa .govtrabaho file para may backup o para mailipat sa ibang device.',

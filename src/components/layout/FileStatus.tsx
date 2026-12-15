@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, FileCheck2, FilePen, FileWarning } from 'lucide-react';
 import { Tooltip } from '@/components/ui/Tooltip';
-import { requestSave } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
 import { useFileState } from './useFileState';
 import { cn } from '@/lib/cn';
@@ -14,8 +13,8 @@ const STATE_STYLE = {
 
 /**
  * Right side of the editor header (plan FR-7.4): a sign and one word for the file state, with the
- * explanation on hover or focus. Pressing it opens the Save dialog, which repeats the explanation
- * for touch screens. Saving in this browser is only announced to screen readers, and shown when
+ * explanation on hover or focus. The Save button beside it opens the Save dialog, which repeats the
+ * explanation for touch screens. Saving in this browser is only announced to screen readers, and shown when
  * it fails.
  */
 export function FileStatus() {
@@ -53,21 +52,24 @@ export function FileStatus() {
       )}
       <Tooltip content={state.hint}>
         {(describedBy) => (
-          <button
-            type="button"
-            onClick={() => requestSave()}
-            aria-label={`${state.label}, ${t('file.saveToFile')}`}
+          // A sign, not a button: Save next to it writes the file.
+          <span
+            role="img"
+            tabIndex={0}
+            aria-label={state.label}
             aria-describedby={describedBy}
             data-testid="file-status"
             data-state={state.kind}
             className={cn(
-              'hover:bg-hover flex min-h-10 items-center gap-1.5 rounded-lg px-2 font-medium',
+              'focus-visible:outline-line-focus flex min-h-10 cursor-default items-center gap-1.5 rounded-lg px-2 font-medium focus-visible:outline-2',
               tone,
             )}
           >
             <Icon className="size-4 shrink-0" aria-hidden />
-            <span className="hidden sm:inline">{state.label}</span>
-          </button>
+            <span className="hidden sm:inline" aria-hidden>
+              {state.label}
+            </span>
+          </span>
         )}
       </Tooltip>
     </div>

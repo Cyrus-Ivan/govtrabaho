@@ -20,6 +20,10 @@ test.beforeEach(async ({ page }) => {
   await disableNativeFilePickers(page);
 });
 
+/** The Save button in the editor header (opens the Save dialog). */
+const saveButton = (page: Page) =>
+  page.getByRole('banner').getByRole('button', { name: 'Save', exact: true });
+
 async function setSurname(page: Page, surname: string) {
   await page.getByLabel('Surname').fill(surname);
   await expect(page.getByRole('status').first()).toContainText('Saved in this browser');
@@ -36,7 +40,7 @@ async function saveFile(
   page: Page,
   opts: { passphrase?: string } = {},
 ): Promise<{ name: string; content: string }> {
-  await page.getByTestId('file-status').click();
+  await saveButton(page).click();
   const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
   await expect(dialog).toBeVisible();
   if (opts.passphrase) {
@@ -68,20 +72,20 @@ async function openFile(page: Page, file: { name: string; content: string }) {
 
 test('save to a file, start over, and open the file again', async ({ page }) => {
   await startPds(page, 'Dela Cruz');
-  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/^Unsaved,/);
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName('Unsaved');
 
   const first = await saveFile(page);
   expect(first.name).toBe('PDS_DELA-CRUZ.govtrabaho');
   const json = JSON.parse(first.content);
   expect(json.format).toBe('govtrabaho');
   expect(json.profile.personal.name.surname).toBe('Dela Cruz');
-  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/^Saved,/);
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName('Saved');
   await expect(page.getByTestId('file-status')).toHaveAccessibleDescription(
     /PDS_DELA-CRUZ\.govtrabaho/,
   );
 
   await setSurname(page, 'Dela Cruz Jr');
-  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/^Changed,/);
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName('Changed');
   const second = await saveFile(page);
   expect(second.name).toBe('PDS_DELA-CRUZ.govtrabaho');
   expect(JSON.parse(second.content).profile.personal.name.surname).toBe('Dela Cruz Jr');
@@ -90,7 +94,7 @@ test('save to a file, start over, and open the file again', async ({ page }) => 
   await openFile(page, second);
   await expect(page).toHaveURL(editorUrl('personal'));
   await expect(page.getByLabel('Surname')).toHaveValue('Dela Cruz Jr');
-  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/^Saved,/);
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName('Saved');
 });
 
 test('a file from another device opens as-is', async ({ page, browser }) => {
@@ -100,7 +104,7 @@ test('a file from another device opens as-is', async ({ page, browser }) => {
   const { context: other, page: otherPage } = await otherDevice(browser);
   await openFile(otherPage, file);
   await expect(otherPage.getByLabel('Surname')).toHaveValue('Santos');
-  await expect(otherPage.getByTestId('file-status')).toHaveAccessibleName(/^Saved,/);
+  await expect(otherPage.getByTestId('file-status')).toHaveAccessibleName('Saved');
   await expect(otherPage.getByTestId('file-status')).toHaveAccessibleDescription(
     /PDS_SANTOS\.govtrabaho/,
   );
@@ -144,7 +148,7 @@ test('opening an older file asks what to do with newer changes in this browser',
   let dialog = page.getByRole('dialog', { name: 'This browser has newer changes' });
   await dialog.getByRole('button', { name: /Keep this browser’s version/ }).click();
   await expect(page.getByLabel('Surname')).toHaveValue('Garcia-Lim');
-  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/^Changed,/);
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName('Changed');
 
   // Open as a separate copy.
   await openFile(page, file);
@@ -157,7 +161,7 @@ test('opening an older file asks what to do with newer changes in this browser',
   dialog = page.getByRole('dialog', { name: 'This browser has newer changes' });
   await dialog.getByRole('button', { name: /Use the file/ }).click();
   await expect(page.getByLabel('Surname')).toHaveValue('Garcia');
-  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/^Saved,/);
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName('Saved');
 });
 
 test('drag and drop a file anywhere to open it', async ({ page, browser }) => {
@@ -222,13 +226,13 @@ test('the document name is the file name, for .govtrabaho files and PDFs', async
   const saved = await saveFile(page);
   expect(saved.name).toBe('PDS for DOH.govtrabaho');
   expect(JSON.parse(saved.content).profile.meta.label).toBe('PDS for DOH');
-  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/^Saved,/);
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName('Saved');
   await expect(page.getByTestId('file-status')).toHaveAccessibleDescription(
     /PDS for DOH\.govtrabaho/,
   );
 
   // Saving under another name renames the document.
-  await page.getByTestId('file-status').click();
+  await saveButton(page).click();
   const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
   await expect(dialog.getByLabel('File name')).toHaveValue('PDS for DOH.govtrabaho');
   await dialog.getByLabel('File name').fill('PDS for DOH v2.govtrabaho');
@@ -238,7 +242,7 @@ test('the document name is the file name, for .govtrabaho files and PDFs', async
   ]);
   expect(download.suggestedFilename()).toBe('PDS for DOH v2.govtrabaho');
   await expect(title).toHaveValue('PDS for DOH v2');
-  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/^Saved,/);
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName('Saved');
   await expect(page.getByTestId('file-status')).toHaveAccessibleDescription(
     /PDS for DOH v2\.govtrabaho/,
   );
@@ -263,7 +267,7 @@ test('opening a file names the document after it', async ({ page, browser }) => 
   await openFile(otherPage, { name: 'My PDS v2.govtrabaho', content: file.content });
   await expect(otherPage.getByLabel('Surname')).toHaveValue('Garcia');
   await expect(otherPage.getByRole('textbox', { name: 'Document name' })).toHaveValue('My PDS v2');
-  await expect(otherPage.getByTestId('file-status')).toHaveAccessibleName(/^Saved,/);
+  await expect(otherPage.getByTestId('file-status')).toHaveAccessibleName('Saved');
   await expect(otherPage.getByTestId('file-status')).toHaveAccessibleDescription(
     /My PDS v2\.govtrabaho/,
   );
@@ -275,7 +279,7 @@ test('the file state: Unsaved, then Saved, then Changed, and every save makes a 
 }) => {
   await startPds(page, 'Lopez');
   const status = page.getByTestId('file-status');
-  await expect(status).toHaveAccessibleName(/^Unsaved,/);
+  await expect(status).toHaveAccessibleName('Unsaved');
   await expect(status).toHaveAccessibleDescription(/only in this browser/);
 
   // The explanation shows on keyboard focus and hides with Escape.
@@ -288,11 +292,11 @@ test('the file state: Unsaved, then Saved, then Changed, and every save makes a 
   await expect(tip).toBeHidden();
 
   const first = await saveFile(page);
-  await expect(status).toHaveAccessibleName(/^Saved,/);
+  await expect(status).toHaveAccessibleName('Saved');
   await expect(status).toHaveAccessibleDescription(new RegExp(`Backed up in ${first.name}`));
 
   await setSurname(page, 'Lopez-Reyes');
-  await expect(status).toHaveAccessibleName(/^Changed,/);
+  await expect(status).toHaveAccessibleName('Changed');
   await expect(status).toHaveAccessibleDescription(/Save a new \.govtrabaho file/);
 
   // Ctrl/⌘+S always opens the Save dialog, which explains the state, and writes a new file.
@@ -304,5 +308,27 @@ test('the file state: Unsaved, then Saved, then Changed, and every save makes a 
     dialog.getByRole('button', { name: 'Download file' }).click(),
   ]);
   expect(download.suggestedFilename()).toBe(first.name);
-  await expect(status).toHaveAccessibleName(/^Saved,/);
+  await expect(status).toHaveAccessibleName('Saved');
+});
+
+test('saving from Export also updates the file state', async ({ page }) => {
+  await startPds(page, 'Ramos');
+  const status = page.getByTestId('file-status');
+  await expect(status).toHaveAccessibleName('Unsaved');
+  await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click();
+  const preview = page.getByRole('dialog', { name: /Form preview/ });
+  await preview.getByRole('button', { name: 'Export' }).click();
+  await page.getByRole('menuitem', { name: 'GovTrabaho file (.govtrabaho)' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
+  await expect(dialog.getByLabel('Protect with a passphrase')).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: 'Download file' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('PDS_RAMOS.govtrabaho');
+  await expect(dialog).toBeHidden();
+  await expect(status).toHaveAttribute('data-state', 'saved');
+  await page.keyboard.press('Escape');
+  await expect(preview).toBeHidden();
+  await expect(status).toHaveAccessibleName('Saved');
 });

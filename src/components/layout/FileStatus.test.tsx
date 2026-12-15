@@ -14,15 +14,15 @@ describe('FileStatus', () => {
     useSession.setState({ profile: createEmptyProfile(), status: 'ready', file: null });
     render(<FileStatus />);
     const button = screen.getByTestId('file-status');
-    expect(button).toHaveAccessibleName('Unsaved, Save to file…');
+    expect(button).toHaveAccessibleName('Unsaved');
     expect(button).toHaveAccessibleDescription(/only in this browser/);
 
     act(() => useSession.setState({ file, fileDirty: false }));
-    expect(button).toHaveAccessibleName(/^Saved,/);
+    expect(button).toHaveAccessibleName('Saved');
     expect(button).toHaveAccessibleDescription(/Backed up in My PDS\.govtrabaho/);
 
     act(() => useSession.setState({ fileDirty: true }));
-    expect(button).toHaveAccessibleName(/^Changed,/);
+    expect(button).toHaveAccessibleName('Changed');
     expect(button).toHaveAccessibleDescription(/changes since My PDS\.govtrabaho/);
   });
 
