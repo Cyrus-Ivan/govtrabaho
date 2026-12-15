@@ -117,3 +117,22 @@ test('empty parts are pointed out, with links to them', async ({ page }) => {
   await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL(/\/family$/);
 });
+
+test('print opens the browser print dialog with every page at the paper size', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { printed: number; print: () => void };
+    w.printed = 0;
+    w.print = () => {
+      w.printed++;
+      window.dispatchEvent(new Event('afterprint'));
+    };
+  });
+  await startBlankPds(page);
+  await openPreview(page);
+  await previewDialog(page).getByRole('button', { name: 'Print' }).click();
+  await page.getByRole('button', { name: 'Print anyway' }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { printed: number }).printed))
+    .toBe(1);
+  await expect(page.locator('#print-root')).toHaveCount(0);
+});

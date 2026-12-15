@@ -7,10 +7,12 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  FileText,
   Loader2,
   Maximize2,
   Minus,
   Plus,
+  Printer,
   StickyNote,
   X,
 } from 'lucide-react';
@@ -18,6 +20,7 @@ import '@fontsource/arimo/latin-400.css';
 import '@fontsource/arimo/latin-700.css';
 import '@fontsource/arimo/latin-400-italic.css';
 import '@fontsource/arimo/latin-700-italic.css';
+import { Button } from '@/components/ui/Button';
 import {
   MenuContent,
   MenuLabel,
@@ -26,6 +29,7 @@ import {
   MenuRoot,
   MenuTrigger,
 } from '@/components/ui/Menu';
+import { Modal } from '@/components/ui/Modal';
 import { placePage } from '@/forms/render/placement';
 import { VERSION_INFO } from '@/forms/versions';
 import { cn } from '@/lib/cn';
@@ -35,6 +39,7 @@ import { useSession } from '@/stores/session';
 import type { StepId } from '@/features/wizard/steps';
 import { PDS_STEPS, incompleteSteps } from './completeness';
 import { PaperPage } from './PaperPage';
+import { PrintPages } from './PrintPages';
 import { usePreviewData } from './usePreviewData';
 import { useZoomPan } from './useZoomPan';
 
@@ -70,8 +75,8 @@ function useWidth() {
 
 /**
  * Full-screen preview of the official form (plan FR-4.2), like a file preview in a cloud drive:
- * every page stacked for scrolling, zoom and pan, and paper size. Parts that are still empty are
- * pointed out.
+ * every page stacked for scrolling, zoom and pan, paper size and printing. Parts that are still
+ * empty are pointed out, but never block printing.
  */
 export function PreviewModal({
   open,
@@ -90,6 +95,8 @@ export function PreviewModal({
   const { zoom, zoomIn, zoomOut, fit, dragging, handlers } = useZoomPan(scrollEl);
   const [current, setCurrent] = useState(0);
   const [showMissing, setShowMissing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [printing, setPrinting] = useState(false);
 
   // The page whose top has passed the middle of the view is the current one.
   const onScroll = useCallback(() => {
@@ -132,6 +139,13 @@ export function PreviewModal({
     onOpenChange(false);
     void navigate({ to: '/pds/d/$docId/$step', params: { docId: profile.id, step } });
   };
+
+  const print = () => {
+    setConfirming(false);
+    setPrinting(true);
+  };
+  /** Printing is always allowed; with empty parts, the user confirms first. */
+  const requestPrint = () => (missing.length > 0 ? setConfirming(true) : print());
 
   const ready = !!layout && !!scale;
 
@@ -188,6 +202,17 @@ export function PreviewModal({
                 </MenuRadioGroup>
               </MenuContent>
             </MenuRoot>
+
+            <button
+              type="button"
+              className={barButton}
+              onClick={requestPrint}
+              disabled={!ready || printing}
+              aria-label={t('preview.print')}
+            >
+              <Printer className="size-5" aria-hidden />
+              <span className="hidden sm:inline">{t('preview.print')}</span>
+            </button>
           </div>
 
           {/* Parts still empty: a reminder, never a block. */}
@@ -373,6 +398,39 @@ export function PreviewModal({
               </div>
             )}
           </div>
+
+          <Modal
+            open={confirming}
+            onOpenChange={setConfirming}
+            title={t('preview.confirmTitle')}
+            closeLabel={t('file.close')}
+          >
+            <p className="text-support text-sm">{t('preview.confirmLead')}</p>
+            <ul className="mt-3 grid gap-1 text-sm">
+              {missing.map((step) => (
+                <li key={step} className="flex items-center gap-2">
+                  <FileText className="text-support size-4 shrink-0" aria-hidden />
+                  {t(`steps.${step}.title`)}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <Button variant="outline" onClick={() => setConfirming(false)}>
+                {t('preview.goBack')}
+              </Button>
+              <Button onClick={print}>{t('preview.printAnyway')}</Button>
+            </div>
+          </Modal>
+
+          {printing && layout && (
+            <PrintPages
+              layout={layout}
+              model={model}
+              paper={paper}
+              assetUrls={assetUrls}
+              onDone={() => setPrinting(false)}
+            />
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

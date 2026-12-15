@@ -292,10 +292,16 @@ const en = {
     fitWidth: 'Fit to width',
     paperSize: 'Paper size',
     customPaper: 'Custom ({{widthMm}} × {{heightMm}} mm)',
+    print: 'Print',
     incomplete: '{{count}} of {{total}} parts are not filled in yet',
     incompleteShow: 'Show',
     incompleteHide: 'Hide',
-    incompleteHint: 'Go to a part to finish it:',
+    incompleteHint: 'You can still print. Go to a part to finish it:',
+    confirmTitle: 'Some parts are not filled in yet',
+    confirmLead:
+      'These parts of your PDS still have empty items. Their spaces on the form will be left blank.',
+    printAnyway: 'Print anyway',
+    goBack: 'Go back',
     loading: 'Loading the form…',
     failed: 'The form preview could not be loaded. Check your connection and refresh the page.',
     clipped:

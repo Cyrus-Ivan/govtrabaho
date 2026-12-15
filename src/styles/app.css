@@ -148,3 +148,28 @@ html.snap-page {
   scroll-snap-align: start;
   scroll-margin-top: calc(var(--header-h) + var(--strip-h));
 }
+
+/* Printing the PDS (PrintPages): only the form pages, one per sheet, at the chosen paper size. */
+#print-root {
+  display: none;
+}
+
+@media print {
+  body > *:not(#print-root) {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block;
+  }
+
+  #print-root .print-page {
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #print-root .print-page:last-child {
+    break-after: auto;
+  }
+}

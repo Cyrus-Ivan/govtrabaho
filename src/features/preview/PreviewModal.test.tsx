@@ -105,7 +105,7 @@ describe('PreviewModal', () => {
     expect(ratio()).toBeCloseTo(297 / 210, 2);
   });
 
-  it('points out empty parts and links to them', async () => {
+  it('points out empty parts, links to them, and still allows printing', async () => {
     const { user, onOpenChange } = setup();
     await page(1);
     expect(screen.getByText(/11 of 11 parts are not filled in yet/)).toBeInTheDocument();
@@ -115,5 +115,13 @@ describe('PreviewModal', () => {
     expect(navigate).toHaveBeenCalledWith(
       expect.objectContaining({ params: expect.objectContaining({ step: 'family' }) }),
     );
+
+    await user.click(screen.getByRole('button', { name: 'Print' }));
+    const confirm = await screen.findByRole('dialog', { name: 'Some parts are not filled in yet' });
+    expect(within(confirm).getByRole('button', { name: 'Print anyway' })).toBeEnabled();
+    await user.click(within(confirm).getByRole('button', { name: 'Go back' }));
+    expect(
+      screen.queryByRole('dialog', { name: 'Some parts are not filled in yet' }),
+    ).not.toBeInTheDocument();
   }, 15_000);
 });
