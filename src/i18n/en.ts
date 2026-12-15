@@ -59,8 +59,7 @@ const en = {
     cancel: 'Cancel',
     close: 'Close',
     save_title: 'Save your PDS to a file',
-    save_lead:
-      'Keep this file as a backup, or to continue on another device. Open it in GovTrabaho anytime.',
+    save_lead: 'A backup you can open on any device.',
     save_name: 'File name',
     save_protect: 'Protect with a passphrase',
     save_passphrase: 'Passphrase',

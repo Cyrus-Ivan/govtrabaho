@@ -6,14 +6,15 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
-import { useFileState } from '@/components/layout/useFileState';
 import { saveAs, type SaveMethod } from '@/session/actions';
 import { FileError } from '@/session/codec';
+import { FILE_EXTENSION } from '@/session/format';
 import {
   asDownloadFile,
   canShareFile,
   ensureExtension,
   fileBaseName,
+  stripExtension,
   supportsFileSystemAccess,
 } from '@/session/fileSystem';
 
@@ -46,9 +47,8 @@ function SaveDialog() {
   const close = useFileUi((s) => s.close);
   const profile = useSession((s) => s.profile);
   const file = useSession((s) => s.file);
-  const fileState = useFileState();
-  // The document name is the file name.
-  const [name, setName] = useState(() => (profile ? ensureExtension(fileBaseName(profile)) : ''));
+  // The document name is the file name. Only the name is edited; the extension is fixed.
+  const [name, setName] = useState(() => (profile ? fileBaseName(profile) : ''));
   const [protect, setProtect] = useState(file?.encrypted ?? false);
   const [pass, setPass] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -103,25 +103,26 @@ function SaveDialog() {
       open
       onOpenChange={onOpenChange}
       title={t('file.save_title')}
-      description={
-        <>
-          {fileState && <span className="block">{fileState.hint}</span>}
-          <span className="mt-1 block">{t('file.save_lead')}</span>
-        </>
-      }
+      description={t('file.save_lead')}
       closeLabel={t('file.close')}
     >
       <form onSubmit={onSubmit} className="grid gap-4" noValidate>
         <Field label={t('file.save_name')}>
           {({ id }) => (
-            <input
-              id={id}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={inputClass}
-              autoComplete="off"
-              spellCheck={false}
-            />
+            <div className="border-line-strong bg-surface focus-within:border-line-focus focus-within:outline-line-focus flex min-h-12 w-full min-w-0 items-center rounded-lg border focus-within:outline-2 focus-within:outline-offset-[-1px]">
+              <input
+                id={id}
+                value={name}
+                onChange={(e) => setName(stripExtension(e.target.value))}
+                className="text-strong placeholder:text-disabled w-0 min-w-0 flex-1 bg-transparent py-2 pl-3 outline-none"
+                autoComplete="off"
+                spellCheck={false}
+                aria-describedby={`${id}-ext`}
+              />
+              <span id={`${id}-ext`} className="text-support shrink-0 pr-3 pl-0.5 select-none">
+                {FILE_EXTENSION}
+              </span>
+            </div>
           )}
         </Field>
 

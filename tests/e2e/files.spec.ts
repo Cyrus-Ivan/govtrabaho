@@ -188,7 +188,7 @@ test('keyboard shortcut opens Save, and the dialog is accessible', async ({ page
   await page.keyboard.press('ControlOrMeta+s');
   const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByLabel('File name')).toHaveValue('PDS_MENDOZA.govtrabaho');
+  await expect(dialog.getByLabel('File name')).toHaveValue('PDS_MENDOZA');
 
   await dialog.getByLabel('Protect with a passphrase').check();
   await dialog.getByLabel('Passphrase', { exact: true }).fill('short');
@@ -234,8 +234,11 @@ test('the document name is the file name, for .govtrabaho files and PDFs', async
   // Saving under another name renames the document.
   await saveButton(page).click();
   const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
-  await expect(dialog.getByLabel('File name')).toHaveValue('PDS for DOH.govtrabaho');
+  await expect(dialog.getByLabel('File name')).toHaveValue('PDS for DOH');
+  // Only the name is edited: the extension is fixed, and typing it is ignored.
+  await expect(dialog.getByText('.govtrabaho', { exact: true })).toBeVisible();
   await dialog.getByLabel('File name').fill('PDS for DOH v2.govtrabaho');
+  await expect(dialog.getByLabel('File name')).toHaveValue('PDS for DOH v2');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     dialog.getByRole('button', { name: 'Download file' }).click(),
@@ -299,10 +302,10 @@ test('the file state: Unsaved, then Saved, then Changed, and every save makes a 
   await expect(status).toHaveAccessibleName('Changed');
   await expect(status).toHaveAccessibleDescription(/Save a new \.govtrabaho file/);
 
-  // Ctrl/⌘+S always opens the Save dialog, which explains the state, and writes a new file.
+  // Ctrl/⌘+S always opens the Save dialog and writes a new file.
   await page.keyboard.press('ControlOrMeta+s');
   const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
-  await expect(dialog).toContainText('You’ve made changes since');
+  await expect(dialog).toContainText('A backup you can open on any device.');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     dialog.getByRole('button', { name: 'Download file' }).click(),

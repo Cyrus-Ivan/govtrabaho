@@ -59,8 +59,7 @@ const fil: Messages = {
     cancel: 'Kanselahin',
     close: 'Isara',
     save_title: 'I-save ang iyong PDS sa file',
-    save_lead:
-      'Itago ang file na ito bilang backup, o para maituloy sa ibang device. Buksan ito sa GovTrabaho anumang oras.',
+    save_lead: 'Backup na mabubuksan sa kahit anong device.',
     save_name: 'Pangalan ng file',
     save_protect: 'Protektahan gamit ang passphrase',
     save_passphrase: 'Passphrase',
