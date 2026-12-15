@@ -38,6 +38,15 @@ const fil: Messages = {
     new: 'Bagong PDS',
     open: 'Buksan ang file…',
     saveToFile: 'I-save sa file…',
+    state_unsaved: 'Hindi naka-save',
+    state_unsaved_hint:
+      'Nasa browser na ito lang ang PDS na ito. I-save ito sa .govtrabaho file para may backup o para mailipat sa ibang device.',
+    state_saved: 'Naka-save',
+    state_saved_hint:
+      'May backup sa {{name}}. Dito ka patuloy na magtatrabaho; awtomatikong nase-save sa browser na ito ang mga pagbabago.',
+    state_changed: 'May pagbabago',
+    state_changed_hint:
+      'May mga binago ka mula noong {{name}}. Mag-save ng bagong .govtrabaho file para maitabi ang mga ito.',
     export: 'I-export…',
     recent: 'Mga kamakailan sa browser na ito',
     untitled: 'PDS na walang pangalan',
@@ -111,6 +120,9 @@ const fil: Messages = {
     error: 'Hindi ma-save sa browser na ito',
     notStarted: 'Hindi pa nagsisimula',
     unsavedFile: 'Hindi pa naka-save sa file',
+    errorShort: 'Hindi nase-save',
+    errorHint:
+      'Hindi ma-save sa browser na ito ang mga binago mo. Mag-save ng .govtrabaho file ngayon para hindi mawala ang mga ito.',
   },
   settings: {
     menu: 'Settings',
@@ -418,7 +430,7 @@ const fil: Messages = {
       },
       saveAs: {
         q: 'Ang .govtrabaho file ba ang ginagamit ko habang nagtatrabaho?',
-        a: 'Hindi. Ang kopya sa browser na ito ang ginagamit mo, at kusa itong nase-save habang nagta-type ka. Backup ang .govtrabaho file: bawat save ay gumagawa ng bagong file na may lahat hanggang sa sandaling iyon.',
+        a: 'Hindi. Ang kopya sa browser na ito ang ginagamit mo, at kusa itong nase-save habang nagta-type ka. Backup ang .govtrabaho file: bawat save ay gumagawa ng bagong file na may lahat hanggang sa sandaling iyon. Makikita sa itaas kung Hindi naka-save (hindi pa naitatabi sa file), Naka-save (nasa huling file ang lahat), o May pagbabago (mag-save ng bagong file para maitabi ang pinakabagong mga binago).',
       },
       conflict: {
         q: 'Bakit ako tinatanong kung aling bersyon ang itatabi kapag nagbukas ako ng file?',

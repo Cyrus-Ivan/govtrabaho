@@ -1,21 +1,28 @@
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, FileCheck2, FileWarning } from 'lucide-react';
+import { AlertCircle, FileCheck2, FilePen, FileWarning } from 'lucide-react';
+import { Tooltip } from '@/components/ui/Tooltip';
 import { requestSave } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
+import { useFileState } from './useFileState';
 import { cn } from '@/lib/cn';
 
+const STATE_STYLE = {
+  unsaved: { icon: FileWarning, tone: 'text-warning-text' },
+  saved: { icon: FileCheck2, tone: 'text-success-text' },
+  changed: { icon: FilePen, tone: 'text-warning-text' },
+} as const;
+
 /**
- * Right side of the editor header (plan FR-7.4). Every change is saved in this browser
- * automatically, so that is only announced to screen readers, and shown when it fails.
- * What is shown is whether the work is in a .govtrabaho file. The indicator doubles as Save.
+ * Right side of the editor header (plan FR-7.4): a sign and one word for the file state, with the
+ * explanation on hover or focus. Pressing it opens the Save dialog, which repeats the explanation
+ * for touch screens. Saving in this browser is only announced to screen readers, and shown when
+ * it fails.
  */
 export function FileStatus() {
   const { t } = useTranslation();
-  const profile = useSession((s) => s.profile);
   const saveState = useSession((s) => s.saveState);
-  const file = useSession((s) => s.file);
-  const fileDirty = useSession((s) => s.fileDirty);
-  if (!profile) return null;
+  const state = useFileState();
+  if (!state) return null;
 
   const browserText =
     saveState === 'saving'
@@ -23,12 +30,7 @@ export function FileStatus() {
       : saveState === 'error'
         ? t('status.error')
         : t('status.savedBrowser');
-
-  const fileText = !file
-    ? t('file.notSaved')
-    : fileDirty
-      ? t('file.unsavedIn', { name: file.name })
-      : t('file.savedIn', { name: file.name });
+  const { icon: Icon, tone } = STATE_STYLE[state.kind];
 
   return (
     <div className="flex items-center gap-1 text-sm">
@@ -36,29 +38,38 @@ export function FileStatus() {
         {browserText}
       </span>
       {saveState === 'error' && (
-        <span className="text-danger-text flex items-center gap-1.5 px-1" title={browserText}>
-          <AlertCircle className="size-4 shrink-0" aria-hidden />
-          <span className="hidden lg:inline">{browserText}</span>
-        </span>
+        <Tooltip content={t('status.errorHint')}>
+          {(describedBy) => (
+            <span
+              tabIndex={0}
+              aria-describedby={describedBy}
+              className="text-danger-text flex min-h-10 items-center gap-1.5 rounded-lg px-2"
+            >
+              <AlertCircle className="size-4 shrink-0" aria-hidden />
+              <span className="hidden sm:inline">{t('status.errorShort')}</span>
+            </span>
+          )}
+        </Tooltip>
       )}
-      <button
-        type="button"
-        onClick={() => requestSave()}
-        title={fileText}
-        aria-label={`${fileText}. ${t('file.save')}`}
-        data-testid="file-status"
-        className={cn(
-          'hover:bg-hover flex min-h-10 max-w-60 items-center gap-1.5 rounded-lg px-2',
-          fileDirty ? 'text-warning-text' : 'text-success-text',
+      <Tooltip content={state.hint}>
+        {(describedBy) => (
+          <button
+            type="button"
+            onClick={() => requestSave()}
+            aria-label={`${state.label}, ${t('file.saveToFile')}`}
+            aria-describedby={describedBy}
+            data-testid="file-status"
+            data-state={state.kind}
+            className={cn(
+              'hover:bg-hover flex min-h-10 items-center gap-1.5 rounded-lg px-2 font-medium',
+              tone,
+            )}
+          >
+            <Icon className="size-4 shrink-0" aria-hidden />
+            <span className="hidden sm:inline">{state.label}</span>
+          </button>
         )}
-      >
-        {fileDirty ? (
-          <FileWarning className="size-4 shrink-0" aria-hidden />
-        ) : (
-          <FileCheck2 className="size-4 shrink-0" aria-hidden />
-        )}
-        <span className="hidden truncate sm:inline">{fileText}</span>
-      </button>
+      </Tooltip>
     </div>
   );
 }

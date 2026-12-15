@@ -38,6 +38,15 @@ const en = {
     new: 'New PDS',
     open: 'Open file…',
     saveToFile: 'Save to file…',
+    state_unsaved: 'Unsaved',
+    state_unsaved_hint:
+      'This PDS is only in this browser. Save it to a .govtrabaho file to back it up or move it to another device.',
+    state_saved: 'Saved',
+    state_saved_hint:
+      'Backed up in {{name}}. You keep working here; changes are saved in this browser automatically.',
+    state_changed: 'Changed',
+    state_changed_hint:
+      'You’ve made changes since {{name}}. Save a new .govtrabaho file to keep them.',
     export: 'Export…',
     recent: 'Recent in this browser',
     untitled: 'Untitled PDS',
@@ -108,6 +117,9 @@ const en = {
     error: 'Could not save in this browser',
     notStarted: 'Not started',
     unsavedFile: 'Not saved to a file yet',
+    errorShort: 'Not saving',
+    errorHint:
+      'Your changes could not be saved in this browser. Save a .govtrabaho file now so you do not lose them.',
   },
   settings: {
     menu: 'Settings',
@@ -413,7 +425,7 @@ const en = {
       },
       saveAs: {
         q: 'Is the .govtrabaho file the one I am working on?',
-        a: 'No. You work on the copy in this browser, which saves itself as you type. A .govtrabaho file is a backup: each save writes a new file with everything up to that moment.',
+        a: 'No. You work on the copy in this browser, which saves itself as you type. A .govtrabaho file is a backup: each save writes a new file with everything up to that moment. The header shows Unsaved (never saved to a file), Saved (the last file has everything) or Changed (save a new file to keep your latest changes).',
       },
       conflict: {
         q: 'Why am I asked which version to keep when I open a file?',

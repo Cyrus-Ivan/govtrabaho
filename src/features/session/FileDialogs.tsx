@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
+import { useFileState } from '@/components/layout/useFileState';
 import { saveAs, type SaveMethod } from '@/session/actions';
 import { FileError } from '@/session/codec';
 import {
@@ -45,6 +46,7 @@ function SaveDialog() {
   const close = useFileUi((s) => s.close);
   const profile = useSession((s) => s.profile);
   const file = useSession((s) => s.file);
+  const fileState = useFileState();
   // The document name is the file name.
   const [name, setName] = useState(() => (profile ? ensureExtension(fileBaseName(profile)) : ''));
   const [protect, setProtect] = useState(file?.encrypted ?? false);
@@ -101,7 +103,12 @@ function SaveDialog() {
       open
       onOpenChange={onOpenChange}
       title={t('file.save_title')}
-      description={t('file.save_lead')}
+      description={
+        <>
+          {fileState && <span className="block">{fileState.hint}</span>}
+          <span className="mt-1 block">{t('file.save_lead')}</span>
+        </>
+      }
       closeLabel={t('file.close')}
     >
       <form onSubmit={onSubmit} className="grid gap-4" noValidate>
