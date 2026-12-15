@@ -6,6 +6,8 @@ import {
   test,
   startBlankPds,
   editorUrl,
+  openPreview,
+  closePreview,
   switchVersion,
   viewportWidth,
 } from './fixtures';
@@ -107,6 +109,9 @@ test('switch the PDS version without losing data', async ({ page }) => {
     ).toBeVisible();
   }
   await expect(page.getByLabel('Surname')).toHaveValue('Santos');
+  const preview = await openPreview(page);
+  await expect(preview).toHaveAccessibleName(/Revised 2017/);
+  await closePreview(page);
 });
 
 /** Cloudflare Worker Previews (staging) ignore the single-page-app fallback; see public/_redirects. */
