@@ -45,7 +45,7 @@ export function DocTitle() {
           requestAnimationFrame(() => el.blur());
         }
       }}
-      className="hover:border-line focus:border-line-focus placeholder:text-strong w-full max-w-md min-w-0 truncate rounded-md border border-transparent bg-transparent px-2 py-0.5 text-base font-medium outline-none sm:text-lg"
+      className="hover:border-line focus:border-line-focus placeholder:text-strong w-full max-w-xl min-w-0 truncate rounded-md border border-transparent bg-transparent px-2 py-0.5 text-base font-medium outline-none sm:text-lg"
     />
   );
 }

@@ -31,7 +31,7 @@ const fil: Messages = {
     about: 'Tungkol',
     menu: 'Menu',
     sections: 'Mga bahagi',
-    preview: 'Preview',
+    export: 'I-export',
   },
   file: {
     menu: 'File',
@@ -386,7 +386,7 @@ const fil: Messages = {
       },
       phone: {
         q: 'Magagamit ko ba ito sa phone?',
-        a: 'Oo. Gumagana ang GovTrabaho sa phone, tablet at computer. Para makita ang form kung paano ito ipi-print, pindutin ang Preview sa itaas ng alinmang bahagi.',
+        a: 'Oo. Gumagana ang GovTrabaho sa phone, tablet at computer. Para makita ang form kung paano ito ipi-print, at para i-print o i-export ito, pindutin ang I-export sa itaas.',
       },
       version: {
         q: 'Aling bersyon ang dapat kong gamitin?',
@@ -402,7 +402,7 @@ const fil: Messages = {
       },
       switchVersion: {
         q: 'Ano ang mangyayari sa mga sagot ko kapag nagpalit ako ng bersyon?',
-        a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit nito mula sa Bersyon na menu sa itaas ng editor.',
+        a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit nito mula sa menu (☰) sa itaas ng editor, sa ilalim ng Bersyon.',
       },
       photo: {
         q: 'Anong litrato ang dapat kong gamitin?',

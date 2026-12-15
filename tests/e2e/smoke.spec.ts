@@ -8,8 +8,8 @@ import {
   editorUrl,
   openPreview,
   closePreview,
+  openMenuTab,
   switchVersion,
-  viewportWidth,
 } from './fixtures';
 
 test('landing page renders, fits the screen, and is accessible', async ({ page }) => {
@@ -99,19 +99,42 @@ test('switch the PDS version without losing data', async ({ page }) => {
   await startBlankPds(page);
   await page.getByLabel('Surname').fill('Santos');
 
-  // The Version menu sits in the editor header, between File and Settings.
   await switchVersion(page, /Revised 2017/);
-  if (viewportWidth(page) >= 768) {
-    const menus = page.getByRole('navigation', { name: 'Document menus' }).getByRole('button');
-    await expect(menus).toHaveText(['File', 'Version', 'Settings']);
-    await expect(
-      page.getByRole('button', { name: /^Version: CS Form No\. 212, Revised 2017/ }),
-    ).toBeVisible();
-  }
   await expect(page.getByLabel('Surname')).toHaveValue('Santos');
+  await openMenuTab(page, 'Version');
+  await expect(page.getByRole('menuitemradio', { name: /Revised 2017/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await page.keyboard.press('Escape');
   const preview = await openPreview(page);
   await expect(preview).toHaveAccessibleName(/Revised 2017/);
   await closePreview(page);
+});
+
+test('the header: logo and document name, then file status, Export and the menu', async ({
+  page,
+}) => {
+  await startBlankPds(page);
+  const header = page.getByRole('banner');
+  await expect(header.getByRole('link', { name: 'All documents' })).toBeVisible();
+  await expect(header.getByRole('textbox', { name: 'Document name' })).toBeVisible();
+  await expect(header.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
+  await expect(header.getByRole('button', { name: 'File', exact: true })).toHaveCount(0);
+
+  // The menu's toggles switch what it shows, and the menu stays open.
+  await openMenuTab(page, 'File');
+  const toggles = page
+    .getByRole('menu')
+    .getByRole('menuitemradio', { name: /^(File|Version|Settings)$/ });
+  await expect(toggles).toHaveText(['File', 'Version', 'Settings']);
+  await expect(page.getByRole('menuitem', { name: 'Save as…' })).toBeVisible();
+  await page.getByRole('menuitemradio', { name: 'Settings', exact: true }).click();
+  await expect(page.getByRole('menuitem', { name: 'Save as…' })).toHaveCount(0);
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expectNoHorizontalScroll(page);
+  await expectAccessible(page);
 });
 
 /** Cloudflare Worker Previews (staging) ignore the single-page-app fallback; see public/_redirects. */

@@ -1,19 +1,12 @@
+import { useState } from 'react';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useTranslation } from 'react-i18next';
-import { Menu as MenuIcon, MoreVertical, Settings2 } from 'lucide-react';
-import {
-  MenuContent,
-  MenuLabel,
-  MenuLinkItem,
-  MenuRoot,
-  MenuSeparator,
-  MenuTrigger,
-} from '@/components/ui/Menu';
+import { Menu as MenuIcon, Settings2 } from 'lucide-react';
+import { MenuContent, MenuLinkItem, MenuRoot, MenuTrigger } from '@/components/ui/Menu';
 import { VersionItems } from '@/features/wizard/VersionMenu';
-import { useSession } from '@/stores/session';
-import { VERSION_INFO } from '@/forms/versions';
 import { FileMenuItems } from './FileMenuItems';
 import { SettingsItems } from './SettingsItems';
-import { appBarIconButton, docMenuTrigger } from './appBarStyles';
+import { appBarIconButton } from './appBarStyles';
 import { SectionLink } from './SectionLink';
 import { SITE_SECTIONS } from './siteSections';
 
@@ -22,48 +15,48 @@ import { SITE_SECTIONS } from './siteSections';
  * stays out of the initial bundle.
  */
 
-/** Editor: the "File" text menu under the document title. */
-export function FileMenu() {
-  const { t } = useTranslation();
-  return (
-    <MenuRoot>
-      <MenuTrigger className={docMenuTrigger}>{t('file.menu')}</MenuTrigger>
-      <MenuContent align="start">
-        <FileMenuItems />
-      </MenuContent>
-    </MenuRoot>
-  );
-}
+type EditorTab = 'file' | 'version' | 'settings';
+const EDITOR_TABS: Array<{ id: EditorTab; label: 'file.menu' | 'version.menu' | 'settings.menu' }> =
+  [
+    { id: 'file', label: 'file.menu' },
+    { id: 'version', label: 'version.menu' },
+    { id: 'settings', label: 'settings.menu' },
+  ];
 
-/** Editor: the "Version" text menu (PDS form version), between File and Settings. */
-export function VersionTextMenu() {
+/**
+ * Editor: the menu (☰), at every screen size. File, Version and Settings toggles at its top switch
+ * what the menu shows, so one short menu replaces three. It opens on File.
+ */
+export function EditorMenu() {
   const { t } = useTranslation();
-  const version = useSession((s) => s.profile?.meta.pdsVersion);
+  const [tab, setTab] = useState<EditorTab>('file');
   return (
-    <MenuRoot>
-      <MenuTrigger
-        className={docMenuTrigger}
-        aria-label={
-          version ? `${t('version.menu')}: ${VERSION_INFO[version].title}` : t('version.menu')
-        }
-      >
-        {t('version.menu')}
+    <MenuRoot onOpenChange={(open) => open && setTab('file')}>
+      <MenuTrigger className={appBarIconButton} aria-label={t('nav.menu')}>
+        <MenuIcon className="size-5" aria-hidden />
       </MenuTrigger>
-      <MenuContent align="start" className="w-72">
-        <VersionItems />
-      </MenuContent>
-    </MenuRoot>
-  );
-}
-
-/** Editor: the "Settings" text menu under the document title. */
-export function SettingsTextMenu() {
-  const { t } = useTranslation();
-  return (
-    <MenuRoot>
-      <MenuTrigger className={docMenuTrigger}>{t('settings.menu')}</MenuTrigger>
-      <MenuContent align="start">
-        <SettingsItems />
+      <MenuContent align="end" className="w-[min(20rem,calc(100vw-1rem))]">
+        <DropdownMenu.RadioGroup
+          value={tab}
+          onValueChange={(v) => setTab(v as EditorTab)}
+          className="bg-hover mb-1 grid grid-cols-3 gap-1 rounded-lg p-1"
+          aria-label={t('nav.menu')}
+        >
+          {EDITOR_TABS.map((x) => (
+            <DropdownMenu.RadioItem
+              key={x.id}
+              value={x.id}
+              // Switching tabs keeps the menu open.
+              onSelect={(e) => e.preventDefault()}
+              className="text-support data-[state=checked]:bg-surface data-[state=checked]:text-strong data-[highlighted]:text-strong data-[highlighted]:ring-line-focus flex min-h-9 cursor-pointer items-center justify-center rounded-md px-2 text-sm font-semibold outline-none data-[highlighted]:ring-2 data-[state=checked]:shadow-xs"
+            >
+              {t(x.label)}
+            </DropdownMenu.RadioItem>
+          ))}
+        </DropdownMenu.RadioGroup>
+        {tab === 'file' && <FileMenuItems />}
+        {tab === 'version' && <VersionItems showLabel={false} />}
+        {tab === 'settings' && <SettingsItems variant="inline" />}
       </MenuContent>
     </MenuRoot>
   );
@@ -78,28 +71,6 @@ export function SettingsIconMenu() {
         <Settings2 className="size-5" aria-hidden />
       </MenuTrigger>
       <MenuContent align="end">
-        <SettingsItems />
-      </MenuContent>
-    </MenuRoot>
-  );
-}
-
-/** Editor on phones: File, Version and Settings in one overflow menu. */
-export function EditorOverflowMenu() {
-  const { t } = useTranslation();
-  return (
-    <MenuRoot>
-      <MenuTrigger className={appBarIconButton} aria-label={t('nav.menu')}>
-        <MoreVertical className="size-5" aria-hidden />
-      </MenuTrigger>
-      <MenuContent align="end">
-        <MenuLabel>{t('file.menu')}</MenuLabel>
-        <FileMenuItems />
-        <MenuSeparator />
-        <MenuLabel>{t('version.menu')}</MenuLabel>
-        <VersionItems showLabel={false} />
-        <MenuSeparator />
-        <MenuLabel>{t('settings.menu')}</MenuLabel>
         <SettingsItems />
       </MenuContent>
     </MenuRoot>

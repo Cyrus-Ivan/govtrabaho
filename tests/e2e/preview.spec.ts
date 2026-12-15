@@ -8,8 +8,8 @@ import {
   previewPage,
   test,
   startBlankPds,
+  openMenuTab,
   switchVersion,
-  viewportWidth,
 } from './fixtures';
 
 test('the preview shows the official form with the answers filled in', async ({ page }) => {
@@ -65,14 +65,7 @@ test('the editor shows one thing at a time: the preview opens only from its butt
 
 test('File → Export opens the preview', async ({ page }) => {
   await startBlankPds(page);
-  if (viewportWidth(page) < 768) {
-    await page.getByRole('button', { name: 'Menu' }).click();
-  } else {
-    await page
-      .getByRole('navigation', { name: 'Document menus' })
-      .getByRole('button', { name: 'File' })
-      .click();
-  }
+  await openMenuTab(page, 'File');
   await page.getByRole('menuitem', { name: 'Export…' }).click();
   await expect(previewPage(page, 1)).toBeVisible();
 });

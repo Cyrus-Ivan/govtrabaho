@@ -77,11 +77,11 @@ export async function partProgress(
 export const previewDialog = (page: Page) => page.getByRole('dialog', { name: /Form preview/ });
 
 /**
- * Opens the full-screen form preview with the Preview button above the form (the same at every
- * screen size) and returns the given page of the form (1–4).
+ * Opens the full-screen form with Export in the editor header (the same at every screen
+ * size) and returns the given page of the form (1–4).
  */
 export async function openPreview(page: Page, pageNumber = 1): Promise<Locator> {
-  await page.getByRole('main').getByRole('button', { name: 'Preview', exact: true }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click();
   const preview = previewPage(page, pageNumber);
   await expect(preview).toBeVisible();
   return preview;
@@ -113,10 +113,17 @@ export async function startAt(page: Page, stepsForward = 0) {
     await page.getByRole('button', { name: 'Save & continue' }).click();
 }
 
-/** Switch the PDS version from the editor header (the overflow menu below 768 px). */
+/** Opens the editor's menu (☰) on one of its tabs (it opens on File). */
+export async function openMenuTab(page: Page, tab: 'File' | 'Version' | 'Settings') {
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const toggle = page.getByRole('menuitemradio', { name: tab, exact: true });
+  if (tab !== 'File') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-checked', 'true');
+}
+
+/** Switch the PDS version from the menu's Version tab. */
 export async function switchVersion(page: Page, version: RegExp) {
-  if (viewportWidth(page) < 768) await page.getByRole('button', { name: 'Menu' }).click();
-  else await page.getByRole('button', { name: /^Version/ }).click();
+  await openMenuTab(page, 'Version');
   await page.getByRole('menuitemradio', { name: version }).click();
 }
 

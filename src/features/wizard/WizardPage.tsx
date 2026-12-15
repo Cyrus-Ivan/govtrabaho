@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Construction, Eye, FileQuestion, ListOrdered } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Construction, FileQuestion, ListOrdered } from 'lucide-react';
 import { EditorHeader } from '@/components/layout/EditorHeader';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
@@ -20,8 +20,8 @@ const PreviewModal = lazy(() =>
 );
 
 /**
- * Wizard shell: one section at a time. The form preview is a full-screen overlay opened from the
- * Preview button above the form, at every screen size. Responsive layout (plan §6.3):
+ * Wizard shell: one section at a time. The form preview is a full-screen overlay opened from
+ * Export in the header (or File → Export…), at every screen size. Responsive layout (plan §6.3):
  *  - < 640px: top progress bar + bottom sheet of sections, sticky bottom bar
  *  - 640–1023px: left drawer of sections, sticky bottom bar
  *  - ≥ 1024px: persistent sidebar, inline actions
@@ -126,7 +126,7 @@ export function WizardPage() {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* <1024: progress bar with section picker and preview toggle */}
+          {/* <1024: progress bar with section picker */}
           <div className="border-line bg-surface sticky top-14 z-20 border-b sm:top-16 lg:hidden">
             <div className="container-page flex items-center gap-2 py-2">
               <button
@@ -163,7 +163,7 @@ export function WizardPage() {
           <main className="flex-1 pb-28 lg:pb-12">
             <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:py-10">
               <SaveNudgeBanner />
-              <header className="mb-6 flex items-start justify-between gap-4">
+              <header className="mb-6">
                 <div>
                   {meta.item && (
                     <p className="text-brand-text mb-1 text-xs font-semibold tracking-wide uppercase">
@@ -173,16 +173,6 @@ export function WizardPage() {
                   <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
                   <p className="text-support mt-1">{t(`steps.${step}.description`)}</p>
                 </div>
-                {/* The only way into the preview: a full-screen overlay at every size. */}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="shrink-0 max-sm:size-11 max-sm:px-0"
-                  onClick={() => setPreviewOpen(true)}
-                  leftIcon={<Eye className="size-4" aria-hidden />}
-                >
-                  <span className="max-sm:sr-only">{t('nav.preview')}</span>
-                </Button>
               </header>
 
               <section className="border-line bg-surface rounded-xl border p-4 shadow-xs sm:p-6">

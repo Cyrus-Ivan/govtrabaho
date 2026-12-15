@@ -31,7 +31,7 @@ const en = {
     about: 'About',
     menu: 'Menu',
     sections: 'Sections',
-    preview: 'Preview',
+    export: 'Export',
   },
   file: {
     menu: 'File',
@@ -381,7 +381,7 @@ const en = {
       },
       phone: {
         q: 'Can I use it on my phone?',
-        a: 'Yes. GovTrabaho works on phones, tablets and computers. To see the form as it will print, press Preview above any section.',
+        a: 'Yes. GovTrabaho works on phones, tablets and computers. To see the form as it will print, and to print or export it, press Export at the top.',
       },
       version: {
         q: 'Which version should I use?',
@@ -397,7 +397,7 @@ const en = {
       },
       switchVersion: {
         q: 'What happens to my answers if I switch versions?',
-        a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch it from the Version menu at the top of the editor.',
+        a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch it from the menu (☰) at the top of the editor, under Version.',
       },
       photo: {
         q: 'What photo should I use?',

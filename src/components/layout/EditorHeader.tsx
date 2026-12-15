@@ -1,15 +1,17 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { Download } from 'lucide-react';
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import { LogoMark } from '@/components/ui/Logo';
-import { EditorOverflowMenu, FileMenu, SettingsTextMenu, VersionTextMenu } from './AppBarMenus';
+import { openPreview } from '@/stores/previewUi';
+import { EditorMenu } from './AppBarMenus';
 import { DocTitle } from './DocTitle';
 import { FileStatus } from './FileStatus';
 
 /**
- * Editor header, laid out like an online document editor: the logo (back to all documents), the
- * document name with the File, Version and Settings menus under it, and whether the work is in a file.
- *  - < 768px: logo, name, file status, and one overflow menu with File, Version and Settings
- *  - ≥ 768px: File, Version and Settings appear under the name
+ * Editor header, kept to the essentials: the logo (back to all documents) and the document name on
+ * the left; whether the work is in a file, Export (the full-screen form with print and export), and
+ * the menu (File, Version, Settings) on the right. The same at every screen size.
  */
 /** `bare`: no document is open (e.g. not found), so only the logo is shown. */
 export function EditorHeader({ bare = false }: { bare?: boolean }) {
@@ -27,19 +29,20 @@ export function EditorHeader({ bare = false }: { bare?: boolean }) {
         </Link>
         {!bare && (
           <>
-            <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex min-w-0 flex-1 items-center">
               <DocTitle />
-              <nav aria-label={t('doc.menus')} className="hidden items-center md:flex">
-                <FileMenu />
-                <VersionTextMenu />
-                <SettingsTextMenu />
-              </nav>
             </div>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-2">
               <FileStatus />
-              <div className="md:hidden">
-                <EditorOverflowMenu />
-              </div>
+              <button
+                type="button"
+                onClick={() => openPreview()}
+                className={buttonClasses('primary', 'sm', 'min-h-10 max-sm:size-10 max-sm:px-0')}
+              >
+                <Download className="size-4 shrink-0" aria-hidden />
+                <span className="max-sm:sr-only">{t('nav.export')}</span>
+              </button>
+              <EditorMenu />
             </div>
           </>
         )}
