@@ -73,23 +73,27 @@ export async function partProgress(
   return value;
 }
 
+/** The full-screen form preview, once open. */
+export const previewDialog = (page: Page) => page.getByRole('dialog', { name: /Form preview/ });
+
 /**
- * Opens the form preview the way each screen size shows it (plan §6.3): a tab on phones, a
- * slide-over from 640 to 1279 px, a side panel from 1280 px. Returns the preview's page element.
+ * Opens the full-screen form preview with the Preview button above the form (the same at every
+ * screen size) and returns the given page of the form (1–4).
  */
-export async function openPreview(page: Page): Promise<Locator> {
-  const w = viewportWidth(page);
-  if (w < 640) await page.getByRole('tab', { name: 'Preview' }).click();
-  else if (w < 1280) await page.getByRole('button', { name: 'Preview' }).first().click();
-  const preview = page.getByTestId('preview-page').filter({ visible: true });
+export async function openPreview(page: Page, pageNumber = 1): Promise<Locator> {
+  await page.getByRole('main').getByRole('button', { name: 'Preview', exact: true }).click();
+  const preview = previewPage(page, pageNumber);
   await expect(preview).toBeVisible();
   return preview;
 }
 
+/** A page of the form in the open preview. */
+export const previewPage = (page: Page, pageNumber: number) =>
+  previewDialog(page).getByRole('img', { name: new RegExp(`^Page ${pageNumber} of`) });
+
 export async function closePreview(page: Page) {
-  const w = viewportWidth(page);
-  if (w < 640) await page.getByRole('tab', { name: 'Form' }).click();
-  else if (w < 1280) await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(previewDialog(page)).toHaveCount(0);
 }
 
 /** Editor URL of a document at a step, e.g. /pds/d/<id>/personal. */

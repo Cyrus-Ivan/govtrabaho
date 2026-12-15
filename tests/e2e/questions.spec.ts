@@ -53,9 +53,7 @@ test('answer items 34–40, keep them after reload, and see them on page 4', asy
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 
-  const preview = await openPreview(page);
-  for (let i = 0; i < 3; i++)
-    await page.getByRole('button', { name: 'Next page' }).filter({ visible: true }).click();
+  const preview = await openPreview(page, 4);
   await expect(preview).toHaveAccessibleName(/Page 4 of 4/);
   await expect(preview.locator('[data-value="I11:L11"]')).toHaveText('Cousin, Municipal Mayor');
   await expect(preview.locator('[data-value="J20:L20"]')).toHaveText('15/01/2020');

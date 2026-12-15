@@ -4,6 +4,7 @@ import {
   expectAccessible,
   expectNoHorizontalScroll,
   openPreview,
+  previewPage,
   startAt,
   test,
 } from './fixtures';
@@ -50,12 +51,12 @@ test('fill in references and ID, keep them after reload, and see the date on eve
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 
-  const preview = await openPreview(page);
+  await openPreview(page);
   const dateCells = ['L60:N60', 'J47:M47', 'I50:K50'];
-  for (const ref of dateCells) {
-    await expect(preview.locator(`[data-value="${ref}"]`)).toHaveText(today());
-    await page.getByRole('button', { name: 'Next page' }).filter({ visible: true }).click();
+  for (const [i, ref] of dateCells.entries()) {
+    await expect(previewPage(page, i + 1).locator(`[data-value="${ref}"]`)).toHaveText(today());
   }
+  const preview = previewPage(page, 4);
   await expect(preview).toHaveAccessibleName(/Page 4 of 4/);
   await expect(preview.locator('[data-value="F64:I64"]')).toHaveText(today());
   await expect(preview.locator('[data-value="A52:E52"]')).toHaveText('Maria L. Santos');

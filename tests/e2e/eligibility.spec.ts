@@ -41,8 +41,7 @@ test('fill out Section IV, keep it after reload, and see it in the preview', asy
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 
-  const preview = await openPreview(page);
-  await page.getByRole('button', { name: 'Next page' }).filter({ visible: true }).click();
+  const preview = await openPreview(page, 2);
   await expect(preview).toHaveAccessibleName(/Page 2 of 4/);
   await expect(preview.locator('[data-value="A5:E5"]')).toHaveText('RA 1080 (Board/Bar)');
   await expect(preview.locator('[data-value="G5:H5"]')).toHaveText('15/08/2015');
@@ -64,8 +63,7 @@ test('not applicable hides the list, prints N/A and completes the section', asyn
   await expect(
     page.getByLabel('Not applicable: I have no civil service eligibility'),
   ).toBeChecked();
-  const preview = await openPreview(page);
-  await page.getByRole('button', { name: 'Next page' }).filter({ visible: true }).click();
+  const preview = await openPreview(page, 2);
   await expect(preview.locator('[data-value="A5:E5"]')).toHaveText('N/A');
   await expect(preview.locator('[data-value="M5"]')).toHaveText('N/A');
   await expectAccessible(page);

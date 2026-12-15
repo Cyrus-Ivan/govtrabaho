@@ -32,7 +32,6 @@ const en = {
     menu: 'Menu',
     sections: 'Sections',
     preview: 'Preview',
-    form: 'Form',
   },
   file: {
     menu: 'File',
@@ -291,6 +290,12 @@ const en = {
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
     fitWidth: 'Fit to width',
+    paperSize: 'Paper size',
+    customPaper: 'Custom ({{widthMm}} × {{heightMm}} mm)',
+    incomplete: '{{count}} of {{total}} parts are not filled in yet',
+    incompleteShow: 'Show',
+    incompleteHide: 'Hide',
+    incompleteHint: 'Go to a part to finish it:',
     loading: 'Loading the form…',
     failed: 'The form preview could not be loaded. Check your connection and refresh the page.',
     clipped:
@@ -365,7 +370,7 @@ const en = {
       },
       phone: {
         q: 'Can I use it on my phone?',
-        a: 'Yes. GovTrabaho works on phones, tablets and computers. On a phone, switch between the form and the preview with the tabs at the top.',
+        a: 'Yes. GovTrabaho works on phones, tablets and computers. To see the form as it will print, press Preview above any section.',
       },
       version: {
         q: 'Which version should I use?',

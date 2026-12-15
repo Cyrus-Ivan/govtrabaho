@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createEmptyProfile, type Profile } from '@/model/profile';
+import type { PaperSize } from '@/model/paper';
 import type { PdsVersionId } from '@/forms/versions';
 import { VERSION_INFO } from '@/forms/versions';
 import { loadPrefs, updatePrefs } from '@/lib/prefs';
@@ -34,6 +35,8 @@ interface SessionState {
   switchProfile: (id: string) => Promise<boolean>;
   update: (recipe: (draft: Profile) => void) => void;
   setPdsVersion: (version: PdsVersionId) => void;
+  /** Paper size the document prints and exports on. Also the default for new documents. */
+  setPaperSize: (size: PaperSize) => void;
   /** Rename the active document (empty means: named after the applicant). */
   setLabel: (label: string) => void;
   markFileSaved: (file: FileState) => void;
@@ -189,6 +192,14 @@ export const useSession = create<SessionState>((set, get) => {
         p.meta.pdsVersion = version;
         p.meta.wesVersion = VERSION_INFO[version].wes ?? p.meta.wesVersion;
       });
+    },
+
+    setPaperSize(size) {
+      get().update((p) => {
+        p.meta.paper.size = structuredClone(size);
+      });
+      const prefs = loadPrefs();
+      updatePrefs({ paper: { ...prefs.paper, size: structuredClone(size) } });
     },
 
     setLabel(label) {

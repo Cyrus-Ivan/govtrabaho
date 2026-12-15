@@ -15,11 +15,6 @@ async function openWork(page: Page) {
   await expect(page.getByRole('heading', { level: 1, name: 'Work experience' })).toBeVisible();
 }
 
-async function nextPreviewPage(page: Page, preview: ReturnType<Page['locator']>) {
-  await page.getByRole('button', { name: 'Next page' }).filter({ visible: true }).click();
-  await expect(preview).toHaveAccessibleName(/Page 2 of 4/);
-}
-
 test('fill out Section V, keep it after reload, and see it in the preview', async ({ page }) => {
   await openWork(page);
 
@@ -59,8 +54,7 @@ test('fill out Section V, keep it after reload, and see it in the preview', asyn
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 
-  const preview = await openPreview(page);
-  await nextPreviewPage(page, preview);
+  const preview = await openPreview(page, 2);
   await expect(preview.locator('[data-value="A18:B18"]')).toHaveText('01/02/2023');
   await expect(preview.locator('[data-value="C18"]')).toHaveText('PRESENT');
   await expect(preview.locator('[data-value="D18:F18"]')).toHaveText('Administrative Officer II');
@@ -91,8 +85,7 @@ test('the 2025 form hides the salary fields and prints status and service in J a
   await page.getByRole('radio', { name: 'Yes' }).check();
   await expectAccessible(page);
 
-  const preview = await openPreview(page);
-  await nextPreviewPage(page, preview);
+  const preview = await openPreview(page, 2);
   await expect(preview).toHaveAccessibleName(/Revised 2025/);
   await expect(preview.locator('[data-value="J18"]')).toHaveText('Permanent');
   await expect(preview.locator('[data-value="K18"]')).toHaveText('Y');
@@ -105,8 +98,7 @@ test('not applicable hides the list and prints N/A', async ({ page }) => {
   await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
   await page.reload();
   await expect(page.getByLabel('Not applicable: I have no work experience')).toBeChecked();
-  const preview = await openPreview(page);
-  await nextPreviewPage(page, preview);
+  const preview = await openPreview(page, 2);
   await expect(preview.locator('[data-value="D18:F18"]')).toHaveText('N/A');
   await expectAccessible(page);
 });

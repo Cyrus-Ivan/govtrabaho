@@ -4,6 +4,8 @@ import {
   expectAccessible,
   expectNoHorizontalScroll,
   openPreview,
+  previewDialog,
+  previewPage,
   test,
   startBlankPds,
   switchVersion,
@@ -24,9 +26,9 @@ test('the preview shows the official form with the answers filled in', async ({ 
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 
-  await page.getByRole('button', { name: 'Next page' }).filter({ visible: true }).click();
-  await expect(preview).toHaveAccessibleName(/Page 2 of 4/);
-  await expect(preview).toContainText('CIVIL SERVICE ELIGIBILITY');
+  const second = previewPage(page, 2);
+  await expect(second).toHaveAccessibleName(/Page 2 of 4/);
+  await expect(second).toContainText('CIVIL SERVICE ELIGIBILITY');
 });
 
 test('the preview follows the form version and new answers', async ({ page }) => {
@@ -42,4 +44,76 @@ test('the preview follows the form version and new answers', async ({ page }) =>
   await page.getByLabel('Surname').fill('Santos');
   preview = await openPreview(page);
   await expect(preview.locator('[data-value="D10:N10"]')).toHaveText('Santos');
+});
+
+test('the editor shows one thing at a time: the preview opens only from its button', async ({
+  page,
+}) => {
+  await startBlankPds(page);
+  await expect(page.getByTestId('preview-page')).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Preview' })).toHaveCount(0);
+
+  await openPreview(page);
+  const dialog = previewDialog(page);
+  await expect(dialog.getByTestId('preview-page')).toHaveCount(4);
+  await expectNoHorizontalScroll(page);
+  await expectAccessible(page);
+  await closePreview(page);
+  await expect(page.getByTestId('preview-page')).toHaveCount(0);
+});
+
+test('zoom with double-click and the zoom buttons', async ({ page }) => {
+  await startBlankPds(page);
+  const first = await openPreview(page);
+  const zoom = previewDialog(page).getByTestId('preview-zoom');
+  await expect(zoom).toHaveText('100%');
+  const fitWidth = (await first.boundingBox())!.width;
+
+  await first.dblclick();
+  await expect(zoom).toHaveText('200%');
+  expect((await first.boundingBox())!.width).toBeCloseTo(fitWidth * 2, 0);
+  await first.dblclick();
+  await expect(zoom).toHaveText('100%');
+
+  await previewDialog(page).getByRole('button', { name: 'Zoom in' }).click();
+  await expect(zoom).toHaveText('125%');
+  await previewDialog(page).getByRole('button', { name: 'Zoom out' }).click();
+  await expect(zoom).toHaveText('100%');
+});
+
+test('the paper size changes the pages and is kept with the document', async ({ page }) => {
+  await startBlankPds(page);
+  const first = await openPreview(page);
+  const ratio = async () => {
+    const box = (await first.boundingBox())!;
+    return box.height / box.width;
+  };
+  expect(await ratio()).toBeCloseTo(13 / 8.5, 2);
+
+  await previewDialog(page)
+    .getByRole('button', { name: /^Paper size/ })
+    .click();
+  await page.getByRole('menuitemradio', { name: /^A4/ }).click();
+  await expect(previewDialog(page).getByText(/PDS 2026 · A4/)).toBeVisible();
+  expect(await ratio()).toBeCloseTo(297 / 210, 2);
+
+  await closePreview(page);
+  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await page.reload();
+  await openPreview(page);
+  await expect(previewDialog(page).getByText(/PDS 2026 · A4/)).toBeVisible();
+});
+
+test('empty parts are pointed out, with links to them', async ({ page }) => {
+  await startBlankPds(page);
+  await page.getByLabel('Surname').fill('Dela Cruz');
+  await openPreview(page);
+  const dialog = previewDialog(page);
+  await expect(dialog.getByText(/11 of 11 parts are not filled in yet/)).toBeVisible();
+
+  // A part in the list takes you there.
+  await dialog.getByRole('button', { name: 'Show' }).click();
+  await dialog.getByRole('button', { name: 'Family background' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/\/family$/);
 });

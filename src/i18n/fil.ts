@@ -32,7 +32,6 @@ const fil: Messages = {
     menu: 'Menu',
     sections: 'Mga bahagi',
     preview: 'Preview',
-    form: 'Form',
   },
   file: {
     menu: 'File',
@@ -294,6 +293,12 @@ const fil: Messages = {
     zoomIn: 'Palakihin',
     zoomOut: 'Paliitin',
     fitWidth: 'Ikasya sa lapad',
+    paperSize: 'Laki ng papel',
+    customPaper: 'Custom ({{widthMm}} × {{heightMm}} mm)',
+    incomplete: '{{count}} sa {{total}} na bahagi ang hindi pa napupunan',
+    incompleteShow: 'Ipakita',
+    incompleteHide: 'Itago',
+    incompleteHint: 'Pumunta sa isang bahagi para tapusin ito:',
     loading: 'Nilo-load ang form…',
     failed:
       'Hindi ma-load ang preview ng form. Tingnan ang iyong koneksyon at i-refresh ang pahina.',
@@ -369,7 +374,7 @@ const fil: Messages = {
       },
       phone: {
         q: 'Magagamit ko ba ito sa phone?',
-        a: 'Oo. Gumagana ang GovTrabaho sa phone, tablet at computer. Sa phone, lumipat sa pagitan ng form at preview gamit ang mga tab sa itaas.',
+        a: 'Oo. Gumagana ang GovTrabaho sa phone, tablet at computer. Para makita ang form kung paano ito ipi-print, pindutin ang Preview sa itaas ng alinmang bahagi.',
       },
       version: {
         q: 'Aling bersyon ang dapat kong gamitin?',

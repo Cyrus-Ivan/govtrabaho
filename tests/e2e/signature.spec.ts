@@ -38,12 +38,7 @@ async function expectLoaded(img: Locator) {
 
 /** Opens the preview on page 4 and checks the photo and signature are drawn there. */
 async function expectImagesOnPage4(page: Page) {
-  const preview = await openPreview(page);
-  const next = page.getByRole('button', { name: 'Next page' }).filter({ visible: true });
-  for (let i = 0; i < 3; i++) await next.click();
-  await expect(
-    page.getByText('Page 4 of 4', { exact: true }).filter({ visible: true }),
-  ).toBeVisible();
+  const preview = await openPreview(page, 4);
   await expectLoaded(preview.locator('img[data-image="photo"]'));
   await expectLoaded(preview.locator('img[data-image="F60:I62"]'));
   await closePreview(page);

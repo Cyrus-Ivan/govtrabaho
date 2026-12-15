@@ -30,11 +30,9 @@ async function addTraining(
   await card.getByLabel('Conducted / sponsored by').fill(e.sponsor);
 }
 
-/** Pages forward in the preview to page 3 (sheet C3). */
+/** Opens the preview at page 3 (sheet C3). */
 async function previewPage3(page: Page) {
-  const preview = await openPreview(page);
-  for (let i = 0; i < 2; i++)
-    await page.getByRole('button', { name: 'Next page' }).filter({ visible: true }).click();
+  const preview = await openPreview(page, 3);
   await expect(preview).toHaveAccessibleName(/Page 3 of 4/);
   return preview;
 }

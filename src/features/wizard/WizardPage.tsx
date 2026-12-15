@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Construction, Eye, FileQuestion, ListOrdered } from 'lucide-react';
@@ -6,21 +6,25 @@ import { EditorHeader } from '@/components/layout/EditorHeader';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { Sheet } from '@/components/ui/Sheet';
-import { cn } from '@/lib/cn';
+import { usePreviewUi } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
 import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
 import { SECTION_COMPONENTS } from './sections';
-import { PreviewPanel } from './PreviewPanel';
 import { SectionNav } from './SectionNav';
 import { overallProgress } from './progress';
 import { GROUPS, STEPS, groupOf, isStepId, stepIndex, type StepId } from './steps';
 
+/** The full-screen preview loads on first use, with the form renderer and its fonts. */
+const PreviewModal = lazy(() =>
+  import('@/features/preview/PreviewModal').then((m) => ({ default: m.PreviewModal })),
+);
+
 /**
- * Wizard shell. Responsive layout (plan §6.3):
- *  - < 640px: top progress bar + bottom sheet of sections, Form/Preview tabs, sticky bottom bar
- *  - 640–1023px: left drawer of sections, preview as a slide-over, sticky bottom bar
- *  - 1024–1279px: persistent sidebar, preview as a slide-over, inline actions
- *  - ≥ 1280px: persistent sidebar + persistent side-by-side preview
+ * Wizard shell: one section at a time. The form preview is a full-screen overlay opened from the
+ * Preview button above the form, at every screen size. Responsive layout (plan §6.3):
+ *  - < 640px: top progress bar + bottom sheet of sections, sticky bottom bar
+ *  - 640–1023px: left drawer of sections, sticky bottom bar
+ *  - ≥ 1024px: persistent sidebar, inline actions
  */
 export function WizardPage() {
   const { t } = useTranslation();
@@ -48,8 +52,10 @@ export function WizardPage() {
   }, [docId, status, switchProfile]);
 
   const [sectionsOpen, setSectionsOpen] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [mobileView, setMobileView] = useState<'form' | 'preview'>('form');
+  const previewOpen = usePreviewUi((s) => s.open);
+  const setPreviewOpen = usePreviewUi((s) => s.setOpen);
+  // Close the preview when leaving the editor, so it does not reopen on the next visit.
+  useEffect(() => () => setPreviewOpen(false), [setPreviewOpen]);
 
   if (missing === docId) {
     return (
@@ -85,7 +91,6 @@ export function WizardPage() {
   const Section = SECTION_COMPONENTS[step];
 
   const go = (id: StepId) => {
-    setMobileView('form');
     void navigate({ to: '/pds/d/$docId/$step', params: { docId, step: id } });
     globalThis.scrollTo?.({ top: 0 });
   };
@@ -142,16 +147,6 @@ export function WizardPage() {
                   <span className="block truncate text-sm font-semibold">{title}</span>
                 </span>
               </button>
-              <div className="hidden sm:block">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPreviewOpen(true)}
-                  leftIcon={<Eye className="size-4" aria-hidden />}
-                >
-                  {t('nav.preview')}
-                </Button>
-              </div>
             </div>
             <div
               className="bg-hover h-1"
@@ -163,44 +158,10 @@ export function WizardPage() {
             >
               <div className="bg-brand h-full transition-all" style={{ width: `${overall}%` }} />
             </div>
-            {/* <640: Form / Preview tabs */}
-            <div
-              className="container-page flex gap-1 py-2 sm:hidden"
-              role="tablist"
-              aria-label={t('nav.preview')}
-            >
-              {(['form', 'preview'] as const).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  role="tab"
-                  aria-selected={mobileView === v}
-                  onClick={() => setMobileView(v)}
-                  className={cn(
-                    'min-h-10 flex-1 rounded-lg text-sm font-semibold',
-                    mobileView === v
-                      ? 'bg-brand-weak text-brand-text'
-                      : 'text-support hover:bg-hover',
-                  )}
-                >
-                  {t(v === 'form' ? 'nav.form' : 'nav.preview')}
-                </button>
-              ))}
-            </div>
           </div>
 
           <main className="flex-1 pb-28 lg:pb-12">
-            {mobileView === 'preview' ? (
-              <div className="sm:hidden">
-                <PreviewPanel />
-              </div>
-            ) : null}
-            <div
-              className={cn(
-                'mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:py-10',
-                mobileView === 'preview' && 'hidden sm:block',
-              )}
-            >
+            <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:py-10">
               <SaveNudgeBanner />
               <header className="mb-6 flex items-start justify-between gap-4">
                 <div>
@@ -212,17 +173,16 @@ export function WizardPage() {
                   <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
                   <p className="text-support mt-1">{t(`steps.${step}.description`)}</p>
                 </div>
-                {/* 1024–1279: the top bar is gone and there is no side preview yet (plan §6.3). */}
-                <div className="hidden shrink-0 lg:block xl:hidden">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPreviewOpen(true)}
-                    leftIcon={<Eye className="size-4" aria-hidden />}
-                  >
-                    {t('nav.preview')}
-                  </Button>
-                </div>
+                {/* The only way into the preview: a full-screen overlay at every size. */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0 max-sm:size-11 max-sm:px-0"
+                  onClick={() => setPreviewOpen(true)}
+                  leftIcon={<Eye className="size-4" aria-hidden />}
+                >
+                  <span className="max-sm:sr-only">{t('nav.preview')}</span>
+                </Button>
               </header>
 
               <section className="border-line bg-surface rounded-xl border p-4 shadow-xs sm:p-6">
@@ -250,11 +210,6 @@ export function WizardPage() {
           </div>
         </div>
 
-        {/* ≥1280: persistent preview */}
-        <aside className="border-line bg-canvas sticky top-16 hidden h-[calc(100dvh-4rem)] w-[24rem] shrink-0 overflow-y-auto border-l xl:block 2xl:w-[30rem]">
-          <PreviewPanel />
-        </aside>
-
         <Sheet
           open={sectionsOpen}
           onOpenChange={setSectionsOpen}
@@ -263,14 +218,11 @@ export function WizardPage() {
         >
           <SectionNav current={step} onNavigate={() => setSectionsOpen(false)} />
         </Sheet>
-        <Sheet
-          open={previewOpen}
-          onOpenChange={setPreviewOpen}
-          title={t('wizard.previewTitle')}
-          side="right"
-        >
-          <PreviewPanel />
-        </Sheet>
+        {previewOpen && (
+          <Suspense fallback={null}>
+            <PreviewModal open={previewOpen} onOpenChange={setPreviewOpen} />
+          </Suspense>
+        )}
       </div>
     </>
   );
