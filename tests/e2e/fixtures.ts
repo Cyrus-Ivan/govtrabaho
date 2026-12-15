@@ -99,3 +99,14 @@ export async function startAt(page: Page, stepsForward = 0) {
   for (let i = 0; i < stepsForward; i++)
     await page.getByRole('button', { name: 'Save & continue' }).click();
 }
+
+/** Switch the PDS version from the switcher that sits with the form preview. */
+export async function switchVersion(page: Page, version: RegExp) {
+  await openPreview(page);
+  await page
+    .getByRole('button', { name: /Form version/ })
+    .filter({ visible: true })
+    .click();
+  await page.getByRole('menuitemradio', { name: version }).click();
+  await closePreview(page);
+}

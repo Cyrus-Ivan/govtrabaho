@@ -5,6 +5,7 @@ import {
   expectNoHorizontalScroll,
   openPreview,
   test,
+  switchVersion,
 } from './fixtures';
 
 test('the preview shows the official form with the answers filled in', async ({ page }) => {
@@ -33,8 +34,7 @@ test('the preview follows the form version and new answers', async ({ page }) =>
   await page.getByRole('button', { name: 'Start my PDS' }).click();
   await page.getByLabel('Date of birth').pressSequentially('07031990');
 
-  await page.getByRole('button', { name: /Form version/ }).click();
-  await page.getByRole('menuitemradio', { name: /Revised 2017/ }).click();
+  await switchVersion(page, /Revised 2017/);
   let preview = await openPreview(page);
   await expect(preview).toHaveAccessibleName(/Revised 2017/);
   await expect(preview.locator('[data-value="D13:F14"]')).toHaveText('03/07/1990');

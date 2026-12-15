@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/Menu';
 import { FileMenuItems } from './FileMenuItems';
 import { SettingsItems } from './SettingsItems';
-import { VersionMenu } from './VersionMenu';
 import { appBarIconButton, fileMenuTrigger } from './appBarStyles';
 import { SectionLink } from './SectionLink';
 import { SITE_SECTIONS } from './siteSections';
@@ -39,7 +38,6 @@ export function ActionMenus() {
   const { t } = useTranslation();
   return (
     <>
-      <VersionMenu />
       <div className="hidden md:block">
         <MenuRoot>
           <MenuTrigger

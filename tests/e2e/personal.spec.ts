@@ -1,5 +1,12 @@
 import type { Page } from '@playwright/test';
-import { expect, expectAccessible, expectNoHorizontalScroll, partProgress, test } from './fixtures';
+import {
+  expect,
+  expectAccessible,
+  expectNoHorizontalScroll,
+  partProgress,
+  test,
+  switchVersion,
+} from './fixtures';
 
 /** Fills every item the form needs in Section I (PDS 2026). */
 async function fillSection(page: Page) {
@@ -72,16 +79,14 @@ test('switching to PDS 2017 changes date order and ID fields, keeping the data',
   await page.getByLabel('Date of birth').pressSequentially('07031990');
   await page.getByLabel('PhilSys Number (PSN)').fill('1234567890123456');
 
-  await page.getByRole('button', { name: /Form version/ }).click();
-  await page.getByRole('menuitemradio', { name: /Revised 2017/ }).click();
+  await switchVersion(page, /Revised 2017/);
   await expect(page.getByLabel('Date of birth')).toHaveValue('03/07/1990');
   await expect(page.getByLabel('GSIS ID no.')).toBeVisible();
   await expect(page.getByLabel('SSS no.')).toBeVisible();
   await expect(page.getByLabel('PhilSys Number (PSN)')).toHaveCount(0);
   await expect(page.getByRole('group', { name: 'Sex', exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: /Form version/ }).click();
-  await page.getByRole('menuitemradio', { name: /Revised 2026/ }).click();
+  await switchVersion(page, /Revised 2026/);
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');
   await expect(page.getByLabel('PhilSys Number (PSN)')).toHaveValue('1234567890123456');
 });

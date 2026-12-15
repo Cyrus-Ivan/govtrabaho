@@ -1,4 +1,13 @@
-import { expect, expectAccessible, expectNoHorizontalScroll, isNarrow, test } from './fixtures';
+import {
+  expect,
+  expectAccessible,
+  expectNoHorizontalScroll,
+  isNarrow,
+  test,
+  switchVersion,
+  openPreview,
+  closePreview,
+} from './fixtures';
 
 test('landing page renders, fits the screen, and is accessible', async ({ page }) => {
   await page.goto('/');
@@ -84,11 +93,14 @@ test('switch the PDS version without losing data', async ({ page }) => {
   await page.getByRole('button', { name: 'Start my PDS' }).click();
   await page.getByLabel('Surname').fill('Santos');
 
-  await page.getByRole('button', { name: /Form version/ }).click();
-  await page.getByRole('menuitemradio', { name: /Revised 2017/ }).click();
+  await switchVersion(page, /Revised 2017/);
+  await openPreview(page);
   await expect(
-    page.getByRole('button', { name: /Form version: CS Form No\. 212, Revised 2017/ }),
+    page
+      .getByRole('button', { name: /Form version: CS Form No\. 212, Revised 2017/ })
+      .filter({ visible: true }),
   ).toBeVisible();
+  await closePreview(page);
   await expect(page.getByLabel('Surname')).toHaveValue('Santos');
 });
 

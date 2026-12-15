@@ -7,6 +7,7 @@ import {
   openPreview,
   startAt,
   test,
+  switchVersion,
 } from './fixtures';
 
 async function openWork(page: Page) {
@@ -76,8 +77,7 @@ test('the 2025 form hides the salary fields and prints status and service in J a
   page,
 }) => {
   await openWork(page);
-  await page.getByRole('button', { name: /Form version/ }).click();
-  await page.getByRole('menuitemradio', { name: /Revised 2025/ }).click();
+  await switchVersion(page, /Revised 2025/);
   await expect(page.getByText(/2025 form has no monthly salary/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Add a job' }).click();

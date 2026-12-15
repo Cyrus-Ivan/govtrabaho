@@ -18,7 +18,7 @@ const statusTone = {
   superseded: 'bg-hover text-support',
 } as const;
 
-/** PDS version switcher. Switching never loses data (plan FR-2.2). */
+/** PDS version switcher, shown with the preview. Switching never loses data (plan FR-2.2). */
 export function VersionMenu() {
   const { t } = useTranslation();
   const version = useSession((s) => s.profile?.meta.pdsVersion);
@@ -29,10 +29,10 @@ export function VersionMenu() {
   return (
     <MenuRoot>
       <MenuTrigger
-        className="border-line-strong bg-surface hover:bg-hover inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold"
+        className="border-line-strong bg-surface hover:bg-hover inline-flex min-h-9 items-center gap-1 rounded-lg border px-2 text-sm font-semibold"
         aria-label={`${t('settings.formVersion')}: ${info.title}`}
       >
-        <span className="hidden md:inline">PDS</span> {info.shortLabel}
+        PDS {info.shortLabel}
         <ChevronDown className="text-support size-4" aria-hidden />
       </MenuTrigger>
       <MenuContent align="end" className="w-72">
