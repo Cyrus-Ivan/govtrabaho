@@ -14,7 +14,7 @@ GovTrabaho is growing from a single PDS builder into a set of tools for applying
 
 1. **`/`: the landing page.** Full-screen sections that snap into place: the hero, the PDS & WES Builder, how it works, help, privacy, and about. The header links scroll to them. Separate pages hold the full help (`/help`), privacy statement (`/privacy`) and about (`/about`), each with a link back.
 2. **`/pds`: the PDS & WES Builder's documents page.** Start a new PDS, open a `.govtrabaho` file, or search, rename, copy, download and remove the documents kept in this browser.
-3. **`/pds/d/<id>/<section>`: the editor.** Its header has the logo (back to all documents), the editable document name, the **File** and **Settings** menus, and whether the work is saved to a file. Changes are always saved in the browser automatically. The form version switcher sits with the preview.
+3. **`/pds/d/<id>/<section>`: the editor.** Its header has the logo (back to all documents), the editable document name, the **File**, **Version** and **Settings** menus, and whether the work is saved to a file. Changes are always saved in the browser automatically. One section is shown at a time; the **Preview** button above it opens the official form full-screen, where you can zoom, pan, pick the paper size, print, and export a PDF or a `.govtrabaho` file.
 
 ## Status
 
@@ -28,7 +28,7 @@ GovTrabaho is growing from a single PDS builder into a set of tools for applying
 | `.govtrabaho` save files (open/save anywhere, optional passphrase) | ✅      |
 | Landing page, documents page, document-editor header               | ✅      |
 | All PDS sections, validation, photo and e-signature                | Phase 3 |
-| Live preview + PDF export (user-selectable paper size)             | Phase 4 |
+| Full-screen preview, print and PDF export (choice of paper size)   | ✅      |
 | Excel and Word export in the official layout                       | Phase 5 |
 | Work Experience Sheet builder                                      | Phase 6 |
 
