@@ -3,11 +3,15 @@ import {
   deleteAllData,
   deleteAsset,
   deleteProfile,
+  duplicateProfile,
   getAsset,
   getAssets,
   getProfile,
+  listDocuments,
   listProfiles,
   putAsset,
+  putFileRecord,
+  renameProfile,
   saveProfile,
 } from './profiles';
 import { createEmptyProfile } from '@/model/profile';
@@ -69,5 +73,55 @@ describe('profile assets', () => {
     await putAsset(p.id, 'photo-a', new Blob(['x'], { type: 'image/jpeg' }));
     await deleteProfile(p.id);
     expect(await getAssets(p.id)).toEqual({});
+  });
+});
+
+describe('documents', () => {
+  beforeEach(() => setDb(new GovTrabahoDB(`test-${crypto.randomUUID()}`)));
+  withNodeBlob();
+
+  it('lists documents with the file each is linked to', async () => {
+    const a = createEmptyProfile(new Date('2026-01-01T00:00:00Z'));
+    const b = createEmptyProfile(new Date('2026-06-01T00:00:00Z'));
+    await saveProfile(a);
+    await saveProfile(b);
+    await putFileRecord({
+      profileId: a.id,
+      name: 'PDS_A.govtrabaho',
+      profileUpdatedAt: a.meta.updatedAt,
+      savedAt: a.meta.updatedAt,
+      encrypted: false,
+    });
+    const docs = await listDocuments();
+    expect(docs.map((d) => [d.profile.id, d.file?.name ?? null])).toEqual([
+      [b.id, null],
+      [a.id, 'PDS_A.govtrabaho'],
+    ]);
+  });
+
+  it('renames a document and marks it as changed', async () => {
+    const p = createEmptyProfile(new Date('2026-01-01T00:00:00Z'));
+    await saveProfile(p);
+    const renamed = await renameProfile(p.id, '  For DepEd  ');
+    expect(renamed?.meta.label).toBe('For DepEd');
+    expect(renamed!.meta.updatedAt > p.meta.updatedAt).toBe(true);
+    expect((await getProfile(p.id))?.meta.label).toBe('For DepEd');
+    expect(await renameProfile('missing', 'x')).toBeNull();
+  });
+
+  it('copies a document and its images under a new id', async () => {
+    const p = createEmptyProfile();
+    p.personal.name.surname = 'Reyes';
+    await saveProfile(p);
+    await putAsset(p.id, 'photo-a', new Blob(['x'], { type: 'image/jpeg' }));
+
+    const copy = await duplicateProfile(p.id, 'REYES (copy)');
+    expect(copy).not.toBeNull();
+    expect(copy!.id).not.toBe(p.id);
+    expect(copy!.meta.label).toBe('REYES (copy)');
+    expect((await getProfile(copy!.id))?.personal.name.surname).toBe('Reyes');
+    expect(Object.keys(await getAssets(copy!.id))).toEqual(['photo-a']);
+    expect(Object.keys(await getAssets(p.id))).toEqual(['photo-a']);
+    expect(await duplicateProfile('missing', 'x')).toBeNull();
   });
 });

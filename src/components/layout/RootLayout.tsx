@@ -7,13 +7,15 @@ import { SiteHeader } from './SiteHeader';
 import { FileLayer } from '@/features/session/FileLayer';
 
 /**
- * App shell. Public pages get the site header (and the info strip on the landing page); the PDS
- * builder keeps the app bar.
+ * App shell. Public pages get the site header (and the info strip on the landing page); the
+ * documents page brings its own header; the PDS builder keeps the app bar.
  */
 export function RootLayout() {
   const { t } = useTranslation();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const inWizard = pathname.startsWith('/pds');
+  const inWizard = pathname.startsWith('/pds/');
+  // The documents page brings its own header, like a document app.
+  const onDocuments = pathname === '/pds';
   // The landing page puts the footer inside its last full-screen section.
   const onLanding = pathname === '/';
   return (
@@ -24,7 +26,7 @@ export function RootLayout() {
       >
         {t('app.skipToContent')}
       </a>
-      {inWizard ? (
+      {onDocuments ? null : inWizard ? (
         <AppBar />
       ) : (
         <>
@@ -35,7 +37,7 @@ export function RootLayout() {
       <div id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         <Outlet />
       </div>
-      {!inWizard && !onLanding && <Footer />}
+      {!inWizard && !onDocuments && !onLanding && <Footer />}
       <FileLayer />
     </div>
   );

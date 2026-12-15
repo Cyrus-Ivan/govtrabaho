@@ -27,12 +27,15 @@ interface SessionState {
   /** When the profile first had unsaved file changes (drives the gentle save reminder). */
   dirtySince: number | null;
   init: () => Promise<void>;
-  startNew: () => Promise<Profile>;
+  /** Create, store and activate an empty document (Revised 2026 unless a version is given). */
+  startNew: (version?: PdsVersionId) => Promise<Profile>;
   /** Make a stored profile the active one. */
   load: (profile: Profile, file: FileState | null) => void;
   switchProfile: (id: string) => Promise<boolean>;
   update: (recipe: (draft: Profile) => void) => void;
   setPdsVersion: (version: PdsVersionId) => void;
+  /** Rename the active document (empty means: named after the applicant). */
+  setLabel: (label: string) => void;
   markFileSaved: (file: FileState) => void;
   flush: () => Promise<void>;
   reset: () => void;
@@ -129,11 +132,15 @@ export const useSession = create<SessionState>((set, get) => {
       activate(profile, file);
     },
 
-    async startNew() {
+    async startNew(version) {
       await get().flush();
       activation++;
       const profile = createEmptyProfile();
       profile.meta.paper = structuredClone(loadPrefs().paper);
+      if (version) {
+        profile.meta.pdsVersion = version;
+        profile.meta.wesVersion = VERSION_INFO[version].wes ?? profile.meta.wesVersion;
+      }
       set({ profile, status: 'ready', file: null, fileDirty: true, dirtySince: Date.now() });
       updatePrefs({ lastProfileId: profile.id });
       await persist();
@@ -181,6 +188,14 @@ export const useSession = create<SessionState>((set, get) => {
       get().update((p) => {
         p.meta.pdsVersion = version;
         p.meta.wesVersion = VERSION_INFO[version].wes ?? p.meta.wesVersion;
+      });
+    },
+
+    setLabel(label) {
+      const next = label.trim();
+      if (next === get().profile?.meta.label) return;
+      get().update((p) => {
+        p.meta.label = next;
       });
     },
 

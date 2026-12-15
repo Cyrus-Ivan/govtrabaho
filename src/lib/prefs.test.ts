@@ -25,6 +25,13 @@ describe('preferences (localStorage)', () => {
     expect(loadPrefs()).toEqual(DEFAULT_PREFS);
   });
 
+  it('keeps the documents page view and sort, and rejects unknown values', () => {
+    updatePrefs({ docsView: 'list', docsSort: 'name' });
+    expect(loadPrefs()).toMatchObject({ docsView: 'list', docsSort: 'name' });
+    localStorage.setItem('govtrabaho:prefs:v1', JSON.stringify({ docsView: 'tiles' }));
+    expect(loadPrefs()).toEqual(DEFAULT_PREFS);
+  });
+
   it('clears', () => {
     updatePrefs({ theme: 'dark' });
     clearPrefs();

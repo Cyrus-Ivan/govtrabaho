@@ -4,7 +4,6 @@ import {
   createRouter,
   lazyRouteComponent,
   notFound,
-  redirect,
 } from '@tanstack/react-router';
 import { RootLayout } from '@/components/layout/RootLayout';
 import { LandingPage } from '@/features/landing/LandingPage';
@@ -19,12 +18,16 @@ const indexRoute = createRoute({
   component: LandingPage,
 });
 
+/** Documents page (like the Google Docs home): start, open, or find a PDS. */
 const pdsIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/pds',
-  beforeLoad: () => {
-    throw redirect({ to: '/pds/$step', params: { step: 'personal' } });
-  },
+  validateSearch: (search: Record<string, unknown>): { q?: string } =>
+    typeof search.q === 'string' && search.q ? { q: search.q } : {},
+  component: lazyRouteComponent(
+    () => import('@/features/documents/DocumentsPage'),
+    'DocumentsPage',
+  ),
 });
 
 const pdsStepRoute = createRoute({
