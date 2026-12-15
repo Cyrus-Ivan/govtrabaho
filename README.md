@@ -14,7 +14,7 @@ GovTrabaho is growing from a single PDS builder into a set of tools for applying
 
 1. **`/`: the landing page.** Full-screen sections that snap into place: the hero, the PDS & WES Builder, how it works, help, privacy, and about. The header links scroll to them. Separate pages hold the full help (`/help`), privacy statement (`/privacy`) and about (`/about`), each with a link back.
 2. **`/pds`: the PDS & WES Builder's documents page.** Start a new PDS, open a `.govtrabaho` file, or search, rename, copy, download and remove the documents kept in this browser.
-3. **`/pds/d/<id>/<section>`: the editor.** Its header has the logo (back to all documents), the editable document name, the **File**, **Version** and **Settings** menus, and whether the work is saved to a file. Changes are always saved in the browser automatically. One section is shown at a time; the **Preview** button above it opens the official form full-screen, where you can zoom, pan, pick the paper size, print, and export a PDF or a `.govtrabaho` file.
+3. **`/pds/d/<id>/<section>`: the editor.** Its header has the logo (back to all documents) and the document name on the left; on the right, whether the latest changes are in a file (Unsaved, Saved or Changed), **Save** (a new `.govtrabaho` file, optionally protected with a passphrase), **Export**, and the **☰** menu, whose File, Version and Settings tabs switch what it shows. The document name can be changed anytime and is also the name of its `.govtrabaho` file and PDF: saving to a file or opening one names the document after that file. Changes are always saved in the browser automatically. One section is shown at a time; **Export** opens the official form full-screen, where you can zoom, pan, pick the paper size, print, and export a PDF or a `.govtrabaho` file.
 
 ## Status
 
@@ -34,11 +34,13 @@ GovTrabaho is growing from a single PDS builder into a set of tools for applying
 
 ## Continue anywhere
 
-GovTrabaho has no accounts, so your PDS travels in a file you keep:
+You always work on the copy in your browser, which saves itself as you type. A `.govtrabaho` file is a backup, and how your PDS travels to another device or storage:
 
-1. **File → Save** (Ctrl/⌘+S) saves a `.govtrabaho` file. On Chrome or Edge desktop, later saves go straight back to the same file. On phones you can share it to Drive, Files or Messenger. Other browsers download it.
+1. **Save** in the header (or **Menu → File → Save to file**, Ctrl/⌘+S) saves a new `.govtrabaho` file with everything up to that moment. Nothing is overwritten in place. On phones you can share it to Drive, Files or Messenger; other browsers download it, and Chrome or Edge on a computer let you pick where.
 2. Optionally **protect it with a passphrase** (AES-256-GCM encryption in your browser). There is no way to recover a forgotten passphrase.
-3. On any device, **File → Open** (Ctrl/⌘+O), the **Open a saved file** button, or drag the file onto the page.
+3. On any device, **Menu → File → Open** (Ctrl/⌘+O), the **Open a saved file** button, or drag the file onto the page.
+
+The header shows where the document stands: **Unsaved** (never saved to a file), **Saved** (the last file has everything) or **Changed** (save a new file to keep the latest changes); hover over it for details.
 
 If this browser has newer changes than the file you open, GovTrabaho asks whether to use the file, keep this browser's version, or open the file as a separate copy.
 
