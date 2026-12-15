@@ -5,7 +5,7 @@ import { useSession } from '@/stores/session';
 import { cn } from '@/lib/cn';
 
 /**
- * Two indicators (plan FR-7.4): saved on this device (automatic), and saved to a .govtrabaho file.
+ * Two indicators (plan FR-7.4): saved in this browser (automatic), and saved to a .govtrabaho file.
  * The file indicator doubles as a Save button.
  */
 export function SaveStatus() {
@@ -31,7 +31,7 @@ export function SaveStatus() {
           }
         : {
             icon: <CheckCircle2 className="size-4" aria-hidden />,
-            text: t('status.savedDevice'),
+            text: t('status.savedBrowser'),
             tone: 'text-success-text',
           };
 

@@ -7,7 +7,7 @@ import { PhotoPanel } from '@/features/signature/PhotoPanel';
 import { SignaturePanel } from '@/features/signature/SignaturePanel';
 import { useSession } from '@/stores/session';
 
-/** PDS item 42: ID photo and e-signature (FR-3.1, FR-3.2). Images stay on this device. */
+/** PDS item 42: ID photo and e-signature (FR-3.1, FR-3.2). Images stay in this browser. */
 export function SignatureStep() {
   const { t } = useTranslation();
   const profile = useSession((s) => s.profile);

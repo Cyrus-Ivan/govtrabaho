@@ -286,10 +286,10 @@ function ConflictDialog({ dialog }: { dialog: Extract<FileDialog, { kind: 'confl
       hint: t('file.conflict_useFileHint'),
     },
     {
-      id: 'device',
+      id: 'browser',
       icon: <HardDrive />,
-      title: t('file.conflict_keepDevice'),
-      hint: t('file.conflict_keepDeviceHint'),
+      title: t('file.conflict_keepBrowser'),
+      hint: t('file.conflict_keepBrowserHint'),
     },
     {
       id: 'copy',
@@ -308,7 +308,9 @@ function ConflictDialog({ dialog }: { dialog: Extract<FileDialog, { kind: 'confl
       modalOnly
     >
       <ul className="text-support mb-4 grid gap-1 text-sm">
-        <li>{t('file.conflict_device', { date: fmt.format(new Date(dialog.deviceUpdatedAt)) })}</li>
+        <li>
+          {t('file.conflict_browser', { date: fmt.format(new Date(dialog.browserUpdatedAt)) })}
+        </li>
         <li>{t('file.conflict_file', { date: fmt.format(new Date(dialog.fileUpdatedAt)) })}</li>
       </ul>
       <div className="grid gap-2">

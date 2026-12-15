@@ -34,7 +34,7 @@ const signature: DeepStrings<typeof en> = {
     wrongType: 'Pumili ng larawang JPEG, PNG o WebP.',
     tooLarge: 'Masyadong malaki ang larawang ito. Pumili ng mas maliit sa 25 MB.',
     unreadable: 'Hindi mabuksan ang larawang ito. Sumubok ng iba.',
-    saveFailed: 'Hindi ma-save ang larawan sa device na ito. Pakisubukan ulit.',
+    saveFailed: 'Hindi ma-save ang larawan sa browser na ito. Pakisubukan ulit.',
     signatureTitle: 'Lagda',
     eSignatureOk:
       'Tumatanggap ang form na {{year}} ng e-signature. Ilalagay ito sa mga kahon ng lagda sa bawat pahina.',

@@ -179,7 +179,7 @@ export async function openBlob(
     const incoming = decoded.profile;
     const local = await getProfile(incoming.id);
 
-    let choice: 'file' | 'device' | 'copy' = 'file';
+    let choice: 'file' | 'browser' | 'copy' = 'file';
     if (
       local &&
       canonicalJson(local) !== canonicalJson(incoming) &&
@@ -214,8 +214,8 @@ export async function openBlob(
       await putFileRecord(fileRecord);
       if (decoded.encrypted && lastPassphrase) passphrases.set(incoming.id, lastPassphrase);
       useSession.getState().load(incoming, fileState);
-    } else if (choice === 'device' && local) {
-      // Keep this device's newer version, linked to the file (so it shows as "not saved to the file").
+    } else if (choice === 'browser' && local) {
+      // Keep this browser's newer version, linked to the file (so it shows as "not saved to the file").
       await putFileRecord(fileRecord);
       if (decoded.encrypted && lastPassphrase) passphrases.set(incoming.id, lastPassphrase);
       useSession.getState().load(local, fileState);

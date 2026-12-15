@@ -4,7 +4,7 @@ import type { FileErrorCode } from '@/session/codec';
 /** Preference key recording that the save reminder was dismissed for a profile. */
 export const saveNudgeTip = (profileId: string) => `save-nudge:${profileId}`;
 
-export type ConflictChoice = 'file' | 'device' | 'copy';
+export type ConflictChoice = 'file' | 'browser' | 'copy';
 export type FileProblem = FileErrorCode | 'save-failed';
 
 export type FileDialog =
@@ -13,7 +13,7 @@ export type FileDialog =
   | {
       kind: 'conflict';
       fileName: string;
-      deviceUpdatedAt: string;
+      browserUpdatedAt: string;
       fileUpdatedAt: string;
       resolve: (c: ConflictChoice | null) => void;
     }
@@ -62,14 +62,14 @@ export function askPassphrase(fileName: string, attempt: number): Promise<string
 
 export function askConflict(
   fileName: string,
-  deviceUpdatedAt: string,
+  browserUpdatedAt: string,
   fileUpdatedAt: string,
 ): Promise<ConflictChoice | null> {
   return new Promise((resolve) =>
     useFileUi.getState().show({
       kind: 'conflict',
       fileName,
-      deviceUpdatedAt,
+      browserUpdatedAt,
       fileUpdatedAt,
       resolve: (c) => {
         useFileUi.setState({ dialog: null });

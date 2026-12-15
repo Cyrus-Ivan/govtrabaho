@@ -91,7 +91,7 @@ export async function putFileRecord(record: FileRow): Promise<void> {
   }
 }
 
-/** "Delete all my data on this device" (plan FR-8.3). */
+/** "Delete all my data in this browser" (plan FR-8.3). */
 export async function deleteAllData(): Promise<void> {
   const db = getDb();
   await db.transaction('rw', db.profiles, db.assets, db.files, async () => {

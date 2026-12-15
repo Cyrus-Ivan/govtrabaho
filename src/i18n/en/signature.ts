@@ -32,7 +32,7 @@ const signature = {
     wrongType: 'Choose a JPEG, PNG or WebP image.',
     tooLarge: 'This image is too large. Choose one under 25 MB.',
     unreadable: 'This image could not be opened. Try another one.',
-    saveFailed: 'The image could not be saved on this device. Please try again.',
+    saveFailed: 'The image could not be saved in this browser. Please try again.',
     signatureTitle: 'Signature',
     eSignatureOk:
       'The {{year}} form accepts an e-signature. It is printed in the signature boxes on every page.',

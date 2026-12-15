@@ -12,7 +12,7 @@ import { PhotoCropper } from './PhotoCropper';
 
 type Mode = { kind: 'view' } | { kind: 'camera' } | { kind: 'crop'; source: Blob };
 
-/** Item 42 photo (FR-3.1): upload or take a picture, crop it to 3.5:4.5, store it on the device. */
+/** Item 42 photo (FR-3.1): upload or take a picture, crop it to 3.5:4.5, store it in the browser. */
 export function PhotoPanel({
   profile,
   announce,
