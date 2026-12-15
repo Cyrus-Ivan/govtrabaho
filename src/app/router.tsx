@@ -41,6 +41,11 @@ const privacyRoute = createRoute({
   path: '/privacy',
   component: lazyRouteComponent(() => import('@/features/pages/PrivacyPage'), 'PrivacyPage'),
 });
+const helpRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/help',
+  component: lazyRouteComponent(() => import('@/features/pages/HelpPage'), 'HelpPage'),
+});
 const aboutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/about',
@@ -52,6 +57,7 @@ export const routeTree = rootRoute.addChildren([
   pdsIndexRoute,
   pdsStepRoute,
   privacyRoute,
+  helpRoute,
   aboutRoute,
 ]);
 

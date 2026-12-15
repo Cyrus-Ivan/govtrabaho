@@ -1,0 +1,95 @@
+import type { Page } from '@playwright/test';
+import { expect, expectAccessible, expectNoHorizontalScroll, isNarrow, test } from './fixtures';
+
+/** Use a header link: in the bar from 1024px, otherwise from the menu. */
+async function headerLink(page: Page, name: string) {
+  if (isNarrow(page)) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('menuitem', { name }).click();
+  } else {
+    await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name }).click();
+  }
+}
+
+/** The section sits right under the sticky header. */
+async function expectSectionAtTop(page: Page, id: string) {
+  await expect
+    .poll(() =>
+      page.evaluate((id) => {
+        const header = document.querySelector('header')!.getBoundingClientRect().bottom;
+        return Math.round(document.getElementById(id)!.getBoundingClientRect().top - header);
+      }, id),
+    )
+    .toBe(0);
+}
+
+test('the first section fills the screen, and header links scroll to their sections', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const viewport = page.viewportSize()!.height;
+  const home = await page.locator('#home').boundingBox();
+  expect(Math.round(home!.y + home!.height)).toBe(viewport);
+
+  for (const [name, id] of [
+    ['PDS & WES Builder', 'builder'],
+    ['Help', 'help'],
+    ['About', 'about'],
+    ['Privacy', 'privacy'],
+  ] as const) {
+    await headerLink(page, name);
+    await expectSectionAtTop(page, id);
+  }
+
+  // The logo and name go back to the first section.
+  await page.getByRole('banner').getByRole('link', { name: 'GovTrabaho' }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('help page lists all topics and leads back to the help section', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'See all help topics' }).click();
+  await expect(page).toHaveURL(/\/help$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
+  await page.getByText('Do I need an account?').click();
+  await expect(page.getByText('There is no sign-up and no login.')).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await expectAccessible(page);
+
+  await page.getByRole('link', { name: 'Back to home' }).click();
+  await expect(page).toHaveURL(/\/#help$/);
+  await expectSectionAtTop(page, 'help');
+});
+
+test('about and privacy pages have the site header and a way back', async ({ page }) => {
+  await page.goto('/about');
+  await expect(page.getByRole('heading', { level: 1, name: 'About GovTrabaho' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Source code on GitHub/ })).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Site' }).or(page.getByRole('button', { name: 'Menu' })),
+  ).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await expectAccessible(page);
+  await page.getByRole('link', { name: 'Back to home' }).click();
+  await expectSectionAtTop(page, 'about');
+
+  await page.goto('/privacy');
+  await page.getByRole('link', { name: 'Back to home' }).click();
+  await expectSectionAtTop(page, 'privacy');
+});
+
+test('settings in the site header; the notice strip only on the landing page', async ({ page }) => {
+  await page.goto('/');
+  const notice = page.getByText('Free and open-source · Your data stays in your browser');
+  await expect(notice).toBeVisible();
+
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Theme' }).click();
+  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expectAccessible(page);
+
+  await page.goto('/help');
+  await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
+  await expect(notice).toHaveCount(0);
+});

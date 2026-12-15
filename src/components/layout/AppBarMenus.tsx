@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, MoreVertical, Settings2 } from 'lucide-react';
+import { ChevronDown, Menu as MenuIcon, MoreVertical, Settings2 } from 'lucide-react';
 import {
   MenuContent,
   MenuLabel,
@@ -13,6 +13,8 @@ import { FileMenuItems } from './FileMenuItems';
 import { SettingsItems } from './SettingsItems';
 import { VersionMenu } from './VersionMenu';
 import { appBarIconButton, fileMenuTrigger } from './appBarStyles';
+import { SectionLink } from './SectionLink';
+import { SITE_SECTIONS } from './siteSections';
 
 /**
  * Interactive app-bar menus. Loaded right after first paint (see AppBar) so the dropdown library
@@ -72,5 +74,39 @@ export function ActionMenus() {
         </MenuRoot>
       </div>
     </>
+  );
+}
+
+/** Site pages: a gear button with language and theme. */
+export function SettingsIconMenu() {
+  const { t } = useTranslation();
+  return (
+    <MenuRoot>
+      <MenuTrigger className={appBarIconButton} aria-label={t('settings.menu')}>
+        <Settings2 className="size-5" aria-hidden />
+      </MenuTrigger>
+      <MenuContent align="end">
+        <SettingsItems />
+      </MenuContent>
+    </MenuRoot>
+  );
+}
+
+/** Site pages on phones and tablets: the landing page sections. */
+export function SiteNavMenu() {
+  const { t } = useTranslation();
+  return (
+    <MenuRoot>
+      <MenuTrigger className={appBarIconButton} aria-label={t('nav.menu')}>
+        <MenuIcon className="size-5" aria-hidden />
+      </MenuTrigger>
+      <MenuContent align="end">
+        {SITE_SECTIONS.map((s) => (
+          <MenuLinkItem key={s.id}>
+            <SectionLink section={s.id}>{t(s.label)}</SectionLink>
+          </MenuLinkItem>
+        ))}
+      </MenuContent>
+    </MenuRoot>
   );
 }

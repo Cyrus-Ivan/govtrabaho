@@ -14,7 +14,7 @@ import signature from './fil/signature';
 const fil: Messages = {
   app: {
     name: 'GovTrabaho',
-    tagline: 'Libreng gawaan ng PDS at WES',
+    tagline: 'Pinadadali ang pag-apply sa trabaho sa gobyerno',
     skipToContent: 'Lumaktaw sa pangunahing nilalaman',
   },
   strip: {
@@ -23,7 +23,10 @@ const fil: Messages = {
   },
   nav: {
     home: 'Home',
-    builder: 'Gawaan ng PDS',
+    site: 'Site',
+    builder: 'PDS & WES Builder',
+    backHome: 'Bumalik sa home',
+    help: 'Tulong',
     privacy: 'Privacy',
     about: 'Tungkol',
     menu: 'Menu',
@@ -112,6 +115,7 @@ const fil: Messages = {
     unsavedFile: 'Hindi pa naka-save sa file',
   },
   settings: {
+    menu: 'Settings',
     language: 'Wika',
     theme: 'Tema',
     themeSystem: 'Sistema',
@@ -125,31 +129,40 @@ const fil: Messages = {
     superseded: 'Luma',
   },
   landing: {
-    title: 'Sagutan ang iyong PDS sa ilang minuto. Libre.',
-    lead: 'Sagutan ang Personal Data Sheet (CS Form No. 212) at Work Experience Sheet gamit ang gabay na form, at i-download ito sa opisyal na layout. Walang sign-up. Hindi umaalis sa iyong device ang iyong datos.',
-    start: 'Simulan ang aking PDS',
-    continue: 'Ituloy kung saan ka huminto',
+    title: 'Mag-apply sa trabaho sa gobyerno nang mas madali',
+    lead: 'Libreng tools para sa mga Pilipinong aplikante. Magsimula sa Personal Data Sheet: sagutan ito nang isang beses, itabi, at i-update sa bawat aplikasyon. Walang sign-up, at nasa browser mo lang ang iyong datos.',
+    openBuilder: 'Buksan ang PDS Builder',
     continueNamed: 'Ituloy: {{name}}',
-    open: 'Magbukas ng naka-save na file',
-    valuesTitle: 'Bakit GovTrabaho',
+    featuresTitle: 'PDS & WES Builder',
+    featuresLead: 'Gawing madali ang iyong Personal Data Sheet.',
+    easy: 'Madaling sagutan',
+    easyBody:
+      'Hindi kailangan ng Excel. Sagutin ang mga simpleng tanong sa phone o computer, at ang GovTrabaho na ang magpupuno ng form.',
     free: 'Libre, palagi',
-    freeBody:
-      'Walang bayad, walang sign-up, walang watermark. Open source ang code sa ilalim ng MIT license.',
+    freeBody: 'Walang bayad, walang sign-up, walang ads. Open source sa ilalim ng MIT license.',
     private: 'Pribado mula umpisa',
-    privateBody:
-      'Sa browser mo nangyayari ang lahat. Wala kaming database, kaya hindi namin nakikita ang iyong PDS.',
-    versions: 'Anumang bersyon, anumang format',
-    versionsBody:
-      'Revised 2026, 2025 o 2017, i-export bilang PDF, Excel o Word sa opisyal na layout.',
-    mobile: 'Gumagana sa iyong phone',
-    mobileBody:
-      'Ginawa para sa phone, tablet at computer. Ituloy anumang oras gamit ang sarili mong save file.',
-    versionTitle: 'Aling bersyon ang dapat kong gamitin?',
-    versionBody:
-      'Ang Revised 2026 ang kasalukuyang form (CSC MC No. 05, s. 2026). May ilang ahensya na humihingi pa ng lumang bersyon. Laging sundin ang job posting.',
-    savingTitle: 'Paano gumagana ang pag-save',
-    savingBody:
-      'Awtomatikong naka-save ang iyong trabaho sa browser na ito. Para ituloy sa ibang device o magkaroon ng ligtas na kopya, gamitin ang File → I-save para magtabi ng .govtrabaho file, at buksan ito rito anumang oras, parang dokumento.',
+    privateBody: 'Walang account, walang database. Hindi umaalis sa browser mo ang iyong PDS.',
+    howTitle: 'Paano gamitin',
+    how1: 'Magsimula o magbukas ng dokumento',
+    how1Body:
+      'Buksan ang PDS Builder at magsimula ng blangkong PDS sa bersyong kailangan mo, o buksan ang .govtrabaho file na na-save mo dati.',
+    how2: 'Sagutan sa sarili mong oras',
+    how2Body:
+      'Puntahan ang mga bahagi sa anumang pagkakasunod. Awtomatikong naka-save ang trabaho mo sa browser na ito.',
+    how3: 'Magtabi ng kopya',
+    how3Body:
+      'Gamitin ang File → I-save para magtabi ng .govtrabaho file. Buksan ito rito anumang oras, sa anumang device, parang dokumento.',
+    helpTitle: 'Tulong',
+    helpLead: 'Mga sagot sa mga madalas itanong.',
+    moreHelp: 'Tingnan ang lahat ng paksa ng tulong',
+    privacyTitle: 'Sa iyo lang ang iyong datos',
+    privacyBody:
+      'Walang account at walang database ang GovTrabaho. Nananatili sa browser mo at sa mga file na pinili mong i-save ang tina-type mo. Binibilang namin ang pagbisita gamit ang analytics na walang cookies, na hindi nakikita ang tina-type mo.',
+    privacyLink: 'Basahin ang privacy statement',
+    aboutTitle: 'Tungkol sa GovTrabaho',
+    aboutBody:
+      'Ang GovTrabaho ay libre at open-source na proyekto na nagpapadali sa mga Pilipino na mag-apply sa trabaho sa gobyerno. Independyente ito at hindi kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno.',
+    aboutLink: 'Alamin pa ang tungkol sa GovTrabaho',
   },
   wizard: {
     stepOf: 'Hakbang {{current}} sa {{total}}',
@@ -294,10 +307,139 @@ const fil: Messages = {
     deleteConfirm: 'Burahin ang lahat ng PDS sa browser na ito? Hindi na ito maibabalik.',
     deleted: 'Nabura na ang lahat ng datos sa browser na ito.',
   },
+  help: {
+    title: 'Tulong',
+    lead: 'Mga sagot sa mga karaniwang tanong tungkol sa GovTrabaho at sa PDS & WES Builder.',
+    groups: {
+      start: 'Pagsisimula',
+      filling: 'Pagsagot ng iyong PDS',
+      saving: 'Pag-save at mga file',
+      privacy: 'Privacy',
+      other: 'Iba pang tanong',
+    },
+    faq: {
+      whatPds: {
+        q: 'Ano ang PDS?',
+        a: 'Ang Personal Data Sheet (CS Form No. 212) ay ang form na hinihingi ng Civil Service Commission sa bawat nag-a-apply sa trabaho sa gobyerno. Nakalagay rito ang iyong personal na impormasyon, pamilya, edukasyon, eligibility, karanasan sa trabaho, mga training at references.',
+      },
+      account: {
+        q: 'Kailangan ko ba ng account?',
+        a: 'Hindi. Walang sign-up at walang login. Buksan ang PDS & WES Builder at magsimula.',
+      },
+      free: {
+        q: 'Libre ba ang GovTrabaho?',
+        a: 'Oo, buong-buo. Walang bayad, walang ads at walang watermark. Open source ang code sa ilalim ng MIT license.',
+      },
+      phone: {
+        q: 'Magagamit ko ba ito sa phone?',
+        a: 'Oo. Gumagana ang GovTrabaho sa phone, tablet at computer. Sa phone, lumipat sa pagitan ng form at preview gamit ang mga tab sa itaas.',
+      },
+      version: {
+        q: 'Aling bersyon ang dapat kong gamitin?',
+        a: 'Ang Revised 2026 ang kasalukuyang form (CSC MC No. 05, s. 2026). May ilang ahensya na humihingi pa ng lumang bersyon. Laging sundin ang job posting.',
+      },
+      order: {
+        q: 'Kailangan ko bang sagutan ang mga bahagi nang sunod-sunod?',
+        a: 'Hindi. Buksan ang listahan ng mga bahagi at pumunta sa kahit anong bahagi. Makikita sa bawat bahagi kung gaano na karami ang tapos.',
+      },
+      na: {
+        q: 'Paano kung hindi angkop sa akin ang isang tanong?',
+        a: 'Markahan ito bilang hindi angkop kung pinapayagan ng form. Ipi-print ng GovTrabaho ang “N/A” sa lugar nito, ayon sa tagubilin ng form.',
+      },
+      switchVersion: {
+        q: 'Ano ang mangyayari sa mga sagot ko kapag nagpalit ako ng bersyon?',
+        a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit ng bersyon mula sa preview ng form.',
+      },
+      photo: {
+        q: 'Anong litrato ang dapat kong gamitin?',
+        a: 'Isang bagong passport-size na ID photo, ayon sa hinihingi ng form. Kumuha gamit ang camera o mag-upload, at i-crop sa hugis na passport-size.',
+      },
+      saving: {
+        q: 'Saan naka-save ang trabaho ko?',
+        a: 'Sa browser na ito lang, at sa anumang .govtrabaho file na i-save mo. Walang ina-upload. Nakalista sa PDS & WES Builder ang bawat dokumentong nasa browser na ito.',
+      },
+      device: {
+        q: 'Paano ko itutuloy sa ibang device?',
+        a: 'Mag-save ng .govtrabaho file (File → I-save), ilipat ito sa kabilang device (halimbawa sa Drive, Messenger, o USB drive), at buksan ito sa PDS & WES Builder o i-drag sa pahina.',
+      },
+      saveAs: {
+        q: 'Ano ang pagkakaiba ng I-save at I-save bilang?',
+        a: 'Isinusulat ng I-save ang huling file na na-save o binuksan mo. Sa Chrome o Edge sa computer, ina-update nito ang mismong file na iyon. Sa ibang browser, binubuksan nito ang Save dialog. Sa I-save bilang, laging puwedeng pumili ng bagong pangalan, lokasyon o passphrase.',
+      },
+      conflict: {
+        q: 'Bakit ako tinatanong kung aling bersyon ang itatabi kapag nagbukas ako ng file?',
+        a: 'May mas bagong pagbabago sa browser na ito kaysa sa file na binuksan mo. Gamitin ang file, panatilihin ang bersyon sa browser na ito, o buksan ang file bilang hiwalay na kopya para maitabi ang dalawa.',
+      },
+      multiple: {
+        q: 'Puwede ba akong magtabi ng higit sa isang PDS?',
+        a: 'Oo. Nakalista sa PDS & WES Builder ang bawat dokumento sa browser na ito. Gamitin ang Gumawa ng kopya para iangkop ang PDS sa ibang aplikasyon.',
+      },
+      remove: {
+        q: 'Paano ko buburahin ang isang PDS?',
+        a: 'Sa PDS & WES Builder, buksan ang menu ng dokumento (⋮) at piliin ang Alisin sa browser na ito. Para burahin ang lahat nang sabay, gamitin ang button sa pahina ng privacy statement. Hindi apektado ang mga file na na-save mo.',
+      },
+      clear: {
+        q: 'Ano ang mangyayari kapag binura ko ang data ng browser?',
+        a: 'Mabubura rin ang mga dokumentong nasa browser. Mag-save ng .govtrabaho file para may kopyang hindi nakadepende sa browser.',
+      },
+      passphrase: {
+        q: 'Paano kung makalimutan ko ang passphrase ng file?',
+        a: 'Hindi mabubuksan ang protektadong file nang walang passphrase, at walang paraan para i-reset ito. Itago ito sa ligtas na lugar.',
+      },
+      see: {
+        q: 'Nakikita ba ng GovTrabaho ang tina-type ko?',
+        a: 'Hindi. Walang server na tumatanggap ng iyong datos. Nananatili ang lahat sa browser mo at sa mga file na pinili mong i-save.',
+      },
+      analytics: {
+        q: 'Sinusubaybayan ba ninyo ako?',
+        a: 'Binibilang namin ang mga pagbisita gamit ang Cloudflare Web Analytics, na walang cookies at hindi ka kinikilala. Naka-off ito kapag nagpapadala ang browser mo ng Do Not Track o Global Privacy Control.',
+      },
+      official: {
+        q: 'Opisyal ba ang GovTrabaho?',
+        a: 'Hindi. Independyenteng proyekto ito, hindi kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno. Laging alamin kung ano ang hinihingi ng job posting.',
+      },
+      problem: {
+        q: 'May hindi gumagana. Ano ang dapat kong gawin?',
+        a: 'I-refresh muna ang pahina. Naiitabi ang trabaho mo sa browser na ito. Kung hindi pa rin maayos, i-report ito sa GitHub (tingnan ang pahinang Tungkol).',
+      },
+    },
+  },
   about: {
     title: 'Tungkol sa GovTrabaho',
-    body: 'Ang GovTrabaho ay libre at open-source na tool na tumutulong sa mga Pilipino na sagutan ang Personal Data Sheet (CS Form No. 212) at Work Experience Sheet na kailangan sa trabaho sa gobyerno. Sinusuportahan nito ang Revised 2026, 2025 at 2017.',
-    contribute: 'Malugod na tinatanggap ang mga kontribusyon sa GitHub.',
+    lead: 'Ang GovTrabaho ay libre at open-source na proyekto na nagpapadali sa mga Pilipino na mag-apply sa trabaho sa gobyerno.',
+    whyTitle: 'Bakit GovTrabaho',
+    whyBody:
+      'Ang pag-apply sa ahensya ng gobyerno ay nangangahulugan ng paulit-ulit na pagsagot sa mahahabang form, madalas sulat-kamay o sa spreadsheet na mahirap gamitin sa phone. Ginagawa itong may gabay at madaling gamitin sa phone ng GovTrabaho, itinatabi ang iyong mga sagot para magamit ulit, at hindi ka kailanman hinihingan ng personal na datos.',
+    todayTitle: 'Ang ginagawa nito ngayon',
+    todayBody:
+      'Ginagabayan ka ng PDS & WES Builder sa bawat bahagi ng Personal Data Sheet (CS Form No. 212) sa Revised 2026, 2025 at 2017, may live preview ng opisyal na layout, ID photo at e-signature, awtomatikong pag-save sa browser, at mga .govtrabaho save file na mabubuksan kahit saan.',
+    privacyTitle: 'Pribado mula umpisa',
+    privacyBody:
+      'Walang account at walang database ang GovTrabaho. Nananatili sa browser mo at sa mga file na pinili mong i-save ang tina-type mo.',
+    openTitle: 'Libre at open source',
+    openBody:
+      'Libreng gamitin ang GovTrabaho, walang bayad, ads o watermark. Pampubliko ang source code nito sa ilalim ng MIT license, kaya kahit sino ay puwedeng tumingin kung paano ito gumagana, gamitin ito, o pagandahin ito.',
+    sourceLink: 'Source code sa GitHub',
+    contributeTitle: 'Tumulong',
+    contributeBody:
+      'Malugod na tinatanggap ang lahat ng gustong tumulong: mag-report ng problema, magmungkahi ng pagpapabuti, pagandahin ang salin sa Filipino, o magpadala ng code. Sumusunod sa contributing guide ang mga kontribusyon ng code.',
+    issuesLink: 'Mag-report ng problema o magmungkahi ng ideya',
+    contributingLink: 'Basahin ang contributing guide',
+    securityTitle: 'Mag-report ng isyu sa seguridad',
+    securityBody:
+      'Kung may makita kang problema sa seguridad o privacy, i-report ito nang pribado sa halip na magbukas ng pampublikong isyu.',
+    securityLink: 'Paano mag-report ng isyu sa seguridad',
+    builtTitle: 'Paano ito ginawa',
+    builtBody:
+      'Ang GovTrabaho ay web app na buong tumatakbo sa iyong browser, ginawa gamit ang React at TypeScript. Batay ang disenyo nito sa Kapwa design system ng BetterGov.ph. Naka-host ito sa Cloudflare.',
+    designLink: 'Kapwa design system',
+    makerTitle: 'Sino ang gumagawa ng GovTrabaho',
+    makerBody:
+      'Ginawa at pinapanatili ang GovTrabaho ni Cyrus Ivan H. Cruz, sa tulong ng mga contributor.',
+    independentTitle: 'Independyenteng proyekto',
+    independentBody:
+      'Hindi kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno ang GovTrabaho. Inilalathala ng CSC ang mga opisyal na form.',
+    officialLink: 'Opisyal na CSC forms',
   },
   notFound: {
     title: 'Hindi makita ang pahina',
