@@ -1,15 +1,15 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { LogoMark } from '@/components/ui/Logo';
-import { EditorOverflowMenu, FileMenu, SettingsTextMenu } from './AppBarMenus';
+import { EditorOverflowMenu, FileMenu, SettingsTextMenu, VersionTextMenu } from './AppBarMenus';
 import { DocTitle } from './DocTitle';
 import { FileStatus } from './FileStatus';
 
 /**
  * Editor header, laid out like an online document editor: the logo (back to all documents), the
- * document name with the File and Settings menus under it, and whether the work is in a file.
- *  - < 768px: logo, name, file status, and one overflow menu with File and Settings
- *  - ≥ 768px: File and Settings appear under the name
+ * document name with the File, Version and Settings menus under it, and whether the work is in a file.
+ *  - < 768px: logo, name, file status, and one overflow menu with File, Version and Settings
+ *  - ≥ 768px: File, Version and Settings appear under the name
  */
 /** `bare`: no document is open (e.g. not found), so only the logo is shown. */
 export function EditorHeader({ bare = false }: { bare?: boolean }) {
@@ -31,6 +31,7 @@ export function EditorHeader({ bare = false }: { bare?: boolean }) {
               <DocTitle />
               <nav aria-label={t('doc.menus')} className="hidden items-center md:flex">
                 <FileMenu />
+                <VersionTextMenu />
                 <SettingsTextMenu />
               </nav>
             </div>

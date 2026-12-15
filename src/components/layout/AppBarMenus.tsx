@@ -8,6 +8,9 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/Menu';
+import { VersionItems } from '@/features/wizard/VersionMenu';
+import { useSession } from '@/stores/session';
+import { VERSION_INFO } from '@/forms/versions';
 import { FileMenuItems } from './FileMenuItems';
 import { SettingsItems } from './SettingsItems';
 import { appBarIconButton, docMenuTrigger } from './appBarStyles';
@@ -27,6 +30,27 @@ export function FileMenu() {
       <MenuTrigger className={docMenuTrigger}>{t('file.menu')}</MenuTrigger>
       <MenuContent align="start">
         <FileMenuItems />
+      </MenuContent>
+    </MenuRoot>
+  );
+}
+
+/** Editor: the "Version" text menu (PDS form version), between File and Settings. */
+export function VersionTextMenu() {
+  const { t } = useTranslation();
+  const version = useSession((s) => s.profile?.meta.pdsVersion);
+  return (
+    <MenuRoot>
+      <MenuTrigger
+        className={docMenuTrigger}
+        aria-label={
+          version ? `${t('version.menu')}: ${VERSION_INFO[version].title}` : t('version.menu')
+        }
+      >
+        {t('version.menu')}
+      </MenuTrigger>
+      <MenuContent align="start" className="w-72">
+        <VersionItems />
       </MenuContent>
     </MenuRoot>
   );
@@ -60,7 +84,7 @@ export function SettingsIconMenu() {
   );
 }
 
-/** Editor on phones: File and Settings in one overflow menu. */
+/** Editor on phones: File, Version and Settings in one overflow menu. */
 export function EditorOverflowMenu() {
   const { t } = useTranslation();
   return (
@@ -71,6 +95,9 @@ export function EditorOverflowMenu() {
       <MenuContent align="end">
         <MenuLabel>{t('file.menu')}</MenuLabel>
         <FileMenuItems />
+        <MenuSeparator />
+        <MenuLabel>{t('version.menu')}</MenuLabel>
+        <VersionItems showLabel={false} />
         <MenuSeparator />
         <MenuLabel>{t('settings.menu')}</MenuLabel>
         <SettingsItems />

@@ -124,6 +124,7 @@ const en = {
     current: 'Current',
     transition: 'Transition',
     superseded: 'Older',
+    menu: 'Version',
   },
   landing: {
     title: 'Apply for government jobs with less hassle',
@@ -380,7 +381,7 @@ const en = {
       },
       switchVersion: {
         q: 'What happens to my answers if I switch versions?',
-        a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch the version from the form preview.',
+        a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch it from the Version menu at the top of the editor.',
       },
       photo: {
         q: 'What photo should I use?',

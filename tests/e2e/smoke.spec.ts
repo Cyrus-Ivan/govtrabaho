@@ -6,8 +6,8 @@ import {
   test,
   startBlankPds,
   editorUrl,
-  openPreview,
-  closePreview,
+  switchVersion,
+  viewportWidth,
 } from './fixtures';
 
 test('landing page renders, fits the screen, and is accessible', async ({ page }) => {
@@ -97,19 +97,15 @@ test('switch the PDS version without losing data', async ({ page }) => {
   await startBlankPds(page);
   await page.getByLabel('Surname').fill('Santos');
 
-  // The version switcher lives with the preview.
-  await openPreview(page);
-  await page
-    .getByRole('button', { name: /Form version/ })
-    .filter({ visible: true })
-    .click();
-  await page.getByRole('menuitemradio', { name: /Revised 2017/ }).click();
-  await expect(
-    page
-      .getByRole('button', { name: /Form version: CS Form No\. 212, Revised 2017/ })
-      .filter({ visible: true }),
-  ).toBeVisible();
-  await closePreview(page);
+  // The Version menu sits in the editor header, between File and Settings.
+  await switchVersion(page, /Revised 2017/);
+  if (viewportWidth(page) >= 768) {
+    const menus = page.getByRole('navigation', { name: 'Document menus' }).getByRole('button');
+    await expect(menus).toHaveText(['File', 'Version', 'Settings']);
+    await expect(
+      page.getByRole('button', { name: /^Version: CS Form No\. 212, Revised 2017/ }),
+    ).toBeVisible();
+  }
   await expect(page.getByLabel('Surname')).toHaveValue('Santos');
 });
 

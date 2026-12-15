@@ -109,15 +109,11 @@ export async function startAt(page: Page, stepsForward = 0) {
     await page.getByRole('button', { name: 'Save & continue' }).click();
 }
 
-/** Switch the PDS version from the switcher that sits with the form preview. */
+/** Switch the PDS version from the editor header (the overflow menu below 768 px). */
 export async function switchVersion(page: Page, version: RegExp) {
-  await openPreview(page);
-  await page
-    .getByRole('button', { name: /Form version/ })
-    .filter({ visible: true })
-    .click();
+  if (viewportWidth(page) < 768) await page.getByRole('button', { name: 'Menu' }).click();
+  else await page.getByRole('button', { name: /^Version/ }).click();
   await page.getByRole('menuitemradio', { name: version }).click();
-  await closePreview(page);
 }
 
 /**

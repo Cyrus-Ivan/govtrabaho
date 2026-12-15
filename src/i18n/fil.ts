@@ -127,6 +127,7 @@ const fil: Messages = {
     current: 'Kasalukuyan',
     transition: 'Transisyon',
     superseded: 'Luma',
+    menu: 'Bersyon',
   },
   landing: {
     title: 'Mag-apply sa trabaho sa gobyerno nang mas madali',
@@ -384,7 +385,7 @@ const fil: Messages = {
       },
       switchVersion: {
         q: 'Ano ang mangyayari sa mga sagot ko kapag nagpalit ako ng bersyon?',
-        a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit ng bersyon mula sa preview ng form.',
+        a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit nito mula sa Bersyon na menu sa itaas ng editor.',
       },
       photo: {
         q: 'Anong litrato ang dapat kong gamitin?',

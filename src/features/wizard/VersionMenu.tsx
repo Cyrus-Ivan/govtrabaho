@@ -1,15 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { ChevronDown } from 'lucide-react';
 import { PDS_VERSIONS, VERSION_INFO, type PdsVersionId } from '@/forms/versions';
 import { useSession } from '@/stores/session';
-import {
-  MenuContent,
-  MenuLabel,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuRoot,
-  MenuTrigger,
-} from '@/components/ui/Menu';
+import { MenuLabel, MenuRadioGroup, MenuRadioItem } from '@/components/ui/Menu';
 
 const statusTone = {
   current:
@@ -18,46 +10,39 @@ const statusTone = {
   superseded: 'bg-hover text-support',
 } as const;
 
-/** PDS version switcher, shown with the preview. Switching never loses data (plan FR-2.2). */
-export function VersionMenu() {
+/**
+ * PDS version choices, shared by the header's Version menu and the phone overflow menu.
+ * Switching never loses data (plan FR-2.2).
+ */
+export function VersionItems({ showLabel = true }: { showLabel?: boolean }) {
   const { t } = useTranslation();
   const version = useSession((s) => s.profile?.meta.pdsVersion);
   const setVersion = useSession((s) => s.setPdsVersion);
   if (!version) return null;
-  const info = VERSION_INFO[version];
 
   return (
-    <MenuRoot>
-      <MenuTrigger
-        className="border-line-strong bg-surface hover:bg-hover inline-flex min-h-9 items-center gap-1 rounded-lg border px-2 text-sm font-semibold"
-        aria-label={`${t('settings.formVersion')}: ${info.title}`}
-      >
-        PDS {info.shortLabel}
-        <ChevronDown className="text-support size-4" aria-hidden />
-      </MenuTrigger>
-      <MenuContent align="end" className="w-72">
-        <MenuLabel>{t('settings.formVersion')}</MenuLabel>
-        <MenuRadioGroup value={version} onValueChange={(v) => setVersion(v as PdsVersionId)}>
-          {PDS_VERSIONS.map((id) => {
-            const v = VERSION_INFO[id];
-            return (
-              <MenuRadioItem key={id} value={id} className="min-h-14 items-start py-2">
-                <span className="flex flex-col gap-0.5">
-                  <span className="flex items-center gap-2 font-semibold">
-                    {v.title.replace('CS Form No. 212, ', '')}
-                    <span
-                      className={`rounded px-1.5 py-0.5 text-[0.7rem] font-semibold ${statusTone[v.status]}`}
-                    >
-                      {t(`version.${v.status}`)}
-                    </span>
+    <>
+      {showLabel && <MenuLabel>{t('settings.formVersion')}</MenuLabel>}
+      <MenuRadioGroup value={version} onValueChange={(v) => setVersion(v as PdsVersionId)}>
+        {PDS_VERSIONS.map((id) => {
+          const v = VERSION_INFO[id];
+          return (
+            <MenuRadioItem key={id} value={id} className="min-h-14 items-start py-2">
+              <span className="flex flex-col gap-0.5">
+                <span className="flex items-center gap-2 font-semibold">
+                  {v.title.replace('CS Form No. 212, ', '')}
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[0.7rem] font-semibold ${statusTone[v.status]}`}
+                  >
+                    {t(`version.${v.status}`)}
                   </span>
-                  <span className="text-support text-xs">{v.legalBasis}</span>
                 </span>
-              </MenuRadioItem>
-            );
-          })}
-        </MenuRadioGroup>
-      </MenuContent>
-    </MenuRoot>
+                <span className="text-support text-xs">{v.legalBasis}</span>
+              </span>
+            </MenuRadioItem>
+          );
+        })}
+      </MenuRadioGroup>
+    </>
   );
 }
