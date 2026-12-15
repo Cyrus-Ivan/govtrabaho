@@ -209,3 +209,54 @@ test('a gentle reminder appears after a few minutes of unsaved changes', async (
   await banner.getByRole('button', { name: 'Dismiss' }).click();
   await expect(banner).toHaveCount(0);
 });
+
+test('the document name is the file name, for .govtrabaho files and PDFs', async ({ page }) => {
+  await startPds(page, 'Dela Cruz');
+  const title = page.getByRole('textbox', { name: 'Document name' });
+  await title.fill('PDS for DOH');
+  await title.press('Enter');
+  await expect(page.getByRole('status').first()).toContainText('Saved in this browser');
+
+  const saved = await saveFile(page);
+  expect(saved.name).toBe('PDS for DOH.govtrabaho');
+  expect(JSON.parse(saved.content).profile.meta.label).toBe('PDS for DOH');
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/Saved in PDS for DOH/);
+
+  // Saving under another name renames the document.
+  await page.getByTestId('file-status').click();
+  const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
+  await expect(dialog.getByLabel('File name')).toHaveValue('PDS for DOH.govtrabaho');
+  await dialog.getByLabel('File name').fill('PDS for DOH v2.govtrabaho');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: 'Download file' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('PDS for DOH v2.govtrabaho');
+  await expect(title).toHaveValue('PDS for DOH v2');
+  await expect(page.getByTestId('file-status')).toHaveAccessibleName(/Saved in PDS for DOH v2/);
+
+  await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: /Form preview/ })
+    .getByRole('button', { name: 'Export' })
+    .click();
+  await page.getByRole('menuitem', { name: 'PDF document (.pdf)' }).click();
+  const pdf = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export anyway' }).click();
+  expect((await pdf).suggestedFilename()).toBe('PDS for DOH v2.pdf');
+});
+
+test('opening a file names the document after it', async ({ page, browser }) => {
+  await startPds(page, 'Garcia');
+  const file = await saveFile(page);
+  expect(file.name).toBe('PDS_GARCIA.govtrabaho');
+
+  const { context: other, page: otherPage } = await otherDevice(browser);
+  await openFile(otherPage, { name: 'My PDS v2.govtrabaho', content: file.content });
+  await expect(otherPage.getByLabel('Surname')).toHaveValue('Garcia');
+  await expect(otherPage.getByRole('textbox', { name: 'Document name' })).toHaveValue('My PDS v2');
+  await expect(otherPage.getByTestId('file-status')).toHaveAccessibleName(
+    /Saved in My PDS v2\.govtrabaho/,
+  );
+  await other.close();
+});

@@ -12,7 +12,7 @@ import {
   asDownloadFile,
   canShareFile,
   ensureExtension,
-  suggestFileName,
+  fileBaseName,
   supportsFileSystemAccess,
 } from '@/session/fileSystem';
 
@@ -45,11 +45,8 @@ function SaveDialog() {
   const close = useFileUi((s) => s.close);
   const profile = useSession((s) => s.profile);
   const file = useSession((s) => s.file);
-  const [name, setName] = useState(
-    () =>
-      file?.name ??
-      suggestFileName(profile?.personal.name.surname ?? '', profile?.personal.name.firstName ?? ''),
-  );
+  // The document name is the file name.
+  const [name, setName] = useState(() => (profile ? ensureExtension(fileBaseName(profile)) : ''));
   const [protect, setProtect] = useState(file?.encrypted ?? false);
   const [pass, setPass] = useState('');
   const [confirm, setConfirm] = useState('');

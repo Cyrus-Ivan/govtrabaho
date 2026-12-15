@@ -1,3 +1,4 @@
+import type { Profile } from '@/model/profile';
 import { FILE_EXTENSION, FILE_MIME } from './format';
 
 /**
@@ -141,4 +142,25 @@ export function suggestFileName(surname: string, firstName: string): string {
 export function ensureExtension(name: string): string {
   const trimmed = name.trim().replace(/[\\/:*?"<>|]+/g, '-') || 'PDS';
   return trimmed.toLowerCase().endsWith(FILE_EXTENSION) ? trimmed : `${trimmed}${FILE_EXTENSION}`;
+}
+
+/** A file name without the `.govtrabaho` extension ("My PDS.govtrabaho" → "My PDS"). */
+export function stripExtension(name: string): string {
+  return name.toLowerCase().endsWith(FILE_EXTENSION) ? name.slice(0, -FILE_EXTENSION.length) : name;
+}
+
+/**
+ * File name (without extension) for a document: its name when it has one, so the document name is
+ * the file name; otherwise the applicant's name ("PDS_DELA-CRUZ_Juan").
+ */
+export function fileBaseName(profile: Pick<Profile, 'meta' | 'personal'>): string {
+  const label = profile.meta.label
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/\s+/g, ' ')
+    .replace(/[. ]+$/, '');
+  if (label) return label;
+  return stripExtension(
+    suggestFileName(profile.personal.name.surname, profile.personal.name.firstName),
+  );
 }

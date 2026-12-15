@@ -7,7 +7,7 @@ import type { RenderModel } from '@/forms/render/model';
 import { VERSION_INFO } from '@/forms/versions';
 import { canvasToBlob } from '@/lib/images';
 import type { Profile } from '@/model/profile';
-import { downloadFile, suggestFileName } from '@/session/fileSystem';
+import { downloadFile, fileBaseName, suggestFileName } from '@/session/fileSystem';
 import { writePdf, type FontFiles, type PdfImage } from './writePdf';
 
 /**
@@ -52,8 +52,12 @@ async function toPdfImage(blob: Blob): Promise<PdfImage> {
   return { type: 'png', bytes: new Uint8Array(await png.arrayBuffer()) };
 }
 
-/** "PDS-2026_DELA-CRUZ_Juan.pdf" (plan FR-5.2). */
+/**
+ * The document's name when it has one ("PDS for DOH.pdf"); otherwise the applicant's name with the
+ * form version, "PDS-2026_DELA-CRUZ_Juan.pdf" (plan FR-5.2).
+ */
 export function pdfFileName(profile: Profile): string {
+  if (profile.meta.label.trim()) return `${fileBaseName(profile)}.pdf`;
   const base = suggestFileName(profile.personal.name.surname, profile.personal.name.firstName);
   const year = VERSION_INFO[profile.meta.pdsVersion].shortLabel;
   return base.replace(/^PDS/, `PDS-${year}`).replace(/\.[^.]+$/, '.pdf');

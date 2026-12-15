@@ -22,9 +22,11 @@ import { assetsForFile, assetsToBlobs } from './assets';
 import {
   asDownloadFile,
   downloadFile,
+  fileBaseName,
   pickFileToOpen,
   pickSaveLocation,
   shareFile,
+  stripExtension,
   supportsFileSystemAccess,
   writeToHandle,
 } from './fileSystem';
@@ -77,7 +79,14 @@ export async function save(): Promise<void> {
   await session.flush();
   const record = await getFileRecord(profile.id);
   const passphrase = passphrases.get(profile.id);
-  if (!record?.handle || !supportsFileSystemAccess() || (record.encrypted && !passphrase)) {
+  // Renamed since the last save: ask, so the file gets the new name instead of keeping the old one.
+  const renamed = !!record && stripExtension(record.name) !== fileBaseName(profile);
+  if (
+    !record?.handle ||
+    renamed ||
+    !supportsFileSystemAccess() ||
+    (record.encrypted && !passphrase)
+  ) {
     openSaveDialog();
     return;
   }
@@ -106,8 +115,21 @@ export async function saveAs(options: {
   passphrase?: string;
   method: SaveMethod;
 }): Promise<boolean> {
+  if (!useSession.getState().profile) return false;
+  let name = options.name;
+  let handle: FileSystemFileHandle | undefined;
+  // Pick the location first (while the click still counts as a user gesture): the final name is
+  // only known once the user has chosen it.
+  if (options.method === 'picker') {
+    const picked = await pickSaveLocation(options.name);
+    if (!picked) return false;
+    handle = picked;
+    name = picked.name;
+  }
+  // The document name is the file name: saving under a new name renames the document.
+  nameAfterFile(name);
+
   const session = useSession.getState();
-  if (!session.profile) return false;
   await session.flush();
   const profile = useSession.getState().profile!;
   const blob = await encodeFile(profile, await assetsForFile(profile.id), {
@@ -115,14 +137,8 @@ export async function saveAs(options: {
   });
   const encrypted = !!options.passphrase;
 
-  let name = options.name;
-  let handle: FileSystemFileHandle | undefined;
-  if (options.method === 'picker') {
-    const picked = await pickSaveLocation(options.name);
-    if (!picked) return false;
-    await writeToHandle(picked, blob);
-    handle = picked;
-    name = picked.name;
+  if (handle) {
+    await writeToHandle(handle, blob);
   } else if (options.method === 'share') {
     if (!(await shareFile(asDownloadFile(blob, name)))) return false;
   } else {
@@ -133,6 +149,22 @@ export async function saveAs(options: {
   else passphrases.delete(profile.id);
   await recordSaved(profile, name, encrypted, handle);
   return true;
+}
+
+/** True when the document is already named after this file. */
+function isNamedAfter(profile: Profile, fileBase: string): boolean {
+  return !!profile.meta.label.trim() && fileBaseName(profile) === fileBase;
+}
+
+/**
+ * Name the active document after the file it was saved to. From then on the document name and the
+ * file name are the same, so renaming one renames the other.
+ */
+function nameAfterFile(fileName: string): void {
+  const session = useSession.getState();
+  const profile = session.profile;
+  const base = stripExtension(fileName).trim();
+  if (profile && base && !isNamedAfter(profile, base)) session.setLabel(base);
 }
 
 // ── Open ─────────────────────────────────────────────────────────────────────
@@ -191,6 +223,10 @@ export async function openBlob(
       choice = answer;
       ui.setBusy(true);
     }
+
+    // The document takes the file's name (kept as a name, not as an edit: updatedAt stays).
+    const fileBase = stripExtension(name).trim();
+    if (fileBase && !isNamedAfter(incoming, fileBase)) incoming.meta.label = fileBase;
 
     const fileState: FileState = {
       name,
