@@ -54,7 +54,8 @@ Old files must always open:
 
 1. Branch from **`staging`** (the default branch) with a prefix: `feature/`, `fix/`, `docs/` or `chore/`.
 2. Keep PRs focused. Include tests for behaviour changes. Run `npm run verify` before opening the PR.
-3. Open the pull request **into `staging`**. The quick CI tier must pass, and we squash-merge it.
+3. Open the pull request **into `staging`**. The quick CI tier must pass. It is merged with **Rebase and merge**,
+   so every commit is kept: make one commit per piece of work, never several pieces of work in one commit.
 4. `main` is production. Only release pull requests from `staging` (and hotfixes) go there.
 
 CI runs on pull requests only: into `staging`, the quick tier (checks plus e2e on a phone and a desktop
