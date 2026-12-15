@@ -8,16 +8,25 @@ Enter your data once with a guided, mobile-friendly form, then export the offici
 
 > GovTrabaho is an independent project. It is **not affiliated with or endorsed by the Civil Service Commission** or any government agency. Always check which form version your target agency requires.
 
+## How the app is organised
+
+GovTrabaho is growing from a single PDS builder into a set of tools for applying to government jobs. The flow is modelled on online document editors:
+
+1. **`/`: the landing page.** Full-screen sections that snap into place: the hero, the PDS & WES Builder, how it works, help, privacy, and about. The header links scroll to them. Separate pages hold the full help (`/help`), privacy statement (`/privacy`) and about (`/about`), each with a link back.
+2. **`/pds`: the PDS & WES Builder's documents page.** Start a new PDS, open a `.govtrabaho` file, or search, rename, copy, download and remove the documents kept in this browser.
+3. **`/pds/d/<id>/<section>`: the editor.** Its header has the logo (back to all documents), the editable document name, the **File** and **Settings** menus, and whether the work is saved to a file. Changes are always saved in the browser automatically. The form version switcher sits with the preview.
+
 ## Status
 
-**Phases 1–2 are done.** The responsive app shell, wizard navigation, version switching, automatic saving to the device, `.govtrabaho` save files (open and continue anywhere), English/Filipino, dark mode, and the privacy page are in place. Form sections and exports are coming next.
+**Phases 1–2 are done.** The responsive app shell, wizard navigation, version switching, automatic saving in the browser, `.govtrabaho` save files (open and continue anywhere), English/Filipino, dark mode, and the privacy page are in place. Form sections and exports are coming next.
 
 | Feature                                                            | Status  |
 | ------------------------------------------------------------------ | ------- |
 | Responsive app shell (phone → desktop), EN/FIL, light/dark         | ✅      |
 | Wizard navigation, version switch (2026/2025/2017)                 | ✅      |
-| Autosave to this device (IndexedDB)                                | ✅      |
+| Autosave in this browser (IndexedDB)                               | ✅      |
 | `.govtrabaho` save files (open/save anywhere, optional passphrase) | ✅      |
+| Landing page, documents page, document-editor header               | ✅      |
 | All PDS sections, validation, photo and e-signature                | Phase 3 |
 | Live preview + PDF export (user-selectable paper size)             | Phase 4 |
 | Excel and Word export in the official layout                       | Phase 5 |
@@ -31,7 +40,7 @@ GovTrabaho has no accounts, so your PDS travels in a file you keep:
 2. Optionally **protect it with a passphrase** (AES-256-GCM encryption in your browser). There is no way to recover a forgotten passphrase.
 3. On any device, **File → Open** (Ctrl/⌘+O), the **Open a saved file** button, or drag the file onto the page.
 
-If this browser has newer changes than the file you open, GovTrabaho asks whether to use the file, keep this device's version, or open the file as a separate copy.
+If this browser has newer changes than the file you open, GovTrabaho asks whether to use the file, keep this browser's version, or open the file as a separate copy.
 
 ## Privacy
 
@@ -72,7 +81,7 @@ Static site on **Cloudflare Workers** (static assets, free plan), deployed autom
 | `staging`            | Pre-deployment testing (default branch) | https://staging-govtrabaho.govtrabaho.workers.dev |
 | `feature/…`, `fix/…` | Work in progress                        | —                                                 |
 
-Changes flow `feature/…` → `staging` → `main`. See [BRANCHING.md](BRANCHING.md).
+Changes flow `feature/…` → `staging` → `main`. See [CONTRIBUTING.md](CONTRIBUTING.md#pull-requests).
 
 ## Contributing
 
