@@ -11,6 +11,7 @@ import questions from './en/questions';
 import references from './en/references';
 import signature from './en/signature';
 import wes from './en/wes';
+import review from './en/review';
 
 const en = {
   app: {
@@ -181,7 +182,6 @@ const en = {
     back: 'Back',
     next: 'Save & continue',
     finish: 'Go to review',
-    placeholder: 'This section is being built. Fields for this part of the form are coming soon.',
     attachment: 'Attachment',
     previewTitle: 'Form preview',
   },
@@ -528,6 +528,7 @@ const en = {
   references: references.references,
   signature: signature.signature,
   wes: wes.wes,
+  review: review.review,
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',

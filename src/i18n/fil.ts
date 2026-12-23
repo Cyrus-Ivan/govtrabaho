@@ -11,6 +11,7 @@ import questions from './fil/questions';
 import references from './fil/references';
 import signature from './fil/signature';
 import wes from './fil/wes';
+import review from './fil/review';
 
 const fil: Messages = {
   app: {
@@ -184,7 +185,6 @@ const fil: Messages = {
     back: 'Bumalik',
     next: 'I-save at magpatuloy',
     finish: 'Pumunta sa review',
-    placeholder: 'Ginagawa pa ang bahaging ito. Malapit nang dumating ang mga field para rito.',
     attachment: 'Kalakip',
     previewTitle: 'Preview ng form',
   },
@@ -534,6 +534,7 @@ const fil: Messages = {
   references: references.references,
   signature: signature.signature,
   wes: wes.wes,
+  review: review.review,
   issues: {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
     dateFuture: 'Nasa hinaharap ang petsang ito.',

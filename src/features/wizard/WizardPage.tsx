@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Construction, FileQuestion, ListOrdered } from 'lucide-react';
+import { ArrowLeft, ArrowRight, FileQuestion, ListOrdered } from 'lucide-react';
 import { EditorHeader } from '@/components/layout/EditorHeader';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
@@ -176,14 +176,7 @@ export function WizardPage() {
               </header>
 
               <section className="border-line bg-surface rounded-xl border p-4 shadow-xs sm:p-6">
-                {Section ? (
-                  <Section />
-                ) : (
-                  <div className="text-support flex items-start gap-3">
-                    <Construction className="mt-0.5 size-5 shrink-0" aria-hidden />
-                    <p>{t('wizard.placeholder')}</p>
-                  </div>
-                )}
+                <Section />
               </section>
 
               <div className="mt-8 hidden items-center justify-between gap-3 lg:flex">
