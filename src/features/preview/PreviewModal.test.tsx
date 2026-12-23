@@ -96,6 +96,25 @@ describe('PreviewModal', () => {
     expect(value(fifth, 'A6:D6')).toBe('Org 7');
   }, 15_000);
 
+  it('switches between the PDS and the Work Experience Sheet', async () => {
+    const { user } = setup();
+    expect(await page(1)).toHaveAccessibleName(/CS Form No\. 212/);
+    const wes = screen.getByRole('button', { name: 'Work Experience Sheet' });
+    await user.click(wes);
+    expect(wes).toHaveAttribute('aria-pressed', 'true');
+    const sheet = await screen.findByRole('img', { name: /^Page 1 of 1 of Work Experience Sheet/ });
+    expect(sheet).toHaveTextContent('WORK EXPERIENCE SHEET');
+    expect(screen.getByText(/WES 2025/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Export' }));
+    expect(await screen.findByRole('menuitem', { name: /Word document/ })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: /Excel/ })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'PDS' }));
+    expect(await page(1)).toHaveAccessibleName(/CS Form No\. 212/);
+    await user.click(screen.getByRole('button', { name: 'Export' }));
+    expect(await screen.findByRole('menuitem', { name: /Excel/ })).toBeInTheDocument();
+  }, 15_000);
+
   it('zooms with the buttons and with double-click', async () => {
     const { user } = setup();
     const first = await page(1);
