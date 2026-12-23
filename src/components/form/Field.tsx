@@ -8,6 +8,8 @@ export interface FieldControl {
   id: string;
   /** Pass to the control's aria-describedby. */
   describedBy: string | undefined;
+  /** The label element's id, e.g. to describe a button beside the control. */
+  labelId: string;
   invalid: boolean;
 }
 
@@ -27,10 +29,11 @@ export interface FieldProps {
 export function Field({ label, item, hint, error, warning, className, children }: FieldProps) {
   const id = useId();
   const noteId = `${id}-note`;
+  const labelId = `${id}-label`;
   const describedBy = hasNote({ error, warning, hint }) ? noteId : undefined;
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
+      <label id={labelId} htmlFor={id} className="mb-1.5 block text-sm font-semibold">
         {item && (
           <span className="text-support mr-1.5 font-normal tabular-nums" aria-hidden>
             {item}
@@ -38,7 +41,7 @@ export function Field({ label, item, hint, error, warning, className, children }
         )}
         {label}
       </label>
-      {children({ id, describedBy, invalid: !!error })}
+      {children({ id, describedBy, labelId, invalid: !!error })}
       <FieldNote id={noteId} error={error} warning={warning} hint={hint} />
     </div>
   );

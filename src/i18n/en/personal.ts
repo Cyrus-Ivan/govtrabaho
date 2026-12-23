@@ -9,7 +9,7 @@ const personal = {
     nameTitle: 'Name',
     birthTitle: 'Birth and civil status',
     birthDate: 'Date of birth',
-    birthDateHint: 'Type numbers only, as {{format}}.',
+    birthDateHint: 'Type it as {{format}}, or pick it from the calendar.',
     birthPlace: 'Place of birth',
     birthPlaceHint: 'City or municipality and province, e.g. Quezon City, Metro Manila.',
     sex: 'Sex',
