@@ -335,8 +335,8 @@ describe('toRenderModel', () => {
         p.personal.permanentSameAsResidential = true;
       }, layout);
       const at = (ref: string) => m.pages[0]!.values.find((v) => v.ref === ref)!;
-      expect(at('I29:K29')).toMatchObject({ font: at('I22:K22').font, h_align: 'center' });
-      expect(at('L29:N29')).toMatchObject({ font: at('L22:N22').font, h_align: 'center' });
+      expect(at('I29:K29')).toMatchObject({ font: at('I22:K22').font, h_align: 'left' });
+      expect(at('L29:N29')).toMatchObject({ font: at('L22:N22').font, h_align: 'left' });
     }
   });
 

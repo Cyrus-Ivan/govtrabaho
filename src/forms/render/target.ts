@@ -5,11 +5,13 @@
 export interface Target {
   sheet: 'C1' | 'C2' | 'C3' | 'C4';
   ref: string;
-  /** Override the cell's alignment, e.g. for cells that also hold a printed label. */
+  /** Alignment in the cell; answers are left-aligned and vertically centered by default. */
   h?: 'left' | 'center' | 'right';
   v?: 'top' | 'center' | 'bottom';
-  /** Use another cell's font (some input cells are styled tiny in the template). */
+  /** For the Excel export: use this cell's style (some input cells are tiny in the template). */
   fontFrom?: string;
+  /** For the Excel export: another cell's style, where the template's rows differ. */
+  styleFrom?: string;
 }
 
 type Extra = Omit<Target, 'sheet' | 'ref'>;

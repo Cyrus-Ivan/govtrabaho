@@ -5,7 +5,7 @@ import { NA, type RenderContext } from '../context';
 import { on, type Target } from '../target';
 
 /** Section II on page 1 (C1), the same cells in all versions. */
-const besideLabel = (ref: string) => on.C1(ref, { h: 'right', v: 'bottom', fontFrom: 'D10' });
+const besideLabel = (ref: string) => on.C1(ref, { v: 'bottom', fontFrom: 'D10' });
 
 export const FAMILY = {
   spouse: {
