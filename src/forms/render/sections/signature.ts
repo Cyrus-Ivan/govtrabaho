@@ -63,5 +63,10 @@ export function renderSignature(ctx: RenderContext) {
   for (const { sheet, ref } of SIGNATURE_CELLS.bottom(ctx.version)) {
     const page = ctx.page(sheet);
     if (page) ctx.image(sheet, padded(rangeRect(page, ref)), signatureAssetId, 'contain', ref);
+    for (const extra of ctx.continuationsOf(sheet)) {
+      const sliced = ctx.page(extra);
+      if (sliced)
+        ctx.image(extra, padded(rangeRect(sliced, ref)), signatureAssetId, 'contain', ref);
+    }
   }
 }

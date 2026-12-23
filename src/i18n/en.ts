@@ -329,19 +329,19 @@ const en = {
     clipped:
       'At actual size this page does not fit on the selected paper. Choose “fit to page” to print it whole.',
     childrenOverflow:
-      'You listed {{count}} children. Page 1 holds {{rows}}; the rest will be printed on a continuation sheet.',
+      'You listed {{count}} children. Page 1 holds {{rows}}; the rest are on a continuation sheet (C5) after page 4.',
     educationOverflow:
-      '{{level}}: {{count}} schools. Page 1 holds one; the others will be printed on a continuation sheet.',
+      '{{level}}: {{count}} schools. Page 1 holds one; the others are on a continuation sheet (C6) after page 4.',
     eligibilityOverflow:
-      'You listed {{count}} eligibilities. Page 2 holds {{rows}}; the rest will be printed on a continuation sheet (C7).',
+      'You listed {{count}} eligibilities. Page 2 holds {{rows}}; the rest are on a continuation sheet (C7) after page 4.',
     workOverflow:
-      'You listed {{count}} jobs. Page 2 holds {{rows}}; the rest will be printed on a continuation sheet (C8).',
+      'You listed {{count}} jobs. Page 2 holds {{rows}}; the rest are on a continuation sheet (C8) after page 4.',
     voluntaryOverflow:
-      'You listed {{count}} voluntary work entries. Page 3 holds {{rows}}; the rest will be printed on a continuation sheet (C9).',
+      'You listed {{count}} voluntary work entries. Page 3 holds {{rows}}; the rest are on a continuation sheet (C9) after page 4.',
     learningOverflow:
-      'You listed {{count}} trainings. Page 3 holds {{rows}}; the rest will be printed on a continuation sheet (C10).',
+      'You listed {{count}} trainings. Page 3 holds {{rows}}; the rest are on a continuation sheet (C10) after page 4.',
     otherOverflow:
-      '{{list}}: {{count}} items. Page 3 holds {{rows}}; the rest will be printed on a continuation sheet (C11).',
+      '{{list}}: {{count}} items. Page 3 holds {{rows}}; the rest are on a continuation sheet (C11) after page 4.',
   },
   footer: {
     disclaimer:

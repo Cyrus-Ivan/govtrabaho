@@ -1,5 +1,6 @@
 import { VOLUNTARY_FIRST_ROW, VOLUNTARY_ROWS_ON_PAGE, voluntaryStarted } from '@/forms/voluntary';
 import { NA, type RenderContext } from '../context';
+import { placeEntry } from '../continuation';
 import { on } from '../target';
 
 /** Section VI on page 3 (C3 rows 6–12), the same cells in all versions. */
@@ -31,8 +32,8 @@ export function renderVoluntary(ctx: RenderContext) {
     return;
   }
   const entries = v.items.filter(voluntaryStarted);
-  entries.slice(0, VOLUNTARY_ROWS_ON_PAGE).forEach((e, i) => {
-    const row = VOLUNTARY.row(i);
+  entries.forEach((e, i) => {
+    const row = placeEntry(VOLUNTARY.row, i, VOLUNTARY_ROWS_ON_PAGE, 'C9');
     put(row.organization, e.organization);
     put(row.from, ctx.date(e.from));
     put(row.to, ctx.date(e.to));

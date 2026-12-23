@@ -2,6 +2,7 @@ import { CHILDREN_ROWS_ON_PAGE } from '@/forms/family';
 import { filled } from '@/forms/validate/rules';
 import type { PersonName } from '@/model/profile';
 import { NA, type RenderContext } from '../context';
+import { placeEntry } from '../continuation';
 import { on, type Target } from '../target';
 
 /** Section II on page 1 (C1), the same cells in all versions. */
@@ -67,8 +68,8 @@ export function renderFamily(ctx: RenderContext) {
     put(row.birthDate, NA);
     return;
   }
-  f.children.items.slice(0, CHILDREN_ROWS_ON_PAGE).forEach((child, i) => {
-    const row = FAMILY.childRow(i);
+  f.children.items.forEach((child, i) => {
+    const row = placeEntry(FAMILY.childRow, i, CHILDREN_ROWS_ON_PAGE, 'C5');
     put(row.name, child.fullName);
     put(row.birthDate, ctx.date(child.birthDate));
   });

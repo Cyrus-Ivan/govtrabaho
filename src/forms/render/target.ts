@@ -3,7 +3,8 @@
  * spills across (Excel lets text flow into empty neighbours), e.g. the first name from D11 to K11.
  */
 export interface Target {
-  sheet: 'C1' | 'C2' | 'C3' | 'C4';
+  /** A page of the form (C1–C4) or a continuation sheet (C5, C8-2…). */
+  sheet: string;
   ref: string;
   /** Alignment in the cell; answers are left-aligned and vertically centered by default. */
   h?: 'left' | 'center' | 'right';
