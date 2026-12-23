@@ -292,6 +292,7 @@ const fil: Messages = {
     sorted: 'Naayos ang listahan.',
   },
   form: {
+    openCalendar: 'Buksan ang kalendaryo',
     yes: 'Oo',
     no: 'Hindi',
     useToday: 'Gamitin ang petsa ngayon',

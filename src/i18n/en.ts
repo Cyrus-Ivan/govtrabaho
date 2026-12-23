@@ -289,6 +289,7 @@ const en = {
     sorted: 'List sorted.',
   },
   form: {
+    openCalendar: 'Open calendar',
     yes: 'Yes',
     no: 'No',
     useToday: 'Use today',

@@ -19,7 +19,7 @@ function setup(edit: (p: Profile) => void = () => {}, version: PdsVersionId = 'p
 
 const oneJob = (p: Profile) => void (p.work.items = [emptyWork('a')]);
 const textInputs = () =>
-  document.querySelectorAll('input:not([type="checkbox"]):not([type="radio"])');
+  document.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="date"])');
 
 describe('WorkStep', () => {
   afterEach(() => useSession.getState().reset());

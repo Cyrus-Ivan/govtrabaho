@@ -25,7 +25,9 @@ describe('EligibilityStep', () => {
   it('limits every text input', () => {
     setup(oneEntry);
     // Text inputs, including the name with suggestions (a combobox).
-    const inputs = document.querySelectorAll('input:not([type="checkbox"]):not([type="radio"])');
+    const inputs = document.querySelectorAll(
+      'input:not([type="checkbox"]):not([type="radio"]):not([type="date"])',
+    );
     expect(inputs).toHaveLength(6);
     for (const input of inputs) expect(input).toHaveAttribute('maxLength');
     expect(screen.getByLabelText('Rating')).toHaveAttribute('maxLength', '20');

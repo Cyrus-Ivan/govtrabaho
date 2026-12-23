@@ -11,7 +11,7 @@ const personal: DeepStrings<typeof en> = {
     nameTitle: 'Pangalan',
     birthTitle: 'Kapanganakan at katayuang sibil',
     birthDate: 'Petsa ng kapanganakan',
-    birthDateHint: 'Mga numero lang, ayon sa {{format}}.',
+    birthDateHint: 'I-type ayon sa {{format}}, o pumili sa kalendaryo.',
     birthPlace: 'Lugar ng kapanganakan',
     birthPlaceHint: 'Lungsod o munisipalidad at lalawigan, hal. Quezon City, Metro Manila.',
     sex: 'Kasarian',

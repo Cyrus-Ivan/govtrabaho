@@ -15,7 +15,7 @@ Each wizard section is self-contained. To add one (e.g. `eligibility`), touch th
 ## Shared parts to reuse
 
 - Fields (`src/components/form/`): `TextField` (with `suggestions`), `TextAreaField` (long text),
-  `DateField` (version date order), `YearField`, `NumberField`, `ChoiceGroup` (with optional
+  `DateField` (version date order, with a calendar button), `YearField`, `NumberField`, `ChoiceGroup` (with optional
   `description`), `YesNoQuestion` (a Yes/No card whose follow-up fields show after Yes),
   `SelectField`, `CheckboxField`, `NotApplicable`, `RepeatableList` (add/remove/move/sort,
   page-capacity note), `StringList` (a `RepeatableList` for lists stored as plain strings, e.g.
