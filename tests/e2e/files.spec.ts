@@ -262,7 +262,7 @@ test('the document name is the file name, for .govtrabaho files and PDFs', async
     .getByRole('dialog', { name: /Form preview/ })
     .getByRole('button', { name: 'Export' })
     .click();
-  await page.getByRole('menuitem', { name: 'PDF document (.pdf)' }).click();
+  await page.getByRole('menuitem', { name: 'PDS - PDF document (.pdf)' }).click();
   const pdf = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export anyway' }).click();
   expect((await pdf).suggestedFilename()).toBe('PDS for DOH v2.pdf');

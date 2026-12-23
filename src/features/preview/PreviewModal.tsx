@@ -10,6 +10,7 @@ import {
   Download,
   FileDown,
   FileText,
+  Files,
   Loader2,
   Maximize2,
   Minus,
@@ -55,7 +56,7 @@ const GUTTER = 16;
 /** At "fit", pages are as wide as the view, but no wider than this (large screens). */
 const MAX_FIT_WIDTH = 900;
 
-type Action = 'print' | 'pdf';
+type Action = 'print' | 'pdsPdf' | 'wesPdf' | 'both';
 
 const barButton =
   'inline-flex min-h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-white ' +
@@ -98,7 +99,7 @@ export function PreviewModal({
   const navigate = useNavigate();
   const doc = usePreviewUi((s) => s.doc);
   const setDoc = usePreviewUi((s) => s.setDoc);
-  const { profile, pds, layout, model, assetUrls, failed } = usePreviewData(doc);
+  const { profile, pds, wes, layout, model, assetUrls, failed } = usePreviewData(doc);
   const setPaperSize = useSession((s) => s.setPaperSize);
 
   // State, not a ref: the dialog's content mounts after this component, and the hooks need it.
@@ -136,7 +137,21 @@ export function PreviewModal({
       ? t('preview.customPaper', paperDimensionsMm(paper.size))
       : shortPaperLabel(preset);
   const missingWes: StepId[] = (stepProgress(profile, 'wes') ?? 1) < 1 ? ['wes'] : [];
-  const missing = doc === 'wes' ? missingWes : incompleteSteps(profile);
+  const missingPds = incompleteSteps(profile);
+  const missing = doc === 'wes' ? missingWes : missingPds;
+  /** What an action prints or exports decides what is worth a warning, not the form on screen. */
+  const missingFor = (action: Action): StepId[] => {
+    switch (action) {
+      case 'print':
+        return missing;
+      case 'pdsPdf':
+        return missingPds;
+      case 'wesPdf':
+        return missingWes;
+      case 'both':
+        return [...missingPds, ...missingWes];
+    }
+  };
   const partCount = doc === 'wes' ? 1 : PDS_STEPS.length;
   const total = layout?.pages.length ?? 4;
   const placements = layout?.pages.map((p) => placePage(p, paper)) ?? [];
@@ -163,12 +178,30 @@ export function PreviewModal({
       setPrinting(true);
       return;
     }
-    if (!pds) return;
     setExporting(true);
     setExportError(false);
     try {
-      const { exportPdf } = await import('@/export/pdf/exportPdf');
-      await exportPdf({ profile, ...pds, assetUrls });
+      if (action === 'pdsPdf' || action === 'wesPdf' || action === 'both') {
+        const pdsPart = pds && {
+          ...pds,
+          title: VERSION_INFO[profile.meta.pdsVersion].title,
+        };
+        const wesPart = wes && {
+          ...wes,
+          title: VERSION_INFO[profile.meta.wesVersion].title,
+        };
+        const parts =
+          action === 'both' ? [pdsPart, wesPart] : [action === 'wesPdf' ? wesPart : pdsPart];
+        const ready = parts.filter((p): p is NonNullable<typeof p> => !!p);
+        if (ready.length !== parts.length) throw new Error('The form is not loaded yet');
+        const { exportPdf } = await import('@/export/pdf/exportPdf');
+        await exportPdf({
+          profile,
+          parts: ready,
+          doc: action === 'both' ? 'both' : action === 'wesPdf' ? 'wes' : 'pds',
+          assetUrls,
+        });
+      }
     } catch {
       setExportError(true);
     } finally {
@@ -176,7 +209,8 @@ export function PreviewModal({
     }
   };
   /** Print and export are always allowed; with empty parts, the user confirms first. */
-  const request = (action: Action) => (missing.length > 0 ? setConfirm(action) : void run(action));
+  const request = (action: Action) =>
+    missingFor(action).length > 0 ? setConfirm(action) : void run(action);
 
   const ready = !!layout && !!scale;
 
@@ -259,11 +293,15 @@ export function PreviewModal({
                 <span className="hidden sm:inline">{t('preview.export')}</span>
               </MenuTrigger>
               <MenuContent align="end">
-                {doc === 'pds' && (
-                  <MenuItem icon={<FileDown />} onSelect={() => request('pdf')}>
-                    {t('preview.exportPdf')}
-                  </MenuItem>
-                )}
+                <MenuItem icon={<FileDown />} onSelect={() => request('pdsPdf')}>
+                  {t('preview.exportPdsPdf')}
+                </MenuItem>
+                <MenuItem icon={<FileDown />} onSelect={() => request('wesPdf')}>
+                  {t('preview.exportWesPdf')}
+                </MenuItem>
+                <MenuItem icon={<Files />} onSelect={() => request('both')}>
+                  {t('preview.exportBoth')}
+                </MenuItem>
                 <MenuItem icon={<Save />} onSelect={() => requestSave()}>
                   {t('preview.exportFile')}
                 </MenuItem>
@@ -494,7 +532,7 @@ export function PreviewModal({
           >
             <p className="text-support text-sm">{t('preview.confirmLead')}</p>
             <ul className="mt-3 grid gap-1 text-sm">
-              {missing.map((step) => (
+              {(confirm ? missingFor(confirm) : []).map((step) => (
                 <li key={step} className="flex items-center gap-2">
                   <FileText className="text-support size-4 shrink-0" aria-hidden />
                   {t(`steps.${step}.title`)}
