@@ -45,7 +45,7 @@ function ProgressRing({ value }: { value: number }) {
   );
 }
 
-/** Circular progress around the percentage, shown beside each part's name. */
+/** Circular progress around the percentage (the number alone), shown beside each part's name. */
 function PercentRing({ value, label }: { value: number; label: string }) {
   const percent = Math.round(value * 100);
   const done = value >= 1;
@@ -85,7 +85,7 @@ function PercentRing({ value, label }: { value: number; label: string }) {
         )}
         aria-hidden
       >
-        {percent}%
+        {percent}
       </span>
     </span>
   );
