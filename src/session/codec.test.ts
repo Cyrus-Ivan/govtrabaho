@@ -343,6 +343,25 @@ describe('.govtrabaho codec', () => {
     expect(decoded.profile.declaration).toEqual(profile.declaration);
   });
 
+  it('round-trips the Work Experience Sheet', async () => {
+    const profile = sample();
+    profile.wes.targetPosition = 'Supervising Administrative Officer';
+    profile.wes.entries = [
+      {
+        id: 'we1',
+        workId: 'w1',
+        include: true,
+        officeUnit: 'Human Resource Management Division',
+        supervisor: 'Maria Santos',
+        agencyLocation: 'Pasig City',
+        accomplishments: ['Cleared the backlog'],
+        duties: ['Process appointments', 'Prepare reports'],
+      },
+    ];
+    const decoded = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(decoded.profile.wes).toEqual(profile.wes);
+  });
+
   it('round-trips text at the maximum length', async () => {
     const profile = sample();
     profile.personal.name.surname = 'X'.repeat(TEXT_MAX);

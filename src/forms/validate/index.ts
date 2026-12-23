@@ -9,6 +9,7 @@ import { validateWork } from './work';
 import { validateVoluntary } from './voluntary';
 import { validateQuestions } from './questions';
 import { validateReferences } from './references';
+import { validateWes } from './wes';
 import type { Issue } from './types';
 
 export type { Issue, IssueCode } from './types';
@@ -25,6 +26,7 @@ export const VALIDATORS: Array<(p: Profile) => Issue[]> = [
   validateOther,
   validateQuestions,
   validateReferences,
+  validateWes,
 ];
 
 /** All issues in the profile, in form order. */

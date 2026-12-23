@@ -10,6 +10,7 @@ import other from './fil/other';
 import questions from './fil/questions';
 import references from './fil/references';
 import signature from './fil/signature';
+import wes from './fil/wes';
 
 const fil: Messages = {
   app: {
@@ -184,6 +185,7 @@ const fil: Messages = {
     next: 'I-save at magpatuloy',
     finish: 'Pumunta sa review',
     placeholder: 'Ginagawa pa ang bahaging ito. Malapit nang dumating ang mga field para rito.',
+    attachment: 'Kalakip',
     previewTitle: 'Preview ng form',
   },
   doc: {
@@ -310,6 +312,9 @@ const fil: Messages = {
     print: 'I-print',
     export: 'I-export',
     exportPdf: 'PDF na dokumento (.pdf)',
+    documents: 'Form na ipapakita',
+    docPds: 'PDS',
+    docWes: 'Work Experience Sheet',
     exportFile: 'GovTrabaho file (.govtrabaho)',
     exporting: 'Ine-export…',
     exportFailed: 'Hindi nagawa ang PDF. Pakisubukang muli.',
@@ -320,7 +325,7 @@ const fil: Messages = {
       'Puwede mo pa ring i-print o i-export. Pumunta sa isang bahagi para tapusin ito:',
     confirmTitle: 'May mga bahaging hindi pa napupunan',
     confirmLead:
-      'May mga walang laman pa sa mga bahaging ito ng iyong PDS. Iiwang blangko ang mga puwang nila sa form.',
+      'May mga walang laman pa sa mga bahaging ito. Iiwang blangko ang mga puwang nila sa form.',
     printAnyway: 'I-print pa rin',
     exportAnyway: 'I-export pa rin',
     goBack: 'Bumalik',
@@ -524,6 +529,7 @@ const fil: Messages = {
   questions: questions.questions,
   references: references.references,
   signature: signature.signature,
+  wes: wes.wes,
   issues: {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
     dateFuture: 'Nasa hinaharap ang petsang ito.',
@@ -546,6 +552,7 @@ const fil: Messages = {
     ...questions.issues,
     ...references.issues,
     ...signature.issues,
+    ...wes.issues,
   },
 };
 
