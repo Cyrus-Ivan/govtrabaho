@@ -5,7 +5,7 @@ import { FaqItem, faqList } from './FaqItem';
 
 const GROUPS = [
   { id: 'start', faqs: ['whatPds', 'account', 'free', 'phone', 'version'] },
-  { id: 'filling', faqs: ['order', 'na', 'switchVersion', 'photo'] },
+  { id: 'filling', faqs: ['order', 'na', 'switchVersion', 'wes', 'overflow', 'formats', 'photo'] },
   {
     id: 'saving',
     faqs: ['saving', 'device', 'saveAs', 'conflict', 'multiple', 'remove', 'clear', 'passphrase'],

@@ -147,7 +147,8 @@ const fil: Messages = {
     openBuilder: 'Buksan ang PDS Builder',
     continueNamed: 'Ituloy: {{name}}',
     featuresTitle: 'PDS & WES Builder',
-    featuresLead: 'Gawing madali ang iyong Personal Data Sheet.',
+    featuresLead:
+      'Gawing madali ang iyong Personal Data Sheet at Work Experience Sheet, at i-export ang mga ito bilang PDF, Excel o Word.',
     easy: 'Madaling sagutan',
     easyBody:
       'Hindi kailangan ng Excel. Sagutin ang mga simpleng tanong sa phone o computer, at ang GovTrabaho na ang magpupuno ng form.',
@@ -426,6 +427,18 @@ const fil: Messages = {
         q: 'Ano ang mangyayari sa mga sagot ko kapag nagpalit ako ng bersyon?',
         a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit nito mula sa menu (☰) sa itaas ng editor, sa ilalim ng Bersyon.',
       },
+      wes: {
+        q: 'Ano ang Work Experience Sheet?',
+        a: 'Kalakip ng PDS na naglalarawan ng iyong mga tungkulin at nagawa sa mga trabahong may kaugnayan sa posisyon. Kinukuha ng GovTrabaho ang mga petsa, posisyon at ahensya mula sa iyong Karanasan sa trabaho, kaya mga detalye na lang ang idadagdag mo. Buksan ito mula sa Export sa editor, o sa hakbang na Review.',
+      },
+      overflow: {
+        q: 'Paano kung hindi kasya ang mga entry ko sa form?',
+        a: 'Ipi-print ang mga ito sa mga karagdagang sheet pagkatapos ng pahina 4, na may mga pangalang gaya ng sa gabay ng form (C5 hanggang C11). Wala kang kailangang gawin: kusa silang naidaragdag sa preview, print, PDF at Excel file.',
+      },
+      formats: {
+        q: 'Aling file ang dapat kong isumite?',
+        a: 'Magtanong muna sa iyong ahensya. Dapat sagutan ang Revised 2026 na PDS sa MS Excel format, kaya i-export ito bilang opisyal na Excel workbook. Mainam ang PDF para sa pag-print at pagsuri ng layout. Mae-export ang Work Experience Sheet bilang PDF o Word.',
+      },
       photo: {
         q: 'Anong litrato ang dapat kong gamitin?',
         a: 'Isang bagong passport-size na ID photo, ayon sa hinihingi ng form. Kumuha gamit ang camera o mag-upload, at i-crop sa hugis na passport-size.',
@@ -488,7 +501,7 @@ const fil: Messages = {
       'Ang pag-apply sa ahensya ng gobyerno ay nangangahulugan ng paulit-ulit na pagsagot sa mahahabang form, madalas sulat-kamay o sa spreadsheet na mahirap gamitin sa phone. Ginagawa itong may gabay at madaling gamitin sa phone ng GovTrabaho, itinatabi ang iyong mga sagot para magamit ulit, at hindi ka kailanman hinihingan ng personal na datos.',
     todayTitle: 'Ang ginagawa nito ngayon',
     todayBody:
-      'Ginagabayan ka ng PDS & WES Builder sa bawat bahagi ng Personal Data Sheet (CS Form No. 212) sa Revised 2026, 2025 at 2017, may live preview ng opisyal na layout, ID photo at e-signature, awtomatikong pag-save sa browser, at mga .govtrabaho save file na mabubuksan kahit saan.',
+      'Ginagabayan ka ng PDS & WES Builder sa bawat bahagi ng Personal Data Sheet (CS Form No. 212) sa Revised 2026, 2025 at 2017, may live preview ng opisyal na layout, ID photo at e-signature, Work Experience Sheet, mga karagdagang sheet, pag-export sa PDF, Excel at Word, awtomatikong pag-save sa browser, at mga .govtrabaho save file na mabubuksan kahit saan.',
     privacyTitle: 'Pribado mula umpisa',
     privacyBody:
       'Walang account at walang database ang GovTrabaho. Nananatili sa browser mo at sa mga file na pinili mong i-save ang tina-type mo.',
