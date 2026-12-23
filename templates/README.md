@@ -1,7 +1,7 @@
 # Official CSC templates
 
 The PDS workbooks the app's layouts are compiled from (`npm run layouts`), and that the Excel export
-will patch. Copied unchanged from the project's verified template set; see `SHA256SUMS`.
+fills in. Copied unchanged from the project's verified template set; see `SHA256SUMS`.
 
 | File            | Form                                      | Legal basis                          |
 | --------------- | ----------------------------------------- | ------------------------------------ |

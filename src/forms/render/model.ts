@@ -15,8 +15,8 @@ export {
 
 /**
  * What to print where (plan §5.3 `toRenderModel`): the profile turned into positioned text and
- * ticked boxes for one form version. Each section renders itself (`./sections`). The preview
- * draws it today; the PDF, Excel, and Word writers will use the same model.
+ * ticked boxes for one form version. Each section renders itself (`./sections`). The preview, print,
+ * PDF and Excel writers all use this model.
  */
 export interface RenderModel {
   pages: RenderPage[];

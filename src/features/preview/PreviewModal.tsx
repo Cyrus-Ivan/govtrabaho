@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Download,
   FileDown,
+  FileSpreadsheet,
   FileText,
   Files,
   Loader2,
@@ -56,7 +57,7 @@ const GUTTER = 16;
 /** At "fit", pages are as wide as the view, but no wider than this (large screens). */
 const MAX_FIT_WIDTH = 900;
 
-type Action = 'print' | 'pdsPdf' | 'wesPdf' | 'both';
+type Action = 'print' | 'pdsPdf' | 'wesPdf' | 'both' | 'xlsx';
 
 const barButton =
   'inline-flex min-h-11 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-white ' +
@@ -145,6 +146,7 @@ export function PreviewModal({
       case 'print':
         return missing;
       case 'pdsPdf':
+      case 'xlsx':
         return missingPds;
       case 'wesPdf':
         return missingWes;
@@ -201,6 +203,10 @@ export function PreviewModal({
           doc: action === 'both' ? 'both' : action === 'wesPdf' ? 'wes' : 'pds',
           assetUrls,
         });
+      } else if (action === 'xlsx') {
+        if (!pds) throw new Error('The form is not loaded yet');
+        const { exportXlsx } = await import('@/export/xlsx/exportXlsx');
+        await exportXlsx({ profile, ...pds, assetUrls });
       }
     } catch {
       setExportError(true);
@@ -302,6 +308,11 @@ export function PreviewModal({
                 <MenuItem icon={<Files />} onSelect={() => request('both')}>
                   {t('preview.exportBoth')}
                 </MenuItem>
+                {doc === 'pds' && (
+                  <MenuItem icon={<FileSpreadsheet />} onSelect={() => request('xlsx')}>
+                    {t('preview.exportExcel')}
+                  </MenuItem>
+                )}
                 <MenuItem icon={<Save />} onSelect={() => requestSave()}>
                   {t('preview.exportFile')}
                 </MenuItem>
