@@ -48,5 +48,8 @@ export function renderReferences(ctx: RenderContext) {
   );
 
   const date = ctx.date(p.declaration.dateAccomplished);
-  for (const target of DATE_ACCOMPLISHED[ctx.version]) put(target, date);
+  for (const target of DATE_ACCOMPLISHED[ctx.version]) {
+    put(target, date);
+    for (const sheet of ctx.continuationsOf(target.sheet)) put({ ...target, sheet }, date);
+  }
 }

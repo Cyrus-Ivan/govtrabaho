@@ -5,6 +5,7 @@ import {
 } from '@/forms/eligibility';
 import type { PdsVersionId } from '@/forms/versions';
 import { NA, type RenderContext } from '../context';
+import { placeEntry } from '../continuation';
 import { on } from '../target';
 
 /**
@@ -39,8 +40,8 @@ export function renderEligibility(ctx: RenderContext) {
     return;
   }
   const entries = el.items.filter(eligibilityStarted);
-  entries.slice(0, ELIGIBILITY_ROWS_ON_PAGE).forEach((e, i) => {
-    const row = ELIGIBILITY.row(version, i);
+  entries.forEach((e, i) => {
+    const row = placeEntry((r) => ELIGIBILITY.row(version, r), i, ELIGIBILITY_ROWS_ON_PAGE, 'C7');
     put(row.name, e.name);
     putOrNa(row.rating, e.rating, true);
     put(row.examDate, ctx.date(e.examDate));

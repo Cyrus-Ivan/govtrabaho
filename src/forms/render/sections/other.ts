@@ -2,6 +2,7 @@ import { OTHER_LISTS, OTHER_ROWS_ON_PAGE, otherFirstRow, type OtherList } from '
 import type { PdsVersionId } from '@/forms/versions';
 import { filled } from '@/forms/validate/rules';
 import { NA, type RenderContext } from '../context';
+import { placeEntry } from '../continuation';
 import { on, type Target } from '../target';
 
 /** Section VIII on page 3 (C3): rows 42–48 in 2025/2026, 43–49 in 2017. */
@@ -34,9 +35,15 @@ export function renderOther(ctx: RenderContext) {
       if (started) put(OTHER.cell(version, list, 0), NA);
       continue;
     }
-    items
-      .slice(0, OTHER_ROWS_ON_PAGE)
-      .forEach((text, i) => put(OTHER.cell(version, list, i), text));
+    items.forEach((text, i) => {
+      const { cell } = placeEntry(
+        (r) => ({ cell: OTHER.cell(version, list, r) }),
+        i,
+        OTHER_ROWS_ON_PAGE,
+        'C11',
+      );
+      put(cell, text);
+    });
     if (items.length > OTHER_ROWS_ON_PAGE)
       ctx.note({
         code: 'otherOverflow',

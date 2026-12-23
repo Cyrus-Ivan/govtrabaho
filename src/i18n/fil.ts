@@ -335,19 +335,19 @@ const fil: Messages = {
     clipped:
       'Sa aktuwal na laki, hindi kasya ang pahinang ito sa napiling papel. Piliin ang “fit to page” para buo itong mai-print.',
     childrenOverflow:
-      'Naglista ka ng {{count}} anak. {{rows}} lang ang kasya sa pahina 1; ang iba ay ipi-print sa karagdagang sheet.',
+      'Naglista ka ng {{count}} anak. {{rows}} lang ang kasya sa pahina 1; ang iba ay nasa karagdagang sheet (C5) pagkatapos ng pahina 4.',
     educationOverflow:
-      '{{level}}: {{count}} paaralan. Isa lang ang kasya sa pahina 1; ang iba ay ipi-print sa karagdagang sheet.',
+      '{{level}}: {{count}} paaralan. Isa lang ang kasya sa pahina 1; ang iba ay nasa karagdagang sheet (C6) pagkatapos ng pahina 4.',
     eligibilityOverflow:
-      'Naglista ka ng {{count}} eligibility. {{rows}} lang ang kasya sa pahina 2; ang iba ay ipi-print sa karagdagang sheet (C7).',
+      'Naglista ka ng {{count}} eligibility. {{rows}} lang ang kasya sa pahina 2; ang iba ay nasa karagdagang sheet (C7) pagkatapos ng pahina 4.',
     workOverflow:
-      'Naglista ka ng {{count}} trabaho. {{rows}} lang ang kasya sa pahina 2; ang iba ay ipi-print sa karagdagang sheet (C8).',
+      'Naglista ka ng {{count}} trabaho. {{rows}} lang ang kasya sa pahina 2; ang iba ay nasa karagdagang sheet (C8) pagkatapos ng pahina 4.',
     voluntaryOverflow:
-      'Naglista ka ng {{count}} boluntaryong gawain. {{rows}} lang ang kasya sa pahina 3; ang iba ay ipi-print sa karagdagang sheet (C9).',
+      'Naglista ka ng {{count}} boluntaryong gawain. {{rows}} lang ang kasya sa pahina 3; ang iba ay nasa karagdagang sheet (C9) pagkatapos ng pahina 4.',
     learningOverflow:
-      'Naglista ka ng {{count}} training. {{rows}} lang ang kasya sa pahina 3; ang iba ay ipi-print sa karagdagang sheet (C10).',
+      'Naglista ka ng {{count}} training. {{rows}} lang ang kasya sa pahina 3; ang iba ay nasa karagdagang sheet (C10) pagkatapos ng pahina 4.',
     otherOverflow:
-      '{{list}}: {{count}} item. {{rows}} lang ang kasya sa pahina 3; ang iba ay ipi-print sa karagdagang sheet (C11).',
+      '{{list}}: {{count}} item. {{rows}} lang ang kasya sa pahina 3; ang iba ay nasa karagdagang sheet (C11) pagkatapos ng pahina 4.',
   },
   footer: {
     disclaimer:

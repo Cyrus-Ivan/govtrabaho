@@ -121,6 +121,8 @@ export interface RenderContext {
     ref: string,
   ) => void;
   page: (sheet: string) => LayoutPage | undefined;
+  /** Continuation sheets cut from an official page, which repeat its signature and date row. */
+  continuationsOf: (sheet: string) => string[];
   note: (note: RenderNote) => void;
 }
 
@@ -206,6 +208,8 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
       pages[index]!.images.push({ ...box, assetId, fit, ref });
     },
     page: (sheet) => layout.pages[indexOf(sheet)],
+    continuationsOf: (sheet) =>
+      layout.pages.filter((p) => p.continuationOf === sheet).map((p) => p.sheet),
     note: (n) => notes.push(n),
   };
   return { ctx, pages, notes };

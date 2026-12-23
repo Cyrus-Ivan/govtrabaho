@@ -1,6 +1,7 @@
 import { LEARNING_ROWS_ON_PAGE, learningFirstRow, learningStarted } from '@/forms/learning';
 import type { PdsVersionId } from '@/forms/versions';
 import { NA, type RenderContext } from '../context';
+import { placeEntry } from '../continuation';
 import { on } from '../target';
 import { formatHours } from './voluntary';
 
@@ -11,7 +12,8 @@ import { formatHours } from './voluntary';
  */
 export const LEARNING = {
   row: (version: PdsVersionId, i: number) => {
-    const r = learningFirstRow(version) + i;
+    const first = learningFirstRow(version);
+    const r = first + i;
     return {
       title: on.C3(`A${r}:D${r}`, { h: 'left' }),
       from: on.C3(`E${r}`),
@@ -36,8 +38,8 @@ export function renderLearning(ctx: RenderContext) {
     return;
   }
   const entries = l.items.filter(learningStarted);
-  entries.slice(0, LEARNING_ROWS_ON_PAGE).forEach((e, i) => {
-    const row = LEARNING.row(version, i);
+  entries.forEach((e, i) => {
+    const row = placeEntry((r) => LEARNING.row(version, r), i, LEARNING_ROWS_ON_PAGE, 'C10');
     put(row.title, e.title);
     put(row.from, ctx.date(e.from));
     put(row.to, ctx.date(e.to));

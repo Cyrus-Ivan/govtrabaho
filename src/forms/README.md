@@ -30,6 +30,10 @@ Each wizard section is self-contained. To add one (e.g. `eligibility`), touch th
 - Render context (`src/forms/render/context.ts`): `put`, `putOrNa` (N/A once that part of the form
   is started), `date` (version format), `tick` (tick box by label or VML id), `note` (message key
   under `preview.`, e.g. continuation-sheet notes; give `sheet` to show it under that page).
+- Lists longer than their rows on the page: place each entry with `placeEntry` from
+  `src/forms/render/continuation.ts`, and add the section to `continuationSpecs` and
+  `continuationPages`. Continuation sheets (C5–C11) are cut from the official page, so they use the
+  same cell references. The Excel export copies the official sheet in the same way.
 - Cell positions differ between versions on some pages: read them from the compiled layouts
   (`src/forms/layouts/pds-20xx.json`), never guess.
 

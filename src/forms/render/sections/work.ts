@@ -2,6 +2,7 @@ import type { PdsVersionId } from '@/forms/versions';
 import { WORK_FIRST_ROW, WORK_ROWS_ON_PAGE, workStarted } from '@/forms/work';
 import { formatAmount } from '@/lib/numbers';
 import { NA, type RenderContext } from '../context';
+import { placeEntry } from '../continuation';
 import { on, type Target } from '../target';
 
 interface WorkRow {
@@ -55,8 +56,8 @@ export function renderWork(ctx: RenderContext) {
     return;
   }
   const entries = work.items.filter(workStarted);
-  entries.slice(0, WORK_ROWS_ON_PAGE).forEach((w, i) => {
-    const row = WORK.row(version, i);
+  entries.forEach((w, i) => {
+    const row = placeEntry((r) => WORK.row(version, r), i, WORK_ROWS_ON_PAGE, 'C8');
     put(row.from, ctx.date(w.from));
     put(row.to, w.present ? 'PRESENT' : ctx.date(w.to));
     put(row.positionTitle, w.positionTitle);

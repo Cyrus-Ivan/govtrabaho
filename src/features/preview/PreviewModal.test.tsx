@@ -33,7 +33,7 @@ function setup(version: PdsVersionId = 'pds-2026') {
   return { user, onOpenChange };
 }
 
-const page = (n: number) => screen.findByRole('img', { name: new RegExp(`^Page ${n} of 4`) });
+const page = (n: number) => screen.findByRole('img', { name: new RegExp(`^Page ${n} of \\d`) });
 const value = (el: HTMLElement, ref: string) =>
   el.querySelector(`[data-value="${ref}"]`)?.textContent;
 
@@ -77,6 +77,23 @@ describe('PreviewModal', () => {
     const third = await page(3);
     const note = await screen.findByText(/You listed 8 voluntary work entries/);
     expect(third.parentElement).toContainElement(note);
+  }, 15_000);
+
+  it('adds continuation sheets as pages of their own', async () => {
+    setup();
+    useSession.getState().update((p) => {
+      p.voluntary.items = Array.from({ length: 8 }, (_, i) => ({
+        id: `v${i}`,
+        organization: `Org ${i}`,
+        from: '',
+        to: '',
+        hours: null,
+        position: '',
+      }));
+    });
+    const fifth = await page(5);
+    expect(fifth).toHaveAccessibleName(/^Page 5 of 5/);
+    expect(value(fifth, 'A6:D6')).toBe('Org 7');
   }, 15_000);
 
   it('zooms with the buttons and with double-click', async () => {

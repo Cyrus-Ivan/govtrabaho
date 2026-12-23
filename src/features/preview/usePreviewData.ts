@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadLayout, type Layout } from '@/forms/layouts';
+import { expandLayout } from '@/forms/render/continuation';
 import { toRenderModel, type RenderModel } from '@/forms/render/model';
 import { buildWes } from '@/forms/render/wes';
 import { useAssetUrls } from '@/lib/useAssetUrls';
@@ -13,7 +14,8 @@ export interface FormDocument {
 
 /**
  * Everything needed to draw the active document on the official forms: the PDS (the compiled layout
- * of its version, with the answers placed on the pages), the Work Experience Sheet, and object URLs for the photo and e-signature. Shared by the preview, printing
+ * of its version plus any continuation sheets, with the answers placed on the pages), the Work
+ * Experience Sheet, and object URLs for the photo and e-signature. Shared by the preview, printing
  * and the exports. `layout` and `model` are those of the form being shown.
  */
 export function usePreviewData(doc: PreviewDoc = 'pds') {
@@ -41,7 +43,8 @@ export function usePreviewData(doc: PreviewDoc = 'pds') {
   const official = loaded && loaded.version === version ? loaded.layout : null;
   const pds = useMemo<FormDocument | null>(() => {
     if (!profile || !official) return null;
-    return { layout: official, model: toRenderModel(profile, official) };
+    const layout = expandLayout(profile, official);
+    return { layout, model: toRenderModel(profile, layout) };
   }, [profile, official]);
   const wes = useMemo<FormDocument | null>(() => (profile ? buildWes(profile) : null), [profile]);
   const assetUrls = useAssetUrls(profile?.id, [

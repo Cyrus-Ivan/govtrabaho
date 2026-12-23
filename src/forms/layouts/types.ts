@@ -28,6 +28,8 @@ export interface LayoutFont {
 export interface LayoutPage {
   /** Sheet name, e.g. "C1". */
   sheet: string;
+  /** On a continuation sheet: the official page it was cut from (see `expandLayout`). */
+  continuationOf?: string;
   width: number;
   height: number;
   /** The workbook's print scale for this sheet (0.7 = 70%). */
