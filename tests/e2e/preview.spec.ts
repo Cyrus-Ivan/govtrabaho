@@ -121,7 +121,7 @@ test('empty parts are pointed out, and the PDF still exports', async ({ page }) 
   await expect(dialog.getByText(/11 of 11 parts are not filled in yet/)).toBeVisible();
 
   await dialog.getByRole('button', { name: 'Export' }).click();
-  await page.getByRole('menuitem', { name: 'PDF document (.pdf)' }).click();
+  await page.getByRole('menuitem', { name: 'PDS - PDF document (.pdf)' }).click();
   const confirm = page.getByRole('dialog', { name: 'Some parts are not filled in yet' });
   await expect(confirm).toContainText('Family background');
   const download = page.waitForEvent('download');
