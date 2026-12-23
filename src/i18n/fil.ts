@@ -315,6 +315,7 @@ const fil: Messages = {
     exportWesPdf: 'WES - PDF na dokumento (.pdf)',
     exportBoth: 'PDS at WES - PDF na dokumento (.pdf)',
     exportExcel: 'Opisyal na Excel workbook (.xlsx)',
+    exportWord: 'Word na dokumento (.docx)',
     documents: 'Form na ipapakita',
     docPds: 'PDS',
     docWes: 'Work Experience Sheet',

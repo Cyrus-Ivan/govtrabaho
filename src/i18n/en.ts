@@ -312,6 +312,7 @@ const en = {
     exportWesPdf: 'WES - PDF document (.pdf)',
     exportBoth: 'PDS and WES - PDF document (.pdf)',
     exportExcel: 'Official Excel workbook (.xlsx)',
+    exportWord: 'Word document (.docx)',
     documents: 'Form to show',
     docPds: 'PDS',
     docWes: 'Work Experience Sheet',
