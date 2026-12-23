@@ -2,7 +2,7 @@
  * A form version's printable layout, compiled from the official CSC workbook by
  * `tools/layout-compiler` (`npm run layouts`). All geometry is in points (1/72 in), measured from
  * the top-left of the sheet's print area, at 100% (the workbook's print scale is not applied).
- * The preview draws it now; the PDF, Excel, and Word writers will use it later (plan §5.4).
+ * The preview, print, PDF and Excel writers all draw on it (plan §5.4).
  */
 export interface Layout {
   /** Layout format version; bump when this shape changes. */

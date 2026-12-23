@@ -15,12 +15,12 @@ export const LEARNING = {
     const first = learningFirstRow(version);
     const r = first + i;
     return {
-      title: on.C3(`A${r}:D${r}`, { h: 'left' }),
+      title: on.C3(`A${r}:D${r}`, { h: 'left', styleFrom: `A${first}` }),
       from: on.C3(`E${r}`),
       to: on.C3(`F${r}`),
       hours: on.C3(`G${r}`),
       type: on.C3(`H${r}`),
-      sponsor: on.C3(`I${r}:K${r}`),
+      sponsor: on.C3(`I${r}:K${r}`, { styleFrom: `I${first}` }),
     };
   },
 } as const;
