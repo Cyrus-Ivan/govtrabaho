@@ -144,7 +144,8 @@ const en = {
     openBuilder: 'Open PDS Builder',
     continueNamed: 'Continue: {{name}}',
     featuresTitle: 'PDS & WES Builder',
-    featuresLead: 'Make your Personal Data Sheet hassle-free.',
+    featuresLead:
+      'Make your Personal Data Sheet and Work Experience Sheet hassle-free, and export them as PDF, Excel or Word.',
     easy: 'Easy to fill up',
     easyBody:
       'No Excel needed. Answer simple questions on your phone or computer, and GovTrabaho fills in the form for you.',
@@ -420,6 +421,18 @@ const en = {
         q: 'What happens to my answers if I switch versions?',
         a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch it from the menu (☰) at the top of the editor, under Version.',
       },
+      wes: {
+        q: 'What is the Work Experience Sheet?',
+        a: 'An attachment to the PDS that describes your duties and accomplishments in the jobs relevant to the position. GovTrabaho takes the dates, positions and agencies from your Work experience, so you only add the details. Open it from Export in the editor, or from the Review step.',
+      },
+      overflow: {
+        q: 'What if my entries do not fit on the form?',
+        a: 'They are printed on continuation sheets after page 4, named as the form’s guide names them (C5 to C11). You do not have to do anything: they are added to the preview, print, PDF and Excel file on their own.',
+      },
+      formats: {
+        q: 'Which file should I submit?',
+        a: 'Check with your agency first. The Revised 2026 PDS has to be accomplished in MS Excel format, so export it as the official Excel workbook. A PDF is good for printing and for checking the layout. The Work Experience Sheet can be exported as PDF or Word.',
+      },
       photo: {
         q: 'What photo should I use?',
         a: 'A recent passport-size ID photo, as the form asks. Take one with your camera or upload one, then crop it to the passport-size shape.',
@@ -482,7 +495,7 @@ const en = {
       'Applying to a government agency means filling out the same long forms again and again, often by hand or in spreadsheets that are hard to use on a phone. GovTrabaho turns them into guided, mobile-friendly tools, keeps your answers so you can reuse them, and never asks you to give your personal data to anyone.',
     todayTitle: 'What it does today',
     todayBody:
-      'The PDS & WES Builder guides you through every part of the Personal Data Sheet (CS Form No. 212) in the Revised 2026, 2025 and 2017 versions, with a live preview of the official layout, ID photo and e-signature, automatic saving in your browser, and .govtrabaho save files you can open anywhere.',
+      'The PDS & WES Builder guides you through every part of the Personal Data Sheet (CS Form No. 212) in the Revised 2026, 2025 and 2017 versions, with a live preview of the official layout, ID photo and e-signature, the Work Experience Sheet, continuation sheets, export to PDF, Excel and Word, automatic saving in your browser, and .govtrabaho save files you can open anywhere.',
     privacyTitle: 'Private by design',
     privacyBody:
       'GovTrabaho has no accounts and no database. What you type stays in your browser and in files you choose to save.',
