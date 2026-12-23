@@ -92,7 +92,8 @@ function SaveDialog() {
     }
   };
 
-  const primary: SaveMethod = canShare ? 'share' : canPick ? 'picker' : 'download';
+  // Phones share to Drive, Files or Messenger; elsewhere a download is the main action.
+  const primary: SaveMethod = canShare ? 'share' : 'download';
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     void run(primary);
@@ -187,7 +188,7 @@ function SaveDialog() {
           <Button variant="ghost" onClick={close} disabled={busy}>
             {t('file.cancel')}
           </Button>
-          {primary !== 'download' && (
+          {primary === 'share' && (
             <Button
               variant="outline"
               onClick={() => void run('download')}
@@ -197,14 +198,22 @@ function SaveDialog() {
               {t('file.save_download')}
             </Button>
           )}
+          {primary === 'download' && canPick && (
+            <Button
+              variant="transparent"
+              onClick={() => void run('picker')}
+              disabled={busy}
+              leftIcon={<HardDrive className="size-4" aria-hidden />}
+            >
+              {t('file.save_picker')}
+            </Button>
+          )}
           <Button
             type="submit"
             disabled={busy}
             leftIcon={
               primary === 'share' ? (
                 <Share2 className="size-4" aria-hidden />
-              ) : primary === 'picker' ? (
-                <HardDrive className="size-4" aria-hidden />
               ) : (
                 <Download className="size-4" aria-hidden />
               )
@@ -214,9 +223,7 @@ function SaveDialog() {
               ? t('file.busy')
               : primary === 'share'
                 ? t('file.save_share')
-                : primary === 'picker'
-                  ? t('file.save_picker')
-                  : t('file.save_download')}
+                : t('file.save_download')}
           </Button>
         </div>
       </form>

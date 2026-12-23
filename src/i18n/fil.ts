@@ -58,7 +58,7 @@ const fil: Messages = {
     drop: 'Ihulog dito ang iyong .govtrabaho file para buksan',
     cancel: 'Kanselahin',
     close: 'Isara',
-    save_title: 'I-save ang iyong PDS sa file',
+    save_title: 'I-backup ang iyong PDS',
     save_lead: 'Backup na mabubuksan sa kahit anong device.',
     save_name: 'Pangalan ng file',
     save_protect: 'Protektahan gamit ang passphrase',

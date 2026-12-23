@@ -1,7 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import type { Browser, Page } from '@playwright/test';
-import { disableNativeFilePickers, expect, test, startBlankPds, editorUrl } from './fixtures';
+import {
+  disableNativeFilePickers,
+  expect,
+  expectAccessible,
+  test,
+  startBlankPds,
+  editorUrl,
+} from './fixtures';
 
 /**
  * Save and open `.govtrabaho` files. The File System Access API and Web Share are removed so the
@@ -41,7 +48,7 @@ async function saveFile(
   opts: { passphrase?: string } = {},
 ): Promise<{ name: string; content: string }> {
   await saveButton(page).click();
-  const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
+  const dialog = page.getByRole('dialog', { name: 'Backup your PDS' });
   await expect(dialog).toBeVisible();
   if (opts.passphrase) {
     await dialog.getByLabel('Protect with a passphrase').check();
@@ -186,7 +193,7 @@ test('drag and drop a file anywhere to open it', async ({ page, browser }) => {
 test('keyboard shortcut opens Save, and the dialog is accessible', async ({ page }) => {
   await startPds(page, 'Mendoza');
   await page.keyboard.press('ControlOrMeta+s');
-  const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
+  const dialog = page.getByRole('dialog', { name: 'Backup your PDS' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('File name')).toHaveValue('PDS_MENDOZA');
 
@@ -233,7 +240,7 @@ test('the document name is the file name, for .govtrabaho files and PDFs', async
 
   // Saving under another name renames the document.
   await saveButton(page).click();
-  const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
+  const dialog = page.getByRole('dialog', { name: 'Backup your PDS' });
   await expect(dialog.getByLabel('File name')).toHaveValue('PDS for DOH');
   // Only the name is edited: the extension is fixed, and typing it is ignored.
   await expect(dialog.getByText('.govtrabaho', { exact: true })).toBeVisible();
@@ -304,7 +311,7 @@ test('the file state: Unsaved, then Saved, then Changed, and every save makes a 
 
   // Ctrl/⌘+S always opens the Save dialog and writes a new file.
   await page.keyboard.press('ControlOrMeta+s');
-  const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
+  const dialog = page.getByRole('dialog', { name: 'Backup your PDS' });
   await expect(dialog).toContainText('A backup you can open on any device.');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -322,7 +329,7 @@ test('saving from Export also updates the file state', async ({ page }) => {
   const preview = page.getByRole('dialog', { name: /Form preview/ });
   await preview.getByRole('button', { name: 'Export' }).click();
   await page.getByRole('menuitem', { name: 'GovTrabaho file (.govtrabaho)' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
+  const dialog = page.getByRole('dialog', { name: 'Backup your PDS' });
   await expect(dialog.getByLabel('Protect with a passphrase')).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -334,4 +341,45 @@ test('saving from Export also updates the file state', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(preview).toBeHidden();
   await expect(status).toHaveAccessibleName('Saved');
+});
+
+test('the backup dialog makes downloading the main action', async ({ page }) => {
+  // A computer browser that can choose a location; the picker is stubbed and the user cancels it.
+  await page.addInitScript(() => {
+    const w = window as unknown as {
+      pickerCalls: number;
+      showSaveFilePicker: () => void;
+      showOpenFilePicker: () => void;
+    };
+    w.pickerCalls = 0;
+    w.showOpenFilePicker = () => undefined;
+    w.showSaveFilePicker = () => {
+      w.pickerCalls++;
+      throw new DOMException('Cancelled', 'AbortError');
+    };
+  });
+  await startPds(page, 'Dela Cruz');
+  await saveButton(page).click();
+  const dialog = page.getByRole('dialog', { name: 'Backup your PDS' });
+
+  const actions = dialog.locator('form').getByRole('button');
+  await expect(actions).toHaveText(['Cancel', 'Choose where to save', 'Download file']);
+  const download = dialog.getByRole('button', { name: 'Download file' });
+  const choose = dialog.getByRole('button', { name: 'Choose where to save' });
+  await expect(download).toHaveClass(/\bbg-brand\b/);
+  expect(await choose.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+    'rgba(0, 0, 0, 0)',
+  );
+  await expectAccessible(page);
+
+  await choose.click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { pickerCalls: number }).pickerCalls))
+    .toBe(1);
+  await expect(dialog).toBeVisible();
+
+  const file = page.waitForEvent('download');
+  await dialog.getByLabel('File name').press('Enter');
+  expect((await file).suggestedFilename()).toMatch(/\.govtrabaho$/);
+  await expect(dialog).toBeHidden();
 });
