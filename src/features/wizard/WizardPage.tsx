@@ -167,7 +167,7 @@ export function WizardPage() {
                 <div>
                   {meta.item && (
                     <p className="text-brand-text mb-1 text-xs font-semibold tracking-wide uppercase">
-                      {meta.item === 'WES' ? 'Attachment' : `PDS ${meta.item}`}
+                      {meta.item === 'WES' ? t('wizard.attachment') : `PDS ${meta.item}`}
                     </p>
                   )}
                   <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>

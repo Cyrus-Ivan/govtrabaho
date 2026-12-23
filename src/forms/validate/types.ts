@@ -8,6 +8,7 @@ import type { WorkIssueCode } from './work';
 import type { VoluntaryIssueCode } from './voluntary';
 import type { QuestionsIssueCode } from './questions';
 import type { ReferencesIssueCode } from './references';
+import type { WesIssueCode } from './wes';
 
 /**
  * A problem found in the profile (plan §5.7). Issues never block typing or autosave; they are shown
@@ -46,4 +47,5 @@ export type IssueCode =
   | LearningIssueCode
   | OtherIssueCode
   | QuestionsIssueCode
-  | ReferencesIssueCode;
+  | ReferencesIssueCode
+  | WesIssueCode;

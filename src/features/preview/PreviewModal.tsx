@@ -40,8 +40,10 @@ import { cn } from '@/lib/cn';
 import { PAPER_PRESETS, paperDimensionsMm, type PaperPresetId } from '@/model/paper';
 import { profileDisplayName } from '@/model/profile';
 import { requestSave } from '@/stores/fileUi';
+import { usePreviewUi, type PreviewDoc } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
 import type { StepId } from '@/features/wizard/steps';
+import { stepProgress } from '@/features/wizard/progress';
 import { PDS_STEPS, incompleteSteps } from './completeness';
 import { PaperPage } from './PaperPage';
 import { PrintPages } from './PrintPages';
@@ -94,7 +96,9 @@ export function PreviewModal({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { profile, layout, model, assetUrls, failed } = usePreviewData();
+  const doc = usePreviewUi((s) => s.doc);
+  const setDoc = usePreviewUi((s) => s.setDoc);
+  const { profile, pds, layout, model, assetUrls, failed } = usePreviewData(doc);
   const setPaperSize = useSession((s) => s.setPaperSize);
 
   // State, not a ref: the dialog's content mounts after this component, and the hooks need it.
@@ -122,14 +126,18 @@ export function PreviewModal({
   if (!profile) return null;
 
   const docName = profileDisplayName(profile, t('file.untitled'));
-  const versionInfo = VERSION_INFO[profile.meta.pdsVersion];
+  const versionInfo =
+    VERSION_INFO[doc === 'wes' ? profile.meta.wesVersion : profile.meta.pdsVersion];
+  const docLabel = doc === 'wes' ? versionInfo.shortLabel : `PDS ${versionInfo.shortLabel}`;
   const paper = profile.meta.paper;
   const preset = paper.size.preset;
   const paperLabel =
     preset === 'custom'
       ? t('preview.customPaper', paperDimensionsMm(paper.size))
       : shortPaperLabel(preset);
-  const missing = incompleteSteps(profile);
+  const missingWes: StepId[] = (stepProgress(profile, 'wes') ?? 1) < 1 ? ['wes'] : [];
+  const missing = doc === 'wes' ? missingWes : incompleteSteps(profile);
+  const partCount = doc === 'wes' ? 1 : PDS_STEPS.length;
   const total = layout?.pages.length ?? 4;
   const placements = layout?.pages.map((p) => placePage(p, paper)) ?? [];
   const paperWidth = placements[0]?.paperWidth ?? 0;
@@ -155,12 +163,12 @@ export function PreviewModal({
       setPrinting(true);
       return;
     }
-    if (!layout || !model) return;
+    if (!pds) return;
     setExporting(true);
     setExportError(false);
     try {
       const { exportPdf } = await import('@/export/pdf/exportPdf');
-      await exportPdf({ profile, layout, model, assetUrls });
+      await exportPdf({ profile, ...pds, assetUrls });
     } catch {
       setExportError(true);
     } finally {
@@ -191,7 +199,7 @@ export function PreviewModal({
                 {docName}
               </Dialog.Title>
               <p className="truncate text-xs text-white/70">
-                PDS {versionInfo.shortLabel} · {paperLabel}
+                {docLabel} · {paperLabel}
               </p>
             </div>
 
@@ -251,14 +259,42 @@ export function PreviewModal({
                 <span className="hidden sm:inline">{t('preview.export')}</span>
               </MenuTrigger>
               <MenuContent align="end">
-                <MenuItem icon={<FileDown />} onSelect={() => request('pdf')}>
-                  {t('preview.exportPdf')}
-                </MenuItem>
+                {doc === 'pds' && (
+                  <MenuItem icon={<FileDown />} onSelect={() => request('pdf')}>
+                    {t('preview.exportPdf')}
+                  </MenuItem>
+                )}
                 <MenuItem icon={<Save />} onSelect={() => requestSave()}>
                   {t('preview.exportFile')}
                 </MenuItem>
               </MenuContent>
             </MenuRoot>
+          </div>
+
+          {/* Which form to show. */}
+          <div
+            role="group"
+            aria-label={t('preview.documents')}
+            className="flex shrink-0 justify-center gap-1 bg-black/50 px-2 pb-2"
+          >
+            {(['pds', 'wes'] as PreviewDoc[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={doc === id}
+                onClick={() => {
+                  setDoc(id);
+                  setCurrent(0);
+                  if (scrollEl) scrollEl.scrollTop = 0;
+                }}
+                className={cn(
+                  'min-h-11 rounded-full px-4 text-sm font-semibold sm:min-h-9',
+                  doc === id ? 'bg-white text-black' : 'text-white hover:bg-white/15',
+                )}
+              >
+                {id === 'pds' ? t('preview.docPds') : t('preview.docWes')}
+              </button>
+            ))}
           </div>
 
           {/* Parts still empty: a reminder, never a block. */}
@@ -267,7 +303,7 @@ export function PreviewModal({
               <div className="flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" aria-hidden />
                 <p className="min-w-0 flex-1">
-                  {t('preview.incomplete', { count: missing.length, total: PDS_STEPS.length })}
+                  {t('preview.incomplete', { count: missing.length, total: partCount })}
                 </p>
                 <button
                   type="button"

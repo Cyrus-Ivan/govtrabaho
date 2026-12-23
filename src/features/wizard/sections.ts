@@ -11,6 +11,7 @@ import { SignatureStep } from './SignatureStep';
 import type { StepId } from './steps';
 import { WorkStep } from './WorkStep';
 import { VoluntaryStep } from './VoluntaryStep';
+import { WesStep } from './WesStep';
 
 /** The form for each wizard step. Steps without an entry show the "being built" placeholder. */
 export const SECTION_COMPONENTS: Partial<Record<StepId, ComponentType>> = {
@@ -25,4 +26,5 @@ export const SECTION_COMPONENTS: Partial<Record<StepId, ComponentType>> = {
   questions: QuestionsStep,
   references: ReferencesStep,
   signature: SignatureStep,
+  wes: WesStep,
 };

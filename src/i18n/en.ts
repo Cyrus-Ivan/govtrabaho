@@ -10,6 +10,7 @@ import other from './en/other';
 import questions from './en/questions';
 import references from './en/references';
 import signature from './en/signature';
+import wes from './en/wes';
 
 const en = {
   app: {
@@ -181,6 +182,7 @@ const en = {
     next: 'Save & continue',
     finish: 'Go to review',
     placeholder: 'This section is being built. Fields for this part of the form are coming soon.',
+    attachment: 'Attachment',
     previewTitle: 'Form preview',
   },
   doc: {
@@ -307,6 +309,9 @@ const en = {
     print: 'Print',
     export: 'Export',
     exportPdf: 'PDF document (.pdf)',
+    documents: 'Form to show',
+    docPds: 'PDS',
+    docWes: 'Work Experience Sheet',
     exportFile: 'GovTrabaho file (.govtrabaho)',
     exporting: 'Exporting…',
     exportFailed: 'The PDF could not be created. Please try again.',
@@ -315,8 +320,7 @@ const en = {
     incompleteHide: 'Hide',
     incompleteHint: 'You can still print or export. Go to a part to finish it:',
     confirmTitle: 'Some parts are not filled in yet',
-    confirmLead:
-      'These parts of your PDS still have empty items. Their spaces on the form will be left blank.',
+    confirmLead: 'These parts still have empty items. Their spaces on the form will be left blank.',
     printAnyway: 'Print anyway',
     exportAnyway: 'Export anyway',
     goBack: 'Go back',
@@ -519,6 +523,7 @@ const en = {
   questions: questions.questions,
   references: references.references,
   signature: signature.signature,
+  wes: wes.wes,
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
@@ -541,6 +546,7 @@ const en = {
     ...questions.issues,
     ...references.issues,
     ...signature.issues,
+    ...wes.issues,
   },
 };
 
