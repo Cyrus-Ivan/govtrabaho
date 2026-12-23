@@ -8,12 +8,12 @@ import { on } from '../target';
  * Section I on page 1 (C1), checked against the official workbooks; the same cells in all three
  * versions (only labels differ).
  */
-const besideLabel = (ref: string) => on.C1(ref, { h: 'right', v: 'bottom', fontFrom: 'D10' });
+const besideLabel = (ref: string) => on.C1(ref, { v: 'bottom', fontFrom: 'D10' });
 
 export const PERSONAL = {
   surname: on.C1('D10:N10'),
   firstName: on.C1('D11:K11'),
-  /** Shares its cell with the printed label, so the value goes bottom right. */
+  /** Shares its cell with the printed label, so the value goes at the bottom. */
   nameExtension: besideLabel('L11:N11'),
   middleName: on.C1('D12:N12'),
   birthDate: on.C1('D13:F14'),
@@ -38,10 +38,10 @@ export const PERSONAL = {
     street: on.C1('L25:N25'),
     subdivision: on.C1('I27:K27'),
     barangay: on.C1('L27:N27'),
-    // I29/L29 are unstyled in the official templates (Arial 10 italic, left); print them like
-    // every other address line.
-    cityMunicipality: on.C1('I29:K29', { h: 'center', fontFrom: 'I22' }),
-    province: on.C1('L29:N29', { h: 'center', fontFrom: 'L22' }),
+    // I29/L29 are unstyled in the official templates (Arial 10 italic, left); in Excel, style them
+    // like every other address line.
+    cityMunicipality: on.C1('I29:K29', { fontFrom: 'I22' }),
+    province: on.C1('L29:N29', { fontFrom: 'L22' }),
     zipCode: on.C1('I31:N31'),
   },
   telephone: on.C1('I32:N32'),
@@ -92,7 +92,7 @@ export function renderPersonal(ctx: RenderContext) {
   if (x.citizenship.type === 'dual') {
     if (x.citizenship.dualBy) tick('C1', PERSONAL_BOXES.dualBy[x.citizenship.dualBy]);
     const drop = ctx.page('C1')?.dropdowns[COUNTRY_DROPDOWN_INDEX];
-    if (drop) ctx.putAt('C1', drop, x.citizenship.country, 'D15', 'country');
+    if (drop) ctx.putAt('C1', drop, x.citizenship.country, 'country');
   }
 
   const address = (map: typeof PERSONAL.residential, a: Address) => {

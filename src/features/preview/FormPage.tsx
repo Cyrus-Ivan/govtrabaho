@@ -302,6 +302,7 @@ function Values({
           h={v.h_align}
           v={v.v_align}
           wrap={v.wrap}
+          indent={v.indent}
         >
           <span data-value={v.ref}>{v.text}</span>
         </TextBox>

@@ -318,6 +318,7 @@ function drawValues(
         h: v.h_align,
         v: v.v_align,
         wrap: v.wrap,
+        indent: v.indent,
       },
       measure,
     );

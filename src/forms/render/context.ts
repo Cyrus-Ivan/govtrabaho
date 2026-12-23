@@ -19,6 +19,10 @@ export interface RenderValue {
   wrap: boolean;
   /** The cell's reference, for tests and the Excel writer. */
   ref: string;
+  /** Cell whose style the Excel writer uses instead of the answer cell's own. */
+  styleFrom?: string;
+  /** Gap from the cell's left edge, in indent steps (see `ANSWER_INDENT`). */
+  indent?: number;
 }
 
 /** An image (photo, e-signature) placed on a page, in layout points. */
@@ -63,6 +67,13 @@ export interface RenderOptions {
 
 export const NA = 'N/A';
 
+/**
+ * Answers keep one look on the page, whatever the template's cell happens to specify: left-aligned
+ * with a gap from the border, in this font. The font is in all three compiled layouts.
+ */
+export const ANSWER_INDENT = 0.3;
+const ANSWER_FONT = { family: 'Arial Narrow', size: 9, bold: true } as const;
+
 /** Rectangle covering a cell range on a page, from the layout's column and row geometry. */
 export function rangeRect(page: LayoutPage, range: string) {
   const [a, b = a] = range.split(':') as [string, string?];
@@ -97,7 +108,6 @@ export interface RenderContext {
     sheet: string,
     box: { x: number; y: number; w: number; h: number },
     text: string,
-    fontFromRef: string,
     ref: string,
   ) => void;
   /** Tick a box by its printed label (labels unique on the page) or its VML id. */
@@ -125,9 +135,19 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
   }));
   const notes: RenderNote[] = [];
   const indexOf = (sheet: string) => layout.pages.findIndex((p) => p.sheet === sheet);
-  const fontOf = (page: LayoutPage, ref: string) =>
-    page.cells.find((c) => c.ref === ref)?.font ?? 0;
   const case_ = (text: string) => (options.uppercase ? text.toUpperCase() : text);
+  const answerFont = Math.max(
+    0,
+    layout.fonts.findIndex(
+      (f) =>
+        f.family === ANSWER_FONT.family &&
+        f.size === ANSWER_FONT.size &&
+        f.bold === ANSWER_FONT.bold &&
+        !f.italic &&
+        !f.underline &&
+        !f.color,
+    ),
+  );
 
   const put: RenderContext['put'] = (target, value) => {
     if (!filled(value)) return;
@@ -139,11 +159,15 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
     pages[index]!.values.push({
       ...rangeRect(page, target.ref),
       text: case_(value.trim()),
-      font: fontOf(page, target.fontFrom ?? first),
-      h_align: target.h ?? (cell?.align?.h === 'center' ? 'center' : (cell?.align?.h ?? 'left')),
+      font: answerFont,
+      h_align: target.h ?? 'left',
+      indent: ANSWER_INDENT,
       v_align: target.v ?? 'center',
       wrap: !!cell?.align?.wrap,
       ref: target.ref,
+      ...(target.styleFrom || target.fontFrom
+        ? { styleFrom: target.styleFrom ?? target.fontFrom }
+        : {}),
     });
   };
 
@@ -154,15 +178,16 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
     date: (iso) => formatDate(iso, format),
     put,
     putOrNa: (target, value, started) => put(target, filled(value) ? value : started ? NA : ''),
-    putAt: (sheet, box, text, fontFromRef, ref) => {
+    putAt: (sheet, box, text, ref) => {
       const index = indexOf(sheet);
       const page = layout.pages[index];
       if (!page || !filled(text)) return;
       pages[index]!.values.push({
         ...box,
         text: case_(text.trim()),
-        font: fontOf(page, fontFromRef),
-        h_align: 'center',
+        font: answerFont,
+        h_align: 'left',
+        indent: ANSWER_INDENT,
         v_align: 'center',
         wrap: false,
         ref,
