@@ -58,7 +58,7 @@ const en = {
     drop: 'Drop your .govtrabaho file to open it',
     cancel: 'Cancel',
     close: 'Close',
-    save_title: 'Save your PDS to a file',
+    save_title: 'Backup your PDS',
     save_lead: 'A backup you can open on any device.',
     save_name: 'File name',
     save_protect: 'Protect with a passphrase',

@@ -94,7 +94,7 @@ test('download a document as a .govtrabaho file from the list', async ({ page })
 
   await page.getByRole('button', { name: /More actions for Aquino/ }).click();
   await page.getByRole('menuitem', { name: 'Download' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Save your PDS to a file' });
+  const dialog = page.getByRole('dialog', { name: 'Backup your PDS' });
   await expect(dialog.getByLabel('File name')).toHaveValue('PDS_AQUINO');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
