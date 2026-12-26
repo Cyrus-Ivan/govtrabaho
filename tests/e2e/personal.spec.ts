@@ -89,3 +89,14 @@ test('switching to PDS 2017 changes date order and ID fields, keeping the data',
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');
   await expect(page.getByLabel('PhilSys Number (PSN)')).toHaveValue('1234567890123456');
 });
+
+test('a height typed in centimeters does not stop autosave', async ({ page }) => {
+  await startBlankPds(page);
+  await page.getByRole('textbox', { name: 'Height' }).fill('165');
+  await page.getByLabel('Surname').fill('Santos');
+  await expect(page.getByRole('status').first()).toContainText('Saved in this browser');
+  await page.reload();
+  await expect(page.getByLabel('Surname')).toHaveValue('Santos');
+  await page.getByRole('button', { name: 'Use 1.65 m' }).click();
+  await expect(page.getByRole('textbox', { name: 'Height' })).toHaveValue('1.65');
+});
