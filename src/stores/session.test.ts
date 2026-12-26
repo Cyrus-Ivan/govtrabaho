@@ -1,6 +1,6 @@
-import { GovTrabahoDB, setDb } from '@/lib/db';
+import { getDb, GovTrabahoDB, setDb } from '@/lib/db';
 import { deleteProfile, getProfile, listProfiles, saveProfile } from '@/lib/profiles';
-import { AUTOSAVE_DELAY_MS, useSession } from './session';
+import { AUTOSAVE_DELAY_MS, SAVE_RETRY_MS, useSession } from './session';
 
 describe('session store autosave', () => {
   beforeEach(() => {
@@ -163,4 +163,35 @@ describe('session store: two tabs', () => {
     expect(useSession.getState().conflict).toBeNull();
     expect((await getProfile(id))?.personal.name.surname).toBe('Santos');
   });
+});
+
+describe('session store: storage failures', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    setDb(new GovTrabahoDB(`test-${crypto.randomUUID()}`));
+    useSession.getState().reset();
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('reports storage it cannot read, and loads the document on a retry', async () => {
+    const { id } = await useSession.getState().startNew();
+    useSession.setState({ status: 'loading', profile: null });
+    vi.spyOn(getDb().profiles, 'get').mockRejectedValueOnce(new Error('blocked'));
+    await useSession.getState().init();
+    expect(useSession.getState().status).toBe('error');
+    await useSession.getState().init();
+    expect(useSession.getState().profile?.id).toBe(id);
+  });
+
+  it('tries a failed save again without another edit', async () => {
+    const { id } = await useSession.getState().startNew();
+    vi.spyOn(getDb().profiles, 'put').mockRejectedValueOnce(new Error('QuotaExceededError'));
+    useSession.getState().update((p) => void (p.personal.name.surname = 'Santos'));
+    await useSession.getState().flush();
+    expect(useSession.getState().saveState).toBe('error');
+    await vi.waitFor(() => expect(useSession.getState().saveState).toBe('saved'), {
+      timeout: SAVE_RETRY_MS + 1000,
+    });
+    expect((await getProfile(id))?.personal.name.surname).toBe('Santos');
+  }, 10_000);
 });

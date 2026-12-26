@@ -17,7 +17,8 @@ export interface FileState {
 }
 
 interface SessionState {
-  status: 'loading' | 'ready';
+  /** 'error': this browser's storage could not be read. `init` tries again. */
+  status: 'loading' | 'ready' | 'error';
   profile: Profile | null;
   saveState: SaveState;
   lastSavedAt: string | null;
@@ -51,6 +52,8 @@ interface SessionState {
 }
 
 export const AUTOSAVE_DELAY_MS = 400;
+/** After a failed save, try again this often until it works. */
+export const SAVE_RETRY_MS = 5000;
 
 /** Storage (Dexie + Zod) is loaded on demand so it stays out of the first-paint bundle. */
 const repo = () => import('@/lib/profiles');
@@ -109,15 +112,16 @@ export const useSession = create<SessionState>((set, get) => {
         saveState: 'error',
         conflict: e instanceof StaleProfileError ? e.reason : get().conflict,
       });
+      if (!get().conflict && !timer) schedule(SAVE_RETRY_MS);
     }
   }
 
-  function schedule() {
+  function schedule(delay = AUTOSAVE_DELAY_MS) {
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       timer = null;
       void persist();
-    }, AUTOSAVE_DELAY_MS);
+    }, delay);
   }
 
   function activate(profile: Profile, file: FileState | null) {
@@ -173,7 +177,7 @@ export const useSession = create<SessionState>((set, get) => {
     async keepAsCopy() {
       const { profile } = get();
       if (!profile) return null;
-      const { getAssets, replaceAssets, saveProfile } = await repo();
+      const { getAssets, storeDocument } = await repo();
       const assets = await getAssets(profile.id);
       const copy = structuredClone(profile);
       copy.id = newId();
@@ -183,26 +187,28 @@ export const useSession = create<SessionState>((set, get) => {
         const assetId = copy.declaration[field];
         if (assetId && !assets[assetId]) copy.declaration[field] = null;
       }
-      await saveProfile(copy);
-      await replaceAssets(copy.id, assets);
+      await storeDocument(copy, assets, null);
       get().load(copy, null);
       return copy.id;
     },
 
     async init() {
       const ticket = activation;
-      const { getProfile, listProfiles } = await repo();
-      const { lastProfileId } = loadPrefs();
-      let profile = lastProfileId ? await getProfile(lastProfileId) : null;
-      if (!profile) profile = (await listProfiles())[0] ?? null;
-      const file = profile ? await readFileState(profile.id) : null;
-      // A document was created or opened while this was loading; keep that one.
-      if (ticket !== activation) return;
-      if (!profile) {
-        set({ status: 'ready', profile: null, saveState: 'idle', lastSavedAt: null });
-        return;
+      if (get().status === 'error') set({ status: 'loading' });
+      try {
+        const { getProfile, listProfiles } = await repo();
+        const { lastProfileId } = loadPrefs();
+        let profile = lastProfileId ? await getProfile(lastProfileId) : null;
+        if (!profile) profile = (await listProfiles())[0] ?? null;
+        const file = profile ? await readFileState(profile.id) : null;
+        // A document was created or opened while this was loading; keep that one.
+        if (ticket !== activation) return;
+        if (profile) activate(profile, file);
+        else set({ status: 'ready', profile: null, saveState: 'idle', lastSavedAt: null });
+      } catch {
+        // Storage is blocked or broken, or its code could not be loaded.
+        if (ticket === activation) set({ status: 'error' });
       }
-      activate(profile, file);
     },
 
     async startNew(version) {

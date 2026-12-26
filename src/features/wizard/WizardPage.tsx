@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, FileQuestion, ListOrdered } from 'lucide-react';
 import { EditorHeader } from '@/components/layout/EditorHeader';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
+import { StorageProblem } from '@/components/ui/StorageProblem';
 import { Sheet } from '@/components/ui/Sheet';
 import { usePreviewUi } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
@@ -44,9 +45,12 @@ export function WizardPage() {
     if (status !== 'ready') return;
     if (useSession.getState().profile?.id === docId) return;
     let alive = true;
-    void switchProfile(docId).then((ok) => {
-      if (alive && !ok) setMissing(docId);
-    });
+    switchProfile(docId).then(
+      (ok) => {
+        if (alive && !ok) setMissing(docId);
+      },
+      () => useSession.setState({ status: 'error' }),
+    );
     return () => {
       alive = false;
     };
@@ -75,6 +79,16 @@ export function WizardPage() {
       </>
     );
   }
+
+  if (status === 'error')
+    return (
+      <>
+        <EditorHeader bare />
+        <main className="container-page grid flex-1 place-items-center py-16">
+          <StorageProblem onRetry={() => void useSession.getState().init()} />
+        </main>
+      </>
+    );
 
   if (status === 'loading' || !profile || profile.id !== docId) {
     return <div className="container-page text-support py-10" aria-busy="true" />;

@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { StorageProblem } from '@/components/ui/StorageProblem';
 import { overallProgress } from '@/features/wizard/progress';
 import { VERSION_INFO } from '@/forms/versions';
 import type { DocumentSummary } from '@/lib/profiles';
@@ -48,12 +49,23 @@ export function DocumentsPage() {
   const sort = usePrefs((s) => s.docsSort);
   const setPrefs = usePrefs((s) => s.set);
   const [docs, setDocs] = useState<DocumentSummary[] | null>(null);
+  const [blocked, setBlocked] = useState(false);
 
-  const refresh = useCallback(() => loadDocuments().then(setDocs), []);
+  const refresh = useCallback(async () => {
+    try {
+      setDocs(await loadDocuments());
+      setBlocked(false);
+    } catch {
+      setBlocked(true);
+    }
+  }, []);
 
   useEffect(() => {
     let alive = true;
-    void loadDocuments().then((list) => alive && setDocs(list));
+    loadDocuments().then(
+      (list) => alive && setDocs(list),
+      () => alive && setBlocked(true),
+    );
     return () => {
       alive = false;
     };
@@ -63,9 +75,9 @@ export function DocumentsPage() {
   useEffect(
     () =>
       useSession.subscribe((state, prev) => {
-        if (state.file !== prev.file) void loadDocuments().then(setDocs);
+        if (state.file !== prev.file) void refresh();
       }),
-    [],
+    [refresh],
   );
 
   const setQuery = (next: string) =>
@@ -216,7 +228,9 @@ export function DocumentsPage() {
             </div>
           </div>
 
-          {docs === null ? (
+          {blocked ? (
+            <StorageProblem onRetry={() => void refresh()} />
+          ) : docs === null ? (
             <div aria-busy="true" className="h-40" />
           ) : rows.length === 0 ? (
             <div className="border-line text-support grid justify-items-center gap-2 rounded-xl border border-dashed p-10 text-center">

@@ -51,6 +51,25 @@ export async function saveProfile(profile: Profile, basedOn?: string): Promise<v
   tellOtherTabs({ type: 'changed', id: valid.id });
 }
 
+/**
+ * Store a document opened from a file with its images and file record: all of it or, when the
+ * browser runs out of space, none of it.
+ */
+export async function storeDocument(
+  profile: Profile,
+  assets: Record<string, Blob>,
+  file: FileRow | null,
+): Promise<void> {
+  const valid = profileSchema.parse(profile);
+  const db = getDb();
+  await db.transaction('rw', db.profiles, db.assets, db.files, async () => {
+    await db.profiles.put({ id: valid.id, updatedAt: valid.meta.updatedAt, profile: valid });
+    await replaceAssets(valid.id, assets);
+    if (file) await db.files.put(file);
+  });
+  tellOtherTabs({ type: 'changed', id: valid.id });
+}
+
 export async function deleteProfile(id: string): Promise<void> {
   const db = getDb();
   await db.transaction('rw', db.profiles, db.assets, db.files, async () => {
@@ -93,9 +112,7 @@ export async function duplicateProfile(id: string, label: string): Promise<Profi
   copy.meta.label = clampLabel(label);
   copy.meta.createdAt = now;
   copy.meta.updatedAt = now;
-  const assets = await getAssets(id);
-  await saveProfile(copy);
-  await replaceAssets(copy.id, assets);
+  await storeDocument(copy, await getAssets(id), null);
   return copy;
 }
 

@@ -44,6 +44,8 @@ describe('opening a file', () => {
     const file = await encodeFile(p);
     vi.spyOn(getDb().profiles, 'put').mockRejectedValue(new Error('QuotaExceededError'));
     await openBlob(file, 'PDS.govtrabaho');
+    vi.restoreAllMocks();
+    expect(await getProfile(p.id)).toBeNull();
     expect(dialog()).toEqual({ kind: 'error', problem: 'storage-failed' });
     expect(useFileUi.getState().busy).toBe(false);
     expect(session().profile).toBeNull();

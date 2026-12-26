@@ -118,6 +118,11 @@ const fil: Messages = {
     nudge_action: 'I-save sa file',
     nudge_dismiss: 'Isara',
   },
+  storage: {
+    title: 'Hindi mabasa ang iyong mga dokumento',
+    body: 'Naka-block o may problema ang storage ng browser na ito. Walang nabura. Umalis sa private browsing o payagan ang site data para sa pahinang ito, saka subukang muli.',
+    retry: 'Subukang muli',
+  },
   tabs: {
     changed_title: 'Binago rin ang dokumentong ito sa ibang tab',
     changed_body:

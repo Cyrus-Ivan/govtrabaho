@@ -115,6 +115,11 @@ const en = {
     nudge_action: 'Save to file',
     nudge_dismiss: 'Dismiss',
   },
+  storage: {
+    title: 'Your documents could not be read',
+    body: 'This browser is blocking storage or has a problem with it. Nothing was deleted. Leave private browsing or allow site data for this page, then try again.',
+    retry: 'Try again',
+  },
   tabs: {
     changed_title: 'This document was also changed in another tab',
     changed_body:

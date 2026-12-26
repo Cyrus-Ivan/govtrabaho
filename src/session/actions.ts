@@ -1,12 +1,6 @@
 import { router } from '@/app/router';
 import { clampLabel, newId, profileDisplayName, type Profile } from '@/model/profile';
-import {
-  getFileRecord,
-  getProfile,
-  putFileRecord,
-  replaceAssets,
-  saveProfile,
-} from '@/lib/profiles';
+import { getFileRecord, getProfile, putFileRecord, storeDocument } from '@/lib/profiles';
 import {
   askConflict,
   askPassphrase,
@@ -183,9 +177,7 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
     let openedId = incoming.id;
 
     if (choice === 'file') {
-      await saveProfile(incoming);
-      await replaceAssets(incoming.id, blobs);
-      await putFileRecord(fileRecord);
+      await storeDocument(incoming, blobs, fileRecord);
       useSession.getState().load(incoming, fileState);
     } else if (choice === 'browser' && local) {
       // Keep this browser's version, linked to the file (so it shows as "not saved to the file").
@@ -198,8 +190,7 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
       copy.meta.label = clampLabel(`${profileDisplayName(incoming)} (copy)`);
       copy.meta.createdAt = now;
       copy.meta.updatedAt = now;
-      await saveProfile(copy);
-      await replaceAssets(copy.id, blobs);
+      await storeDocument(copy, blobs, null);
       useSession.getState().load(copy, null);
       openedId = copy.id;
     }
