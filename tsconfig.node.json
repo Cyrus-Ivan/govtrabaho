@@ -16,5 +16,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "tests/e2e", "tools"]
+  "include": ["vite.config.ts", "playwright.config.ts", "tests/e2e", "tools"],
+  "exclude": ["tools/prerender/main.tsx"]
 }

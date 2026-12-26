@@ -78,6 +78,11 @@
     text-size-adjust: 100%;
   }
 
+  /* Ready-made text that is not what the app will show (see public/boot.js). */
+  .app-loading #root {
+    visibility: hidden;
+  }
+
   body {
     @apply bg-canvas text-strong font-sans antialiased;
     min-height: 100dvh;

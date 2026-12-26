@@ -19,4 +19,12 @@ describe('reloadForNewVersion', () => {
     await reloadForNewVersion(reload);
     expect(reload).not.toHaveBeenCalled();
   });
+
+  it('does not reload when the visitor is leaving', async () => {
+    const reload = vi.fn();
+    window.dispatchEvent(new Event('beforeunload'));
+    await reloadForNewVersion(reload);
+    window.dispatchEvent(new Event('pageshow'));
+    expect(reload).not.toHaveBeenCalled();
+  });
 });

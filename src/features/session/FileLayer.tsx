@@ -1,9 +1,10 @@
+import { unlessLeaving } from '@/lib/leaving';
 import { lazy, Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileUp, Loader2 } from 'lucide-react';
 import { requestOpen, requestOpenFile, requestSave, useFileUi } from '@/stores/fileUi';
 
-const FileDialogs = lazy(() => import('./FileDialogs'));
+const FileDialogs = lazy(unlessLeaving(() => import('./FileDialogs')));
 
 function hasFiles(e: DragEvent): boolean {
   return Array.from(e.dataTransfer?.types ?? []).includes('Files');

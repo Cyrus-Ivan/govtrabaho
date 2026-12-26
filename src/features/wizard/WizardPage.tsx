@@ -1,3 +1,4 @@
+import { unlessLeaving } from '@/lib/leaving';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -8,17 +9,20 @@ import { buttonClasses } from '@/components/ui/buttonStyles';
 import { StorageProblem } from '@/components/ui/StorageProblem';
 import { Sheet } from '@/components/ui/Sheet';
 import { usePreviewUi } from '@/stores/previewUi';
-import { useSession } from '@/stores/session';
+import { startSession, useSession } from '@/stores/session';
 import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
 import { TabConflictBanner } from '@/features/session/TabConflictBanner';
+import '@/i18n/form';
 import { SECTION_COMPONENTS } from './sections';
 import { SectionNav } from './SectionNav';
 import { overallProgress } from './progress';
 import { GROUPS, STEPS, groupOf, isStepId, stepIndex, type StepId } from './steps';
 
 /** The full-screen preview loads on first use, with the form renderer and its fonts. */
-const PreviewModal = lazy(() =>
-  import('@/features/preview/PreviewModal').then((m) => ({ default: m.PreviewModal })),
+const PreviewModal = lazy(
+  unlessLeaving(() =>
+    import('@/features/preview/PreviewModal').then((m) => ({ default: m.PreviewModal })),
+  ),
 );
 
 /**
@@ -38,6 +42,8 @@ export function WizardPage() {
   const profile = useSession((s) => s.profile);
   const switchProfile = useSession((s) => s.switchProfile);
   const [missing, setMissing] = useState<string | null>(null);
+
+  useEffect(startSession, []);
 
   // The URL decides which document is open. Only react to the URL (not to the session), so that
   // File → New or Open can activate a document just before navigating to it.

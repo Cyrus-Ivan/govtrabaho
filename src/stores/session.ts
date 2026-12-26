@@ -325,3 +325,16 @@ export const useSession = create<SessionState>((set, get) => {
     },
   };
 });
+
+let started = false;
+
+/**
+ * Reads the last document from storage, once. The editor needs it; the public pages only when this
+ * browser has a document to continue, so other visitors do not download the storage code.
+ */
+export function startSession(): void {
+  // A document that was just created or opened is already there.
+  if (started || useSession.getState().status !== 'loading') return;
+  started = true;
+  void useSession.getState().init();
+}

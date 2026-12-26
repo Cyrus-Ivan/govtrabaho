@@ -15,7 +15,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && npm run prerender",
+    "prerender": "vite build --ssr tools/prerender/main.tsx --outDir node_modules/.cache/prerender --logLevel warn && NODE_ENV=production node node_modules/.cache/prerender/main.js",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",

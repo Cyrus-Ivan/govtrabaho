@@ -162,7 +162,7 @@ test('privacy page explains data handling', async ({ page }) => {
 
 test('the browser tab names the page, never the applicant', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle('GovTrabaho: Apply for government jobs with less hassle');
+  await expect(page).toHaveTitle('GovTrabaho: Free PDS and Work Experience Sheet builder');
   await page.goto('/help');
   await expect(page).toHaveTitle('Help · GovTrabaho');
   await startBlankPds(page);

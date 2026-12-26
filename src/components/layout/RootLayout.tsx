@@ -1,10 +1,13 @@
-import { Outlet, useRouterState } from '@tanstack/react-router';
+import { useEffect } from 'react';
+import { Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { Footer } from './Footer';
 import { InfoStrip } from './InfoStrip';
 import { SiteHeader } from './SiteHeader';
 import { usePageTitle } from './usePageTitle';
 import { FileLayer } from '@/features/session/FileLayer';
+import { isFilipinoPath, plainPath } from '@/lib/paths';
+import { usePrefs } from '@/stores/prefs';
 
 /**
  * App shell. Public pages get the site header and footer. The tools under /pds (documents page and
@@ -16,7 +19,15 @@ export function RootLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const inTool = pathname === '/pds' || pathname.startsWith('/pds/');
   // The landing page puts the footer inside its last full-screen section.
-  const onLanding = pathname === '/';
+  const onLanding = plainPath(pathname) === '/';
+
+  // Choosing English on a page's Filipino address goes to its plain one.
+  const navigate = useNavigate();
+  const language = usePrefs((s) => s.language);
+  useEffect(() => {
+    if (language === 'en' && isFilipinoPath(pathname))
+      void navigate({ to: plainPath(pathname), replace: true });
+  }, [language, pathname, navigate]);
   return (
     <div className="flex min-h-dvh flex-col">
       <a

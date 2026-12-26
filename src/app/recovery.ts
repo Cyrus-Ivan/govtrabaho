@@ -1,3 +1,4 @@
+import { isLeaving } from '@/lib/leaving';
 import { useSession } from '@/stores/session';
 
 const KEY = 'govtrabaho:reloaded-at';
@@ -25,7 +26,7 @@ function mayReload(): boolean {
 export async function reloadForNewVersion(
   reload: () => void = () => globalThis.location.reload(),
 ): Promise<void> {
-  if (!mayReload()) return;
+  if (isLeaving() || !mayReload()) return;
   const session = useSession.getState();
   await session.flush();
   // Never throw away edits that could not be stored; the error page says what to do.
