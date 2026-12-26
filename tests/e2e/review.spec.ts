@@ -69,6 +69,9 @@ test('the official Excel workbook downloads with the answers and ticks', async (
   await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click();
   const dialog = previewDialog(page);
   await dialog.getByRole('button', { name: 'Export' }).click();
+  const menu = (await page.getByRole('menu').boundingBox())!;
+  expect(menu.x).toBeGreaterThanOrEqual(0);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.getByRole('menuitem', { name: 'Official Excel workbook (.xlsx)' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export anyway' }).click();

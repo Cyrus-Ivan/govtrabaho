@@ -26,7 +26,7 @@ export function buttonClasses(
   extra?: string,
 ) {
   return cn(
-    'inline-flex max-w-full min-w-0 items-center justify-center rounded-lg py-1 text-center leading-tight font-semibold wrap-anywhere transition-colors select-none',
+    'inline-flex max-w-full min-w-0 items-center justify-center rounded-lg py-1 text-left leading-tight font-semibold wrap-anywhere transition-colors select-none',
     'disabled:pointer-events-none disabled:opacity-50',
     variants[variant],
     sizes[size],
