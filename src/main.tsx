@@ -11,12 +11,13 @@ import { initAnalytics } from './lib/analytics';
 import { loadPrefs } from './lib/prefs';
 import { applyTheme, watchSystemTheme } from './lib/theme';
 import { usePrefs } from './stores/prefs';
-import { useSession } from './stores/session';
+import { startSession, useSession } from './stores/session';
 
 applyTheme(loadPrefs().theme);
 watchSystemTheme(() => usePrefs.getState().theme);
 initAnalytics();
 watchForNewVersion();
+if (loadPrefs().lastProfileId) startSession();
 
 // Write pending changes before the page is hidden or closed.
 document.addEventListener('visibilitychange', () => {
@@ -24,11 +25,13 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', () => void useSession.getState().flush());
 
-// Filipino text is a separate download; wait for it, so the page does not change language on screen.
-await showLanguage(loadPrefs().language);
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <RouterProvider router={router} />
-  </StrictMode>,
-);
+async function show() {
+  // Filipino text is a separate download; wait for it, so the page does not change language on screen.
+  await showLanguage(loadPrefs().language);
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <RouterProvider router={router} />
+    </StrictMode>,
+  );
+}
+void show();

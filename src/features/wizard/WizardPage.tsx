@@ -8,7 +8,7 @@ import { buttonClasses } from '@/components/ui/buttonStyles';
 import { StorageProblem } from '@/components/ui/StorageProblem';
 import { Sheet } from '@/components/ui/Sheet';
 import { usePreviewUi } from '@/stores/previewUi';
-import { useSession } from '@/stores/session';
+import { startSession, useSession } from '@/stores/session';
 import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
 import { TabConflictBanner } from '@/features/session/TabConflictBanner';
 import { SECTION_COMPONENTS } from './sections';
@@ -38,6 +38,8 @@ export function WizardPage() {
   const profile = useSession((s) => s.profile);
   const switchProfile = useSession((s) => s.switchProfile);
   const [missing, setMissing] = useState<string | null>(null);
+
+  useEffect(startSession, []);
 
   // The URL decides which document is open. Only react to the URL (not to the session), so that
   // File → New or Open can activate a document just before navigating to it.
