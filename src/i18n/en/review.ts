@@ -13,7 +13,7 @@ const review = {
     incompleteHint: 'These stay blank on the form until you complete them.',
     fix: 'Go to {{section}}',
     versionTitle: 'Form version',
-    versionChange: 'You can change the version from the menu (☰), under Version.',
+    versionChange: 'Use the version your agency asks for. Your answers stay when you switch.',
     rule_pds2026:
       'CSC MC No. 05, s. 2026 requires this version to be accomplished in MS Excel format, by computer, with an e-signature or digital certificate and the date at the bottom of every page. Export it as Excel to submit it.',
     rule_pds2025:

@@ -5,6 +5,7 @@ import {
   isNarrow,
   test,
   startBlankPds,
+  newPds,
   editorUrl,
   openPreview,
   closePreview,
@@ -25,7 +26,7 @@ test('landing page renders, fits the screen, and is accessible', async ({ page }
   // Landing → documents page → editor.
   await page.getByRole('main').getByRole('link', { name: 'Open PDS Builder' }).first().click();
   await expect(page).toHaveURL(/\/pds$/);
-  await page.getByRole('button', { name: 'New PDS' }).click();
+  await newPds(page);
   await expect(page).toHaveURL(editorUrl('personal'));
 });
 

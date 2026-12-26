@@ -15,7 +15,8 @@ const review: DeepStrings<typeof en> = {
     incompleteHint: 'Mananatiling blangko ang mga ito sa form hangga’t hindi mo nakukumpleto.',
     fix: 'Pumunta sa {{section}}',
     versionTitle: 'Bersyon ng form',
-    versionChange: 'Mapapalitan mo ang bersyon mula sa menu (☰), sa ilalim ng Bersyon.',
+    versionChange:
+      'Gamitin ang bersyong hinihingi ng iyong ahensya. Mananatili ang mga sagot mo kapag nagpalit.',
     rule_pds2026:
       'Ayon sa CSC MC No. 05, s. 2026, dapat sagutan ang bersyong ito sa MS Excel format, gamit ang computer, may e-signature o digital certificate at petsa sa ibaba ng bawat pahina. I-export ito bilang Excel para maisumite.',
     rule_pds2025:

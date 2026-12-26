@@ -158,6 +158,12 @@ const fil: Messages = {
     transition: 'Transisyon',
     superseded: 'Luma',
     menu: 'Bersyon',
+    newTitle: 'Aling bersyon ng form ang kailangan mo?',
+    newLead:
+      'Sundin ang job posting o ang iyong ahensya. Mapapalitan mo ito mamaya nang hindi nawawala ang mga sagot mo.',
+    hint_2026: 'Ang pinakabagong form. Ito ang piliin maliban kung iba ang hinihingi ng ahensya.',
+    hint_2025: 'Tinatanggap lang habang nasa transisyon sa Revised 2026.',
+    hint_2017: 'Napalitan na, pero may mga ahensyang humihingi pa rin nito.',
   },
   landing: {
     title: 'Mag-apply sa trabaho sa gobyerno nang mas madali',
@@ -464,7 +470,7 @@ const fil: Messages = {
       },
       switchVersion: {
         q: 'Ano ang mangyayari sa mga sagot ko kapag nagpalit ako ng bersyon?',
-        a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit nito mula sa menu (☰) sa itaas ng editor, sa ilalim ng Bersyon.',
+        a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit nito sa Review at export, o mula sa menu (☰) sa itaas ng editor, sa ilalim ng Bersyon.',
       },
       wes: {
         q: 'Ano ang Work Experience Sheet?',

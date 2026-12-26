@@ -19,12 +19,15 @@ import {
   stripExtension,
   supportsFileSystemAccess,
 } from '@/session/fileSystem';
+import { NewPdsDialog } from './NewPdsDialog';
 
-/** All Open/Save dialogs, driven by the file UI store. Loaded on demand. */
+/** The New, Open and Save dialogs, driven by the file UI store. Loaded on demand. */
 export default function FileDialogs() {
   const dialog = useFileUi((s) => s.dialog);
   if (!dialog) return null;
   switch (dialog.kind) {
+    case 'new':
+      return <NewPdsDialog />;
     case 'save':
       return <SaveDialog />;
     case 'passphrase':

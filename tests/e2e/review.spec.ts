@@ -5,6 +5,7 @@ import {
   expect,
   expectAccessible,
   expectNoHorizontalScroll,
+  newPds,
   previewDialog,
   previewPage,
   startBlankPds,
@@ -33,6 +34,21 @@ test('the review lists what is left, links to it, and leads to the forms', async
 
   await page.getByRole('link', { name: 'Go to Personal information' }).first().click();
   await expect(page).toHaveURL(editorUrl('personal'));
+});
+
+test('the version is chosen at the start and can be changed on the review', async ({ page }) => {
+  await page.goto('/pds');
+  await newPds(page, /^Revised 2017/);
+  await expect(page).toHaveURL(editorUrl('personal'));
+  await page.goto(page.url().replace(/[^/]+$/, 'review'));
+
+  const version = page.getByRole('group', { name: 'Form version' });
+  await expect(version.getByRole('radio', { name: /^Revised 2017/ })).toBeChecked();
+  await version.getByRole('radio', { name: /^Revised 2026/ }).check();
+  await expect(
+    page.getByText(/requires this version to be accomplished in MS Excel/),
+  ).toBeVisible();
+  await expectNoHorizontalScroll(page);
 });
 
 test('no section is left as a placeholder', async ({ page }) => {

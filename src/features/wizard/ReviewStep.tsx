@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { useEraseDocument } from '@/features/documents/navigation';
 import { sortNewestFirst } from '@/forms/learning';
 import { validateAll, type Issue, type IssueCode } from '@/forms/validate';
-import { VERSION_INFO, type PdsVersionId } from '@/forms/versions';
+import type { PdsVersionId } from '@/forms/versions';
 import { sortWorkByDate } from '@/forms/work';
 import type { Profile } from '@/model/profile';
 import { requestSave } from '@/stores/fileUi';
@@ -14,6 +14,7 @@ import { openPreview } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
 import { stepProgress } from './progress';
 import { STEP_IDS, type StepId } from './steps';
+import { VersionPicker } from './VersionPicker';
 
 /** The wizard step where an issue's field lives, from the first part of its path. */
 const STEP_OF_PATH: Record<string, StepId> = {
@@ -134,7 +135,6 @@ export function ReviewStep() {
   const errors = issues.filter((i) => i.severity === 'error');
   const warnings = issues.filter((i) => i.severity === 'warning');
   const incomplete = STEP_IDS.filter((s) => (stepProgress(profile, s) ?? 1) < 1);
-  const version = VERSION_INFO[profile.meta.pdsVersion];
   const ready = errors.length === 0 && incomplete.length === 0;
 
   return (
@@ -201,14 +201,9 @@ export function ReviewStep() {
         <h2 id="review-version" className="text-lg font-bold">
           {t('review.versionTitle')}
         </h2>
-        <p className="font-semibold">
-          {version.title}{' '}
-          <span className="text-support font-normal">
-            · {t(`version.${version.status}`)} · {version.legalBasis}
-          </span>
-        </p>
-        <p className="text-sm">{t(RULE_KEY[profile.meta.pdsVersion])}</p>
         <p className="text-support text-sm">{t('review.versionChange')}</p>
+        <VersionPicker />
+        <p className="text-sm">{t(RULE_KEY[profile.meta.pdsVersion])}</p>
       </section>
 
       <section className="grid grid-cols-1 gap-3" aria-labelledby="review-export">

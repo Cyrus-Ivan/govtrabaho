@@ -156,6 +156,11 @@ const en = {
     transition: 'Transition',
     superseded: 'Older',
     menu: 'Version',
+    newTitle: 'Which form version do you need?',
+    newLead: 'Follow the job posting or your agency. You can switch later and keep your answers.',
+    hint_2026: 'The newest form. Choose this unless your agency asks for another.',
+    hint_2025: 'Accepted only during the transition to Revised 2026.',
+    hint_2017: 'Replaced, but some agencies still ask for it.',
   },
   landing: {
     title: 'Apply for government jobs with less hassle',
@@ -458,7 +463,7 @@ const en = {
       },
       switchVersion: {
         q: 'What happens to my answers if I switch versions?',
-        a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch it from the menu (☰) at the top of the editor, under Version.',
+        a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch it in Review and export, or from the menu (☰) at the top of the editor, under Version.',
       },
       wes: {
         q: 'What is the Work Experience Sheet?',
