@@ -37,6 +37,7 @@ import {
   MenuTrigger,
 } from '@/components/ui/Menu';
 import { Modal } from '@/components/ui/Modal';
+import { useReturnFocus } from '@/components/ui/useReturnFocus';
 import { placePage } from '@/forms/render/placement';
 import { VERSION_INFO } from '@/forms/versions';
 import { cn } from '@/lib/cn';
@@ -99,6 +100,7 @@ export function PreviewModal({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const returnFocus = useReturnFocus();
   const doc = usePreviewUi((s) => s.doc);
   const setDoc = usePreviewUi((s) => s.setDoc);
   const { profile, pds, wes, layout, model, assetUrls, failed } = usePreviewData(doc);
@@ -235,6 +237,7 @@ export function PreviewModal({
       <Dialog.Portal>
         <Dialog.Overlay className="data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-40 bg-black/85" />
         <Dialog.Content
+          {...returnFocus}
           className="data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-40 flex flex-col text-white outline-none"
           aria-describedby={undefined}
         >

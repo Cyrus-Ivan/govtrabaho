@@ -91,6 +91,14 @@
     outline-offset: 2px;
   }
 
+  /* In the editor, the focused field never sits under the bars at the top and bottom. */
+  html:has([data-editor]) {
+    scroll-padding-block: 5rem 1rem;
+    @media (width < 64rem) {
+      scroll-padding-block: 9rem 6rem;
+    }
+  }
+
   /* Inputs at 16px+ avoid iOS zoom-on-focus. */
   input,
   select,

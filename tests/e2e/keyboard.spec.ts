@@ -1,0 +1,49 @@
+import { closePreview, expect, isNarrow, openPreview, startBlankPds, test } from './fixtures';
+
+test('a new section starts at its heading', async ({ page }) => {
+  await startBlankPds(page);
+  await page.getByRole('button', { name: 'Save & continue' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Family background' })).toBeFocused();
+
+  if (isNarrow(page)) await page.getByRole('button', { name: /Part 1 of 5/ }).click();
+  await page.getByRole('link', { name: 'Personal information' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Personal information' })).toBeFocused();
+});
+
+test('closing a dialog goes back to the button that opened it', async ({ page }) => {
+  await startBlankPds(page);
+  const banner = page.getByRole('banner');
+  await openPreview(page);
+  await closePreview(page);
+  await expect(banner.getByRole('button', { name: 'Export', exact: true })).toBeFocused();
+
+  // From a menu, the item is gone by then: the menu's button gets the focus.
+  await banner.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('menuitem', { name: 'Save to file…' }).click();
+  await expect(page.getByRole('dialog', { name: 'Backup your PDS' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(banner.getByRole('button', { name: 'Menu' })).toBeFocused();
+});
+
+test('the focused field is never hidden behind the bars', async ({ page }) => {
+  await startBlankPds(page);
+  await page.getByLabel('Surname').focus();
+  const hidden: string[] = [];
+  for (const key of [...Array(35).fill('Tab'), ...Array(35).fill('Shift+Tab')] as string[]) {
+    await page.keyboard.press(key);
+    const covered = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
+      if (!el.closest('main')) return null;
+      const { left, top, width, height } = el.getBoundingClientRect();
+      const x = left + Math.min(width / 2, 20);
+      const at = (y: number) => {
+        const hit = document.elementFromPoint(x, y);
+        return !!hit?.closest('main');
+      };
+      return at(top + 2) && at(top + height - 2) ? null : (el.id || el.tagName) + ` ${top}`;
+    });
+    if (covered) hidden.push(covered);
+  }
+  expect(hidden).toEqual([]);
+});

@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useReturnFocus } from './useReturnFocus';
 
 interface ModalProps {
   open: boolean;
@@ -23,11 +24,13 @@ export function Modal({
   closeLabel,
   modalOnly,
 }: ModalProps) {
+  const returnFocus = useReturnFocus();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="bg-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-40" />
         <Dialog.Content
+          {...returnFocus}
           onPointerDownOutside={modalOnly ? (e) => e.preventDefault() : undefined}
           className={
             'bg-surface text-strong data-[state=open]:animate-in fixed z-50 flex max-h-[92dvh] flex-col shadow-lg ' +

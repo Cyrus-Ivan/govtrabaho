@@ -2,6 +2,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
+import { useReturnFocus } from './useReturnFocus';
 
 export type SheetSide = 'left' | 'right' | 'bottom' | 'responsive-left';
 
@@ -21,7 +22,7 @@ interface SheetProps {
   title: string;
   side?: SheetSide;
   children: ReactNode;
-  closeLabel?: string;
+  closeLabel: string;
 }
 
 /** Accessible modal panel (Radix Dialog) used for drawers, bottom sheets and slide-overs. */
@@ -31,13 +32,15 @@ export function Sheet({
   title,
   side = 'left',
   children,
-  closeLabel = 'Close',
+  closeLabel,
 }: SheetProps) {
+  const returnFocus = useReturnFocus();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="bg-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-40" />
         <Dialog.Content
+          {...returnFocus}
           aria-describedby={undefined}
           className={cn(
             'bg-surface data-[state=open]:animate-in fixed z-50 flex flex-col shadow-lg',
