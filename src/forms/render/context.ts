@@ -2,6 +2,7 @@ import type { Layout, LayoutPage } from '@/forms/layouts/types';
 import { filled } from '@/forms/validate/rules';
 import { VERSION_INFO, type PdsVersionId } from '@/forms/versions';
 import { formatDate } from '@/lib/dates';
+import { toPrintable } from '@/lib/printable';
 import type { Profile } from '@/model/profile';
 import type { Target } from './target';
 
@@ -148,7 +149,14 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
   const notes: RenderNote[] = [];
   let section = '';
   const indexOf = (sheet: string) => layout.pages.findIndex((p) => p.sheet === sheet);
-  const case_ = (text: string) => (options.uppercase ? text.toUpperCase() : text);
+  const lost = new Map<string, Set<string>>();
+  /** A value as the forms' font can print it; what it cannot is noted under the page. */
+  const printable = (sheet: string, value: string) => {
+    const clean = toPrintable(value.trim());
+    if (clean.lost.length > 0)
+      lost.set(sheet, new Set([...(lost.get(sheet) ?? []), ...clean.lost]));
+    return options.uppercase ? clean.text.toUpperCase() : clean.text;
+  };
   const answerFont = Math.max(
     0,
     layout.fonts.findIndex(
@@ -171,7 +179,7 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
     const cell = page.cells.find((c) => c.ref === first);
     pages[index]!.values.push({
       ...rangeRect(page, target.ref),
-      text: case_(value.trim()),
+      text: printable(target.sheet, value),
       font: answerFont,
       h_align: target.h ?? 'left',
       indent: ANSWER_INDENT,
@@ -199,7 +207,7 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
       if (!page || !filled(text)) return;
       pages[index]!.values.push({
         ...box,
-        text: case_(text.trim()),
+        text: printable(sheet, text),
         font: answerFont,
         h_align: 'left',
         indent: ANSWER_INDENT,
@@ -229,5 +237,12 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
       section = name;
     },
   };
-  return { ctx, pages, notes };
+  /** Notes about characters that could not be printed, once every value is placed. */
+  const lostNotes = (): RenderNote[] =>
+    [...lost].map(([sheet, chars]) => ({
+      code: 'unprintable',
+      params: { characters: [...chars].join(' ') },
+      sheet,
+    }));
+  return { ctx, pages, notes, lostNotes };
 }

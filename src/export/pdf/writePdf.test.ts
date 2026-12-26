@@ -1,8 +1,10 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFPage } from 'pdf-lib';
 import regular from '@fontsource/arimo/files/arimo-latin-400-normal.woff?inline';
 import bold from '@fontsource/arimo/files/arimo-latin-700-normal.woff?inline';
 import italic from '@fontsource/arimo/files/arimo-latin-400-italic.woff?inline';
 import boldItalic from '@fontsource/arimo/files/arimo-latin-700-italic.woff?inline';
+import extRegular from '@fontsource/arimo/files/arimo-latin-ext-400-normal.woff?inline';
+import extBold from '@fontsource/arimo/files/arimo-latin-ext-700-normal.woff?inline';
 import { loadLayout } from '@/forms/layouts';
 import { toRenderModel } from '@/forms/render/model';
 import { createEmptyProfile } from '@/model/profile';
@@ -73,5 +75,37 @@ describe('writePdf', () => {
     expect(width).toBeCloseTo((210 / 25.4) * 72, 1);
     expect(height).toBeCloseTo((297 / 25.4) * 72, 1);
     expect(doc.getTitle()).toBe('CS Form No. 212, Revised 2026');
+  }, 30_000);
+
+  it('prints ₱ and letters the basic font file lacks', async () => {
+    const profile = createEmptyProfile();
+    profile.personal.name.surname = 'Kőszeg ₱100';
+    const layout = await loadLayout('pds-2026');
+    const extendedFonts = {
+      regular: font(extRegular),
+      bold: font(extBold),
+      italic: font(extRegular),
+      boldItalic: font(extBold),
+    };
+    const drawn: Array<[string, number]> = [];
+    const spy = vi.spyOn(PDFPage.prototype, 'drawText').mockImplementation((text, options) => {
+      if (/[₱ő]|K|szeg|100/.test(text) && options!.font!.name.length)
+        drawn.push([text, options!.x!]);
+    });
+    await writePdf({
+      layout,
+      model: toRenderModel(profile, layout),
+      paper: { size: { preset: 'a4' }, scaling: 'fit', margins: 'normal' },
+      fonts,
+      extendedFonts,
+    });
+    spy.mockRestore();
+    const texts = drawn.map(([text]) => text);
+    const start = texts.indexOf('K');
+    expect(texts.slice(start, start + 5)).toEqual(['K', 'ő', 'szeg ', '₱', '100']);
+    // Each piece starts where the one before it ends.
+    const xs = drawn.slice(start, start + 5).map(([, x]) => x);
+    expect([...xs].sort((a, b) => a - b)).toEqual(xs);
+    expect(new Set(xs).size).toBe(5);
   }, 30_000);
 });

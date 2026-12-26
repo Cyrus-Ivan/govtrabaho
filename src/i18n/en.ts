@@ -375,6 +375,8 @@ const en = {
       'You listed {{count}} voluntary work entries. Page 3 holds {{rows}}; the rest are on a continuation sheet (C9) after page 4.',
     learningOverflow:
       'You listed {{count}} trainings. Page 3 holds {{rows}}; the rest are on a continuation sheet (C10) after page 4.',
+    unprintable:
+      'These characters cannot be printed on the form and show as “?”: {{characters}}. Please replace them in your answers.',
     answerAttached:
       '{{item}}: this answer is too long for its space, even in small print. The form shows the start of it, and an attached sheet after the form has all of it (no. {{n}}).',
     otherOverflow:

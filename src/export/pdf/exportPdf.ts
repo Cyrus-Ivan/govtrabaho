@@ -2,9 +2,14 @@ import regularUrl from '@fontsource/arimo/files/arimo-latin-400-normal.woff?url'
 import boldUrl from '@fontsource/arimo/files/arimo-latin-700-normal.woff?url';
 import italicUrl from '@fontsource/arimo/files/arimo-latin-400-italic.woff?url';
 import boldItalicUrl from '@fontsource/arimo/files/arimo-latin-700-italic.woff?url';
+import extRegularUrl from '@fontsource/arimo/files/arimo-latin-ext-400-normal.woff?url';
+import extBoldUrl from '@fontsource/arimo/files/arimo-latin-ext-700-normal.woff?url';
+import extItalicUrl from '@fontsource/arimo/files/arimo-latin-ext-400-italic.woff?url';
+import extBoldItalicUrl from '@fontsource/arimo/files/arimo-latin-ext-700-italic.woff?url';
 import type { Layout } from '@/forms/layouts/types';
 import type { RenderModel } from '@/forms/render/model';
 import { PDFDocument } from 'pdf-lib';
+import { needsExtendedFont } from '@/lib/printable';
 import type { Profile } from '@/model/profile';
 import { downloadFile } from '@/session/fileSystem';
 import { exportFileName, type ExportDoc } from '../fileName';
@@ -16,7 +21,11 @@ import { writePdf, type FontFiles, type PdfImage } from './writePdf';
  * Loaded only when the user exports, so pdf-lib stays out of the editor bundle.
  */
 
-let fontCache: Promise<FontFiles> | null = null;
+const LATIN = [regularUrl, boldUrl, italicUrl, boldItalicUrl];
+/** ₱ and the letters of other Latin alphabets; only fetched for answers that have them. */
+const EXTENDED = [extRegularUrl, extBoldUrl, extItalicUrl, extBoldItalicUrl];
+
+const fontCache = new Map<string[], Promise<FontFiles>>();
 
 async function bytes(url: string): Promise<Uint8Array> {
   const res = await fetch(url);
@@ -24,17 +33,18 @@ async function bytes(url: string): Promise<Uint8Array> {
   return new Uint8Array(await res.arrayBuffer());
 }
 
-function loadFonts(): Promise<FontFiles> {
-  fontCache ??= Promise.all([regularUrl, boldUrl, italicUrl, boldItalicUrl].map(bytes)).then(
-    ([regular, bold, italic, boldItalic]) => ({
-      regular: regular!,
-      bold: bold!,
-      italic: italic!,
-      boldItalic: boldItalic!,
-    }),
-  );
-  fontCache.catch(() => (fontCache = null));
-  return fontCache;
+function loadFonts(urls: string[]): Promise<FontFiles> {
+  const cached = fontCache.get(urls);
+  if (cached) return cached;
+  const loading = Promise.all(urls.map(bytes)).then(([regular, bold, italic, boldItalic]) => ({
+    regular: regular!,
+    bold: bold!,
+    italic: italic!,
+    boldItalic: boldItalic!,
+  }));
+  fontCache.set(urls, loading);
+  loading.catch(() => fontCache.delete(urls));
+  return loading;
 }
 
 interface PdfPart {
@@ -51,11 +61,17 @@ async function partToPdf(
   const { layout, model, title } = part;
   const used = new Set(model.pages.flatMap((p) => p.images.map((i) => i.assetId)));
   const images: Record<string, PdfImage> = await loadImages(used, assetUrls);
+  const extended = model.pages.some((p) => p.values.some((v) => needsExtendedFont(v.text)));
+  const [fonts, extendedFonts] = await Promise.all([
+    loadFonts(LATIN),
+    extended ? loadFonts(EXTENDED) : undefined,
+  ]);
   return writePdf({
     layout,
     model,
     paper: profile.meta.paper,
-    fonts: await loadFonts(),
+    fonts,
+    extendedFonts,
     images,
     title,
   });

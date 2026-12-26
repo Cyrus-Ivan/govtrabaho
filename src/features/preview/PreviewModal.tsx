@@ -21,10 +21,11 @@ import {
   StickyNote,
   X,
 } from 'lucide-react';
-import '@fontsource/arimo/latin-400.css';
-import '@fontsource/arimo/latin-700.css';
-import '@fontsource/arimo/latin-400-italic.css';
-import '@fontsource/arimo/latin-700-italic.css';
+// Every script, each downloaded only when a page has letters from it (₱ is outside the basic one).
+import '@fontsource/arimo/400.css';
+import '@fontsource/arimo/700.css';
+import '@fontsource/arimo/400-italic.css';
+import '@fontsource/arimo/700-italic.css';
 import { Button } from '@/components/ui/Button';
 import {
   MenuContent,

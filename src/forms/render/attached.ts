@@ -2,6 +2,7 @@ import type { Layout, LayoutPage } from '@/forms/layouts/types';
 import { VERSION_INFO } from '@/forms/versions';
 import { applicantName } from '@/forms/wes';
 import { formatDate } from '@/lib/dates';
+import { toPrintable } from '@/lib/printable';
 import { wrapText } from '@/lib/textWidth';
 import { paperDimensionsMm } from '@/model/paper';
 import type { Profile } from '@/model/profile';
@@ -84,7 +85,7 @@ export function attachedPages(
     y = INSET;
     place(ATTACHED_TITLE, bold);
     y += LINE;
-    place(applicantName(profile), regular);
+    place(toPrintable(applicantName(profile)).text, regular);
     y += LINE * 2;
   };
   const ensure = (h: number) => {

@@ -16,6 +16,7 @@ import fontkit from '@pdf-lib/fontkit';
 import type { Layout, LayoutFont, LayoutPage } from '@/forms/layouts/types';
 import type { RenderModel, RenderPage } from '@/forms/render/model';
 import { placePage, type Placement } from '@/forms/render/placement';
+import { needsExtendedFont } from '@/lib/printable';
 import type { PaperSettings } from '@/model/paper';
 import { placeParagraphs, placeText, type Measure, type PlacedLine, type Run } from './textLayout';
 
@@ -37,12 +38,66 @@ export interface PdfInput {
   model: RenderModel;
   paper: PaperSettings;
   fonts: FontFiles;
+  /** The same styles with the letters and signs `fonts` lacks (₱, ő…), when an answer needs them. */
+  extendedFonts?: FontFiles;
   /** Photo and e-signature, keyed by asset id. */
   images?: Record<string, PdfImage>;
   title?: string;
 }
 
 const BLACK = rgb(0, 0, 0);
+
+type FontOf = (f: LayoutFont, extended: boolean) => PDFFont;
+
+const styleOf = (f: LayoutFont): keyof FontFiles => {
+  const bold = !!f.bold || f.family === 'Arial Black';
+  return bold ? (f.italic ? 'boldItalic' : 'bold') : f.italic ? 'italic' : 'regular';
+};
+
+/** Text split where it has to change between the two font files of a style. */
+function byFontFile(text: string): Array<{ text: string; extended: boolean }> {
+  if (!needsExtendedFont(text)) return [{ text, extended: false }];
+  const parts: Array<{ text: string; extended: boolean }> = [];
+  for (const ch of text) {
+    const extended = needsExtendedFont(ch);
+    const last = parts[parts.length - 1];
+    if (last?.extended === extended) last.text += ch;
+    else parts.push({ text: ch, extended });
+  }
+  return parts;
+}
+
+async function embedFonts(
+  doc: PDFDocument,
+  files: FontFiles,
+  extendedFiles: FontFiles | undefined,
+): Promise<{ fontOf: FontOf; measure: Measure }> {
+  const embed = async (f: FontFiles) => ({
+    regular: await doc.embedFont(f.regular, { subset: true }),
+    bold: await doc.embedFont(f.bold, { subset: true }),
+    italic: await doc.embedFont(f.italic, { subset: true }),
+    boldItalic: await doc.embedFont(f.boldItalic, { subset: true }),
+  });
+  const base = await embed(files);
+  const extended = extendedFiles ? await embed(extendedFiles) : base;
+  const fontOf: FontOf = (f, ext) => (ext ? extended : base)[styleOf(f)];
+
+  // Shaping text to measure it is slow, and the same words are measured again and again.
+  const widths = new Map<string, number>();
+  const measure: Measure = (text, f) => {
+    const key = `${styleOf(f)}/${text}`;
+    let width = widths.get(key);
+    if (width === undefined) {
+      width = byFontFile(text).reduce(
+        (sum, part) => sum + fontOf(f, part.extended).widthOfTextAtSize(part.text, 1),
+        0,
+      );
+      widths.set(key, width);
+    }
+    return width * f.size;
+  };
+  return { fontOf, measure };
+}
 
 function color(hex: string | undefined) {
   if (!hex) return BLACK;
@@ -87,23 +142,7 @@ export async function writePdf(input: PdfInput): Promise<Uint8Array> {
   const { layout, model, paper } = input;
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
-  const faces = {
-    regular: await doc.embedFont(input.fonts.regular, { subset: true }),
-    bold: await doc.embedFont(input.fonts.bold, { subset: true }),
-    italic: await doc.embedFont(input.fonts.italic, { subset: true }),
-    boldItalic: await doc.embedFont(input.fonts.boldItalic, { subset: true }),
-  };
-  const fontOf = (f: LayoutFont): PDFFont => {
-    const bold = !!f.bold || f.family === 'Arial Black';
-    return bold
-      ? f.italic
-        ? faces.boldItalic
-        : faces.bold
-      : f.italic
-        ? faces.italic
-        : faces.regular;
-  };
-  const measure: Measure = (text, f) => fontOf(f).widthOfTextAtSize(text, f.size);
+  const { fontOf, measure } = await embedFonts(doc, input.fonts, input.extendedFonts);
 
   const images: Record<string, PDFImage> = {};
   for (const [id, img] of Object.entries(input.images ?? {})) {
@@ -128,7 +167,7 @@ function drawLines(
   c: PageCanvas,
   lines: PlacedLine[],
   squeeze: number,
-  fontOf: (f: LayoutFont) => PDFFont,
+  fontOf: FontOf,
   measure: Measure,
 ) {
   for (const line of lines) {
@@ -140,14 +179,19 @@ function drawLines(
       );
     let x = line.x;
     for (const seg of line.segments) {
-      if (seg.text.trim())
-        c.page.drawText(seg.text, {
-          x: c.x(x),
-          y: c.y(line.baseline),
-          size: c.len(seg.font.size),
-          font: fontOf(seg.font),
-          color: color(seg.font.color),
-        });
+      if (seg.text.trim()) {
+        let at = x;
+        for (const part of byFontFile(seg.text)) {
+          c.page.drawText(part.text, {
+            x: c.x(at),
+            y: c.y(line.baseline),
+            size: c.len(seg.font.size),
+            font: fontOf(seg.font, part.extended),
+            color: color(seg.font.color),
+          });
+          at += measure(part.text, seg.font);
+        }
+      }
       if (seg.font.underline) {
         const w = measure(seg.text.trimEnd(), seg.font);
         c.page.drawLine({
@@ -167,7 +211,7 @@ function drawStatic(
   c: PageCanvas,
   page: LayoutPage,
   fonts: LayoutFont[],
-  fontOf: (f: LayoutFont) => PDFFont,
+  fontOf: FontOf,
   measure: Measure,
 ) {
   for (const cell of page.cells) {
@@ -285,7 +329,7 @@ function drawValues(
   page: LayoutPage,
   render: RenderPage,
   fonts: LayoutFont[],
-  fontOf: (f: LayoutFont) => PDFFont,
+  fontOf: FontOf,
   measure: Measure,
   images: Record<string, PDFImage>,
 ) {

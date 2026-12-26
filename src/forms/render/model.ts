@@ -31,7 +31,7 @@ export function toRenderModel(
   layout: Layout,
   options: RenderOptions = {},
 ): RenderModel {
-  const { ctx, pages, notes } = createContext(profile, layout, options);
+  const { ctx, pages, notes, lostNotes } = createContext(profile, layout, options);
   for (const [name, render] of SECTION_RENDERERS) {
     ctx.section(name);
     render(ctx);
@@ -39,5 +39,6 @@ export function toRenderModel(
   const attachments = fitValues(layout, pages);
   for (const a of attachments)
     ctx.note({ code: 'answerAttached', params: { n: a.n, item: a.item }, sheet: a.sheet });
+  notes.push(...lostNotes());
   return { pages, notes, attachments };
 }

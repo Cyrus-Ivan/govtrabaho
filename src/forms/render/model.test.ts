@@ -340,6 +340,18 @@ describe('toRenderModel', () => {
     }
   });
 
+  it('prints a mark for characters the font lacks, and says so', () => {
+    const m = model((p) => {
+      p.personal.name.surname = 'Cruz 😀';
+    });
+    expect(valuesOf(m)['D10:N10']).toBe('Cruz ?');
+    expect(m.notes).toContainEqual({
+      code: 'unprintable',
+      params: { characters: '😀' },
+      sheet: 'C1',
+    });
+  });
+
   it('can write everything in capital letters', () => {
     const v = valuesOf(model((p) => void (p.personal.name.surname = 'Dela Cruz'), L2026, true));
     expect(v['D10:N10']).toBe('DELA CRUZ');

@@ -2,6 +2,7 @@ import type { Layout, LayoutPage } from '@/forms/layouts/types';
 import { VERSION_INFO } from '@/forms/versions';
 import { applicantName, wesSheetEntries, WES_NA, WES_TEXT } from '@/forms/wes';
 import { formatDate } from '@/lib/dates';
+import { toPrintable } from '@/lib/printable';
 import { textWidth, wrapText } from '@/lib/textWidth';
 import { paperDimensionsMm } from '@/model/paper';
 import type { Profile } from '@/model/profile';
@@ -38,6 +39,13 @@ const FONTS: Layout['fonts'] = [
  * breaks identical in every output.
  */
 export function buildWes(profile: Profile): { layout: Layout; model: RenderModel } {
+  const lost = new Set<string>();
+  /** Text as the font can print it; what it cannot is noted under the first page. */
+  const clean = (text: string) => {
+    const result = toPrintable(text);
+    result.lost.forEach((ch) => lost.add(ch));
+    return result.text;
+  };
   const { widthMm, heightMm } = paperDimensionsMm(profile.meta.paper.size);
   const margin = MARGINS_PT[profile.meta.paper.margins];
   const width = widthMm * MM_TO_PT - 2 * margin;
@@ -105,7 +113,7 @@ export function buildWes(profile: Profile): { layout: Layout; model: RenderModel
   const paragraph = (text: string, x: number, font: number, ref: string, after = 0) => {
     const bold = font === F.bold;
     const size = FONTS[font]!.size;
-    for (const line of wrapText(text, size, right - left - x - 4, { bold })) {
+    for (const line of wrapText(clean(text), size, right - left - x - 4, { bold })) {
       ensure(LINE);
       if (line) place(line, x, font, ref);
       y += LINE;
@@ -117,7 +125,7 @@ export function buildWes(profile: Profile): { layout: Layout; model: RenderModel
   const labelled = (label: string, value: string, x: number, ref: string, after = 2) => {
     ensure(LINE);
     const labelWidth = textWidth(label, SIZE, true) + 6;
-    const lines = wrapText(value, SIZE, right - left - x - 4, {
+    const lines = wrapText(clean(value), SIZE, right - left - x - 4, {
       firstLineWidth: right - left - x - 4 - labelWidth,
     });
     place(label, x, F.bold, `${ref}.label`);
@@ -195,7 +203,7 @@ export function buildWes(profile: Profile): { layout: Layout; model: RenderModel
       ref: 'signature',
     });
   y += 40;
-  place(applicantName(profile), blockX, F.bold, 'name', blockW, 'center');
+  place(clean(applicantName(profile)), blockX, F.bold, 'name', blockW, 'center');
   y += LINE;
   current.page.shapes.push({
     kind: 'line',
@@ -238,6 +246,12 @@ export function buildWes(profile: Profile): { layout: Layout; model: RenderModel
       fonts: FONTS,
       pages: pages.map((p) => p.page),
     },
-    model: { pages: pages.map((p) => p.render), notes: [], attachments: [] },
+    model: {
+      pages: pages.map((p) => p.render),
+      notes: lost.size
+        ? [{ code: 'unprintable', params: { characters: [...lost].join(' ') }, sheet: 'WES1' }]
+        : [],
+      attachments: [],
+    },
   };
 }
