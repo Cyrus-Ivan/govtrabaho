@@ -96,6 +96,15 @@ describe.each(PDS_VERSIONS)('writeXlsx on %s', (version) => {
     expect(await read('xl/workbook.xml')).toContain('name="Attached"');
   });
 
+  it('writes an answer after its label when the label’s cell covers the answer’s', async () => {
+    const { cell } = await build(version, (p) => {
+      p.questions.q35b = { ...p.questions.q35b!, answer: true, details: 'Theft, dismissed' };
+    });
+    expect(await cell('xl/worksheets/sheet4.xml', 'G19')).toMatch(
+      /If YES, give details: Theft, dismissed$/,
+    );
+  });
+
   it('ticks the matching controls, and every ticked box finds its control', async () => {
     const { zip, read, layout } = await build(version);
     const model = toRenderModel(

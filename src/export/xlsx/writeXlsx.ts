@@ -540,11 +540,28 @@ export async function writeXlsx(input: XlsxInput): Promise<Uint8Array> {
 
     const sheet = new SheetXml(xml);
     const cellOf = (ref: string) => page.cells.find((c) => c.ref === ref);
+    const merges = [...xml.matchAll(/<mergeCell ref="([^"]+)"\s*\/>/g)].map((m) => m[1]!);
+    /** The labelled cell a merge stretches over this one: anything written here would be hidden. */
+    const coveredBy = (ref: string) =>
+      merges
+        .filter((m) => m.split(':')[0] !== ref && overlap(boxOf(m), boxOf(ref)))
+        .map((m) => cellOf(m.split(':')[0]!))
+        .find((c) => c?.text?.trim());
     for (const value of render.values) {
       const first = value.ref.split(':')[0]!;
       if (!/^[A-Z]+\d+$/.test(first)) continue;
       const { row } = splitRef(first);
       if (row === TITLE_ROW) continue;
+      const cover = coveredBy(first);
+      if (cover) {
+        // The answer replaces the blank line printed after the label.
+        const text = `${cover.text!.replace(/[_\s]+$/, '')} ${value.text}`;
+        sheet.setText(cover.ref, text);
+        const room = roomFor({ ...value, w: cover.w }, true) * 0.94;
+        const size = [10, 9, 8, 7].find((s) => textWidth(text, s, true) <= room) ?? 6;
+        if (size < 10) sheet.setStyle(cover.ref, styles.fitted(sheet.styleOf(cover.ref), size));
+        continue;
+      }
       // Some answer cells also hold their printed label: the answer goes after it.
       const label = cellOf(first)?.text?.trim();
       sheet.setText(
