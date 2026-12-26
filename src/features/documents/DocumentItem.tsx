@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { LABEL_MAX } from '@/model/constants';
@@ -39,6 +39,7 @@ export function DocumentItem({ row, view, actions }: DocumentItemProps) {
   const { t, i18n } = useTranslation();
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState('');
+  const renameNext = useRef(false);
 
   const updated = new Intl.DateTimeFormat(i18n.language === 'fil' ? 'fil-PH' : 'en-PH', {
     dateStyle: 'medium',
@@ -61,7 +62,6 @@ export function DocumentItem({ row, view, actions }: DocumentItemProps) {
 
   const title = renaming ? (
     <input
-      // Focus moves here from the menu that started renaming.
       autoFocus
       value={draft}
       maxLength={LABEL_MAX}
@@ -96,11 +96,20 @@ export function DocumentItem({ row, view, actions }: DocumentItemProps) {
       >
         <MoreVertical className="size-5" aria-hidden />
       </MenuTrigger>
-      <MenuContent align="end">
+      <MenuContent
+        align="end"
+        onCloseAutoFocus={(e) => {
+          if (!renameNext.current) return;
+          // Only now: a closing menu takes the focus back, which would end the renaming.
+          renameNext.current = false;
+          e.preventDefault();
+          startRename();
+        }}
+      >
         <MenuItem icon={<ExternalLink />} onSelect={() => actions.open(row.id)}>
           {t('docs.open')}
         </MenuItem>
-        <MenuItem icon={<Pencil />} onSelect={startRename}>
+        <MenuItem icon={<Pencil />} onSelect={() => (renameNext.current = true)}>
           {t('docs.rename')}
         </MenuItem>
         <MenuItem icon={<Copy />} onSelect={() => void actions.copy(row.id, row.name)}>

@@ -48,8 +48,10 @@ test('documents page lists, searches, renames, copies and removes documents', as
   await page.getByRole('button', { name: /More actions for Santos/ }).click();
   await page.getByRole('menuitem', { name: 'Rename' }).click();
   const name = page.getByRole('textbox', { name: 'Document name' });
-  await name.fill('For DepEd');
-  await name.press('Enter');
+  // Typing works at once, with the old name selected.
+  await expect(name).toBeFocused();
+  await page.keyboard.type('For DepEd', { delay: 30 });
+  await page.keyboard.press('Enter');
   await expect(recent(page).getByRole('link', { name: 'For DepEd' })).toBeVisible();
 
   // Make a copy.

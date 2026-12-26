@@ -12,6 +12,7 @@ import {
   listUnreadable,
   putAsset,
   putFileRecord,
+  replaceAssets,
   renameProfile,
   saveProfile,
 } from './profiles';
@@ -67,6 +68,24 @@ describe('profile assets', () => {
     expect(await getAsset('p1', 'photo-a')).toBeNull();
     expect(Object.keys(await getAssets('p1'))).toEqual(['sig-a']);
     expect((await getAsset('p2', 'photo-a'))?.type).toBe('image/png');
+  });
+
+  it('stores the bytes, because Safari cannot store a Blob in a private window', async () => {
+    await putAsset('p1', 'photo-a', new Blob(['abc'], { type: 'image/jpeg' }));
+    await replaceAssets('p2', { sig: new Blob(['de'], { type: 'image/png' }) });
+    const rows = await getDb().assets.toArray();
+    expect(rows.map((r) => [r.bytes?.byteLength, r.blob])).toEqual([
+      [3, undefined],
+      [2, undefined],
+    ]);
+  });
+
+  it('still reads images stored as a Blob by an earlier version', async () => {
+    const blob = new Blob(['abc'], { type: 'image/jpeg' });
+    const row = { key: 'p1/old', profileId: 'p1', assetId: 'old', type: blob.type, blob };
+    await getDb().assets.put(row);
+    expect((await getAsset('p1', 'old'))?.size).toBe(3);
+    expect((await getAssets('p1')).old?.type).toBe('image/jpeg');
   });
 
   it('deletes a profile’s assets with the profile', async () => {

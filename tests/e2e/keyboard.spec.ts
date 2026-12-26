@@ -27,23 +27,31 @@ test('closing a dialog goes back to the button that opened it', async ({ page })
 });
 
 test('the focused field is never hidden behind the bars', async ({ page }) => {
+  test.slow();
   await startBlankPds(page);
   await page.getByLabel('Surname').focus();
   const hidden: string[] = [];
   for (const key of [...Array(35).fill('Tab'), ...Array(35).fill('Shift+Tab')] as string[]) {
     await page.keyboard.press(key);
-    const covered = await page.evaluate(() => {
-      const el = document.activeElement as HTMLElement;
-      if (!el.closest('main')) return null;
-      const { left, top, width, height } = el.getBoundingClientRect();
-      const x = left + Math.min(width / 2, 20);
-      const at = (y: number) => {
-        const hit = document.elementFromPoint(x, y);
-        return !!hit?.closest('main');
-      };
-      // Firefox may leave a few pixels of the edge covered; the text has to be readable.
-      return at(top + 10) && at(top + height - 10) ? null : (el.id || el.tagName) + ` ${top}`;
-    });
+    const coveredField = () =>
+      page.evaluate(() => {
+        const el = document.activeElement as HTMLElement;
+        if (!el.closest('main')) return null;
+        const { left, top, width, height } = el.getBoundingClientRect();
+        const x = left + Math.min(width / 2, 20);
+        const at = (y: number) => {
+          const hit = document.elementFromPoint(x, y);
+          return !!hit?.closest('main');
+        };
+        // Firefox may leave a few pixels of the edge covered; the text has to be readable.
+        return at(top + 10) && at(top + height - 10) ? null : (el.id || el.tagName) + ` ${top}`;
+      });
+    // Safari's engine scrolls to the field a moment after the key press.
+    let covered = await coveredField();
+    for (let tries = 0; covered && tries < 40; tries++) {
+      await page.waitForTimeout(50);
+      covered = await coveredField();
+    }
     if (covered) hidden.push(covered);
   }
   expect(hidden).toEqual([]);

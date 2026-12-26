@@ -1,4 +1,4 @@
-import { expect, expectNoHorizontalScroll, openMenuTab, startBlankPds, test } from './fixtures';
+import { expect, expectNoHorizontalScroll, test } from './fixtures';
 
 const PAGES = [
   ['/', 'en', 'Apply for government jobs with less hassle'],
@@ -40,18 +40,16 @@ test('a Filipino address shows Filipino, keeps it, and leaves for English', asyn
 });
 
 test('nothing wrong shows before the app has started', async ({ page }) => {
-  await startBlankPds(page);
-  const editor = page.url();
-  await openMenuTab(page, 'Settings');
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
-  await openMenuTab(page, 'Settings').catch(() => undefined);
-  await page.getByRole('menuitemradio', { name: 'Filipino' }).click();
-
+  // A returning visitor, before anything is in the browser's cache.
+  await page.addInitScript(() =>
+    localStorage.setItem('govtrabaho:prefs:v1', JSON.stringify({ theme: 'dark', language: 'fil' })),
+  );
   // Hold the app back, to see what the visitor sees in the meantime.
   await page.route('**/assets/index-*.js', (route) => route.abort());
   await page.goto('/help');
   await expect(page.locator('html')).toHaveClass(/dark/);
   await expect(page.locator('#root')).toBeHidden();
-  await page.goto(editor);
+  await page.goto('/pds/d/some-document/personal');
+  await expect(page.locator('html')).toHaveClass(/dark/);
   await expect(page.getByRole('heading', { level: 1 })).toBeHidden();
 });
