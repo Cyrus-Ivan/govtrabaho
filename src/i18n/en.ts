@@ -210,6 +210,11 @@ const en = {
     allDocuments: 'All documents',
     makeCopy: 'Make a copy',
     copyOf: '{{name}} (copy)',
+    erase: 'Finish and erase from this computer',
+    eraseConfirm:
+      'Remove this document, with its photo and signature, from this browser? Files you downloaded stay in the Downloads folder. On a shared computer, delete them there too.',
+    eraseConfirmUnsaved:
+      'Your latest changes are not in a .govtrabaho file. If you continue, they are lost. Remove this document, with its photo and signature, from this browser?',
     notFoundTitle: 'Document not found',
     notFoundBody:
       'This document is not in this browser. It may have been removed, or it was made in another browser. Open its .govtrabaho file to continue.',

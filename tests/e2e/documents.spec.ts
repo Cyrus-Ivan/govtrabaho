@@ -121,3 +121,23 @@ test('old links and unknown documents', async ({ page }) => {
   await page.getByRole('link', { name: 'All documents' }).last().click();
   await expect(page).toHaveURL(/\/pds$/);
 });
+
+test('on a shared computer, the document can be erased from the review step', async ({ page }) => {
+  await startBlankPds(page);
+  await page.getByLabel('Surname').fill('Santos');
+  await expect(page.getByRole('status').first()).toContainText('Saved in this browser');
+  await page.goto(page.url().replace(/personal$/, 'review'));
+
+  // Nothing is in a file yet, so the question says the work would be lost.
+  let question = '';
+  page.once('dialog', (d) => {
+    question = d.message();
+    void d.accept();
+  });
+  await page.getByRole('button', { name: 'Finish and erase from this computer' }).click();
+  await expect(page).toHaveURL(/\/pds$/);
+  expect(question).toContain('they are lost');
+  await expect(page.getByText('No documents in this browser yet')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('No documents in this browser yet')).toBeVisible();
+});

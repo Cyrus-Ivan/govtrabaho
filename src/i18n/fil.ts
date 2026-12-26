@@ -212,6 +212,11 @@ const fil: Messages = {
     allDocuments: 'Lahat ng dokumento',
     makeCopy: 'Gumawa ng kopya',
     copyOf: '{{name}} (kopya)',
+    erase: 'Tapusin at burahin sa computer na ito',
+    eraseConfirm:
+      'Alisin ang dokumentong ito, kasama ang larawan at pirma, sa browser na ito? Mananatili sa Downloads folder ang mga file na na-download mo. Kung hindi sa iyo ang computer, burahin din ang mga iyon.',
+    eraseConfirmUnsaved:
+      'Wala sa .govtrabaho file ang mga huli mong binago. Mawawala ang mga ito kung itutuloy mo. Alisin ang dokumentong ito, kasama ang larawan at pirma, sa browser na ito?',
     notFoundTitle: 'Hindi makita ang dokumento',
     notFoundBody:
       'Wala sa browser na ito ang dokumentong ito. Maaaring tinanggal ito, o ginawa sa ibang browser. Buksan ang .govtrabaho file nito para ituloy.',

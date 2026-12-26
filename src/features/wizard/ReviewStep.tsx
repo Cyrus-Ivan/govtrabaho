@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, CircleAlert, FileText, Save } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, CircleAlert, Eraser, FileText, Save } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { useEraseDocument } from '@/features/documents/navigation';
 import { validateAll, type Issue } from '@/forms/validate';
 import { VERSION_INFO, type PdsVersionId } from '@/forms/versions';
 import { requestSave } from '@/stores/fileUi';
@@ -85,6 +86,7 @@ function IssueGroups({
 export function ReviewStep() {
   const { t } = useTranslation();
   const profile = useSession((s) => s.profile);
+  const erase = useEraseDocument();
   const issues = useMemo(
     () =>
       profile
@@ -207,6 +209,23 @@ export function ReviewStep() {
           </Button>
         </div>
         <p className="text-support text-sm">{t('review.saveHint')}</p>
+      </section>
+
+      <section className="border-line grid gap-3 border-t pt-6" aria-labelledby="review-erase">
+        <div>
+          <h2 id="review-erase" className="text-lg font-bold">
+            {t('review.eraseTitle')}
+          </h2>
+          <p className="text-support mt-1 text-sm">{t('review.eraseBody')}</p>
+        </div>
+        <Button
+          variant="outline"
+          className="justify-self-start"
+          onClick={() => void erase()}
+          leftIcon={<Eraser className="size-4" aria-hidden />}
+        >
+          {t('doc.erase')}
+        </Button>
       </section>
     </div>
   );

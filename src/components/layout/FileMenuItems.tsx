@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from '@tanstack/react-router';
-import { Copy, Download, FilePlus2, FileText, FolderOpen, LayoutGrid, Save } from 'lucide-react';
+import {
+  Copy,
+  Download,
+  Eraser,
+  FilePlus2,
+  FileText,
+  FolderOpen,
+  LayoutGrid,
+  Save,
+} from 'lucide-react';
 import { MenuItem, MenuLabel, MenuLinkItem, MenuSeparator } from '@/components/ui/Menu';
 import { profileDisplayName, type Profile } from '@/model/profile';
-import { useOpenDocument } from '@/features/documents/navigation';
+import { useEraseDocument, useOpenDocument } from '@/features/documents/navigation';
 import { requestOpen, requestSave } from '@/stores/fileUi';
 import { openPreview } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
@@ -16,6 +25,7 @@ const mod =
 export function FileMenuItems() {
   const { t, i18n } = useTranslation();
   const openDocument = useOpenDocument();
+  const erase = useEraseDocument();
   const startNew = useSession((s) => s.startNew);
   const flush = useSession((s) => s.flush);
   const current = useSession((s) => s.profile);
@@ -68,6 +78,9 @@ export function FileMenuItems() {
       {/* Print and export live in the full-screen preview. */}
       <MenuItem icon={<Download />} disabled={!current} onSelect={() => openPreview()}>
         {t('file.export')}
+      </MenuItem>
+      <MenuItem icon={<Eraser />} disabled={!current} onSelect={() => void erase()}>
+        {t('doc.erase')}
       </MenuItem>
       {recent.length > 0 && (
         <>

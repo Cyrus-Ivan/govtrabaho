@@ -8,6 +8,7 @@ import '@/i18n';
 import { ReviewStep } from './ReviewStep';
 
 vi.mock('@tanstack/react-router', () => ({
+  useNavigate: () => () => Promise.resolve(),
   Link: ({
     children,
     params,
