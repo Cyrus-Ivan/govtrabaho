@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { createEmptyProfile, type Profile } from '@/model/profile';
+import { clampLabel, createEmptyProfile, type Profile } from '@/model/profile';
 import type { PaperSize } from '@/model/paper';
 import type { PdsVersionId } from '@/forms/versions';
 import { VERSION_INFO } from '@/forms/versions';
@@ -200,7 +200,7 @@ export const useSession = create<SessionState>((set, get) => {
     },
 
     setLabel(label) {
-      const next = label.trim();
+      const next = clampLabel(label);
       if (next === get().profile?.meta.label) return;
       get().update((p) => {
         p.meta.label = next;

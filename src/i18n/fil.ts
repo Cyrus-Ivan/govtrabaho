@@ -109,6 +109,8 @@ const fil: Messages = {
     error_unsavable:
       'Masyadong mahaba ang ilan sa iyong mga sagot para ma-save. Paikliin ang mga ito at subukang muli.',
     'error_save-failed': 'Hindi ma-save ang file. Subukang muli o pumili ng ibang lugar.',
+    'error_storage-failed':
+      'Hindi maitago ng browser na ito ang dokumento. Maaaring puno o naka-block ang storage nito. Isara ang private browsing o magbakante ng espasyo, saka buksan muli ang file.',
     error_refresh: 'I-refresh ang pahina',
     nudge_title: 'Magtabi ng kopya ng iyong PDS',
     nudge_body:

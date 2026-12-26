@@ -1,6 +1,6 @@
 import { getDb, type FileRow } from './db';
 import { profileSchema, type Profile } from '@/model/schema';
-import { newId } from '@/model/profile';
+import { clampLabel, newId } from '@/model/profile';
 
 /** Profile repository on top of IndexedDB (plan §5.6). */
 
@@ -49,7 +49,7 @@ export async function listDocuments(): Promise<DocumentSummary[]> {
 export async function renameProfile(id: string, label: string): Promise<Profile | null> {
   const profile = await getProfile(id);
   if (!profile) return null;
-  profile.meta.label = label.trim();
+  profile.meta.label = clampLabel(label);
   profile.meta.updatedAt = new Date().toISOString();
   await saveProfile(profile);
   return profile;
@@ -62,7 +62,7 @@ export async function duplicateProfile(id: string, label: string): Promise<Profi
   const now = new Date().toISOString();
   const copy = structuredClone(source);
   copy.id = newId();
-  copy.meta.label = label;
+  copy.meta.label = clampLabel(label);
   copy.meta.createdAt = now;
   copy.meta.updatedAt = now;
   const assets = await getAssets(id);

@@ -106,6 +106,8 @@ const en = {
     error_cancelled: 'Opening was cancelled.',
     error_unsavable: 'Some of your answers are too long to save. Shorten them and try again.',
     'error_save-failed': 'Could not save the file. Try again or choose another location.',
+    'error_storage-failed':
+      'This browser could not store the document. Its storage may be full or blocked. Close private browsing or free some space, then open the file again.',
     error_refresh: 'Refresh page',
     nudge_title: 'Keep a copy of your PDS',
     nudge_body:

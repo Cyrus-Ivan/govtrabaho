@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { LABEL_MAX } from '@/model/constants';
 import { Copy, Download, ExternalLink, FileText, MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import { MenuContent, MenuItem, MenuRoot, MenuSeparator, MenuTrigger } from '@/components/ui/Menu';
 import { cn } from '@/lib/cn';
@@ -63,7 +64,7 @@ export function DocumentItem({ row, view, actions }: DocumentItemProps) {
       // Focus moves here from the menu that started renaming.
       autoFocus
       value={draft}
-      maxLength={120}
+      maxLength={LABEL_MAX}
       aria-label={t('doc.title')}
       onChange={(e) => setDraft(e.target.value)}
       onFocus={(e) => e.currentTarget.select()}

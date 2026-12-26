@@ -6,7 +6,7 @@ import { useSession } from './session';
 export const saveNudgeTip = (profileId: string) => `save-nudge:${profileId}`;
 
 export type ConflictChoice = 'file' | 'browser' | 'copy';
-export type FileProblem = FileErrorCode | 'save-failed';
+export type FileProblem = FileErrorCode | 'save-failed' | 'storage-failed';
 
 export type FileDialog =
   | { kind: 'save' }

@@ -3,6 +3,7 @@ import { PDS_VERSIONS, WES_VERSIONS } from '@/forms/versions';
 import { CUSTOM_PAPER_MAX_MM, CUSTOM_PAPER_MIN_MM } from './paper';
 import {
   EDUCATION_LEVELS,
+  LABEL_MAX,
   LONG_TEXT_MAX,
   PROFILE_SCHEMA_VERSION,
   QUESTION_IDS,
@@ -149,7 +150,7 @@ export const profileSchema = z.object({
   id,
   schemaVersion: z.literal(PROFILE_SCHEMA_VERSION),
   meta: z.object({
-    label: z.string().max(120),
+    label: z.string().max(LABEL_MAX),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
     pdsVersion: z.enum(PDS_VERSIONS),

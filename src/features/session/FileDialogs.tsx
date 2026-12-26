@@ -4,6 +4,7 @@ import { Copy, Download, FileCheck2, HardDrive, Lock, Share2, ShieldAlert } from
 import { Field, inputClass } from '@/components/form/Field';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { LABEL_MAX } from '@/model/constants';
 import { useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
 import { saveAs, type SaveMethod } from '@/session/actions';
@@ -114,6 +115,7 @@ function SaveDialog() {
               <input
                 id={id}
                 value={name}
+                maxLength={LABEL_MAX}
                 onChange={(e) => setName(stripExtension(e.target.value))}
                 className="text-strong placeholder:text-disabled w-0 min-w-0 flex-1 bg-transparent py-2 pl-3 outline-none"
                 autoComplete="off"

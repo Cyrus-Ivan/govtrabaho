@@ -1,5 +1,5 @@
 import { router } from '@/app/router';
-import { newId, profileDisplayName, type Profile } from '@/model/profile';
+import { clampLabel, newId, profileDisplayName, type Profile } from '@/model/profile';
 import { getProfile, putFileRecord, replaceAssets, saveProfile } from '@/lib/profiles';
 import {
   askConflict,
@@ -98,7 +98,7 @@ function isNamedAfter(profile: Profile, fileBase: string): boolean {
 function nameAfterFile(fileName: string): void {
   const session = useSession.getState();
   const profile = session.profile;
-  const base = stripExtension(fileName).trim();
+  const base = clampLabel(stripExtension(fileName));
   if (profile && base && !isNamedAfter(profile, base)) session.setLabel(base);
 }
 
@@ -155,7 +155,7 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
     }
 
     // The document takes the file's name (kept as a name, not as an edit: updatedAt stays).
-    const fileBase = stripExtension(name).trim();
+    const fileBase = clampLabel(stripExtension(name));
     if (fileBase && !isNamedAfter(incoming, fileBase)) incoming.meta.label = fileBase;
 
     const fileState: FileState = {
@@ -186,7 +186,7 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
       const now = new Date().toISOString();
       const copy = structuredClone(incoming);
       copy.id = newId();
-      copy.meta.label = `${profileDisplayName(incoming)} (copy)`;
+      copy.meta.label = clampLabel(`${profileDisplayName(incoming)} (copy)`);
       copy.meta.createdAt = now;
       copy.meta.updatedAt = now;
       await saveProfile(copy);
@@ -198,6 +198,9 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
       to: '/pds/d/$docId/$step',
       params: { docId: openedId, step: 'personal' },
     });
+  } catch {
+    // The file is fine, but this browser could not store it (full or blocked storage).
+    showFileProblem('storage-failed');
   } finally {
     useFileUi.getState().setBusy(false);
   }

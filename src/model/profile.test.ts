@@ -1,4 +1,4 @@
-import { createEmptyProfile, profileDisplayName, QUESTION_IDS } from './profile';
+import { clampLabel, createEmptyProfile, profileDisplayName, QUESTION_IDS } from './profile';
 import { profileSchema } from './schema';
 
 describe('profile model', () => {
@@ -49,5 +49,14 @@ describe('profile model', () => {
     expect(profileDisplayName(p)).toBe('DELA CRUZ, Juan');
     p.meta.label = 'My 2026 PDS';
     expect(profileDisplayName(p)).toBe('My 2026 PDS');
+  });
+});
+
+describe('clampLabel', () => {
+  it('trims a name and shortens it to what storage accepts', () => {
+    expect(clampLabel('  For DepEd ')).toBe('For DepEd');
+    expect(clampLabel('a'.repeat(300))).toHaveLength(120);
+    // An emoji on the limit is dropped, not cut in half.
+    expect(clampLabel(`${'a'.repeat(119)}😀`)).toBe('a'.repeat(119));
   });
 });
