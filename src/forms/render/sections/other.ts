@@ -28,7 +28,12 @@ export function renderOther(ctx: RenderContext) {
   const lists = Object.fromEntries(
     OTHER_LISTS.map((list) => [list, ctx.profile.other[list].filter((s) => filled(s))]),
   ) as Record<OtherList, string[]>;
-  const started = OTHER_LISTS.some((list) => lists[list].length > 0);
+  // With nothing in any list, blank means "not reached yet" until something after it is answered.
+  const { questions, references } = ctx.profile;
+  const passed =
+    Object.values(questions).some((q) => q && q.answer !== null) ||
+    references.some((r) => filled(r.name));
+  const started = passed || OTHER_LISTS.some((list) => lists[list].length > 0);
   for (const list of OTHER_LISTS) {
     const items = lists[list];
     if (items.length === 0) {

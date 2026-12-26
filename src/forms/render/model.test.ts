@@ -184,6 +184,8 @@ describe('toRenderModel', () => {
       M57: NA,
       'D58:F58': NA,
     });
+    // The guide asks for N/A in every cell of a level that does not apply.
+    for (const ref of ['G55:I55', 'J55', 'K55', 'L55', 'M55', 'N55']) expect(v[ref], ref).toBe(NA);
     expect(Object.values(v)).not.toContain('Ateneo de Manila University');
     expect(m.notes).toContainEqual({
       code: 'educationOverflow',
@@ -325,6 +327,13 @@ describe('toRenderModel', () => {
 
   it('leaves Section VIII blank until a list has an entry', () => {
     expect(page3(model((p) => void (p.other.skills = [''])))).toEqual({});
+  });
+
+  it('writes N/A across an empty Section VIII once the applicant has gone past it', () => {
+    const v = page3(
+      model((p) => void (p.questions.q34a = { ...p.questions.q34a!, answer: false })),
+    );
+    expect(v).toEqual({ 'A42:B42': NA, 'C42:H42': NA, 'I42:K42': NA });
   });
 
   it('prints the permanent city and province like the residential ones', () => {
