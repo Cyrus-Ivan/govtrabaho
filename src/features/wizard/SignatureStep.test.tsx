@@ -80,7 +80,7 @@ describe('SignatureStep', () => {
     await user.click(screen.getByRole('button', { name: 'Remove photo' }));
     await waitFor(() => expect(declaration().photoAssetId).toBeNull());
     await waitFor(async () => expect(Object.keys(await getAssets(profile.id))).toEqual(['sig-1']));
-    expect(screen.getByRole('status')).toHaveTextContent('Photo removed.');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Photo removed.'));
     expect(screen.queryByRole('button', { name: 'Remove photo' })).not.toBeInTheDocument();
   });
 
