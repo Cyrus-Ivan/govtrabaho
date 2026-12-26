@@ -406,6 +406,7 @@ const fil: Messages = {
     official: 'Opisyal na CSC forms',
     source: 'Source code',
     license: 'MIT License',
+    thirdParty: 'Mga lisensya ng iba',
     design: 'Disenyo batay sa BetterGov.ph Kapwa design system',
   },
   report: {

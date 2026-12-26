@@ -399,6 +399,7 @@ const en = {
     official: 'Official CSC forms',
     source: 'Source code',
     license: 'MIT License',
+    thirdParty: 'Third-party licenses',
     design: 'Design based on the BetterGov.ph Kapwa design system',
   },
   report: {
