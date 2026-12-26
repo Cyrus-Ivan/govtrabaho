@@ -3,6 +3,7 @@ import layout2025 from '@/forms/layouts/pds-2025.json';
 import layout2026 from '@/forms/layouts/pds-2026.json';
 import type { Layout } from '@/forms/layouts/types';
 import type { PdsVersionId } from '@/forms/versions';
+import { buildPds } from './pds';
 import { createEmptyProfile } from '@/model/profile';
 import { rangeRect, toRenderModel } from './model';
 import { photoBox } from './sections/signature';
@@ -84,6 +85,19 @@ describe('photo and e-signature placement', () => {
     });
     // No photo: page 4 has only the signature.
     expect(m.pages[3]!.images.map((i) => i.ref)).toEqual(['F60:I62']);
+  });
+
+  it('removes the "wet signature" hint only where the e-signature goes', () => {
+    const p = createEmptyProfile();
+    p.meta.pdsVersion = 'pds-2026';
+    const hints = () =>
+      buildPds(p, LAYOUTS['pds-2026']).layout.pages.flatMap((page) =>
+        page.cells.filter((c) => /wet signature/.test(c.text ?? '')).map((c) => c.ref),
+      );
+    expect(hints()).toEqual(['D60', 'D47', 'C50', 'F60', 'E68']);
+    p.declaration.signatureAssetId = 'sig-1';
+    // The notary signs by hand.
+    expect(hints()).toEqual(['E68']);
   });
 
   it('2017 expects a wet signature on pages 1–3, so only page 4 gets the e-signature', () => {

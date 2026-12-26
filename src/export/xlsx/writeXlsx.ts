@@ -581,6 +581,13 @@ export async function writeXlsx(input: XlsxInput): Promise<Uint8Array> {
         );
     }
 
+    // The "(wet signature/…)" hint under an e-signature, left out of the page's layout, goes here too.
+    for (const img of render.images) {
+      const ref = img.ref.split(':')[0]!;
+      if (images[img.assetId] && /^[A-Z]+\d+$/.test(ref) && !cellOf(ref)?.text)
+        sheet.setText(ref, '');
+    }
+
     // A continuation sheet says which one it is, and whose, on its section title.
     if (page.continuationOf) {
       const title = page.cells

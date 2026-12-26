@@ -216,6 +216,14 @@ describe.each(PDS_VERSIONS)('writeXlsx on %s', (version) => {
     }
   });
 
+  it('leaves out the hint in a signature cell once it is signed', async () => {
+    const signed = await build(version, (p) => void (p.declaration.signatureAssetId = 'sig'));
+    const c1 = 'xl/worksheets/sheet1.xml';
+    expect(await signed.cell(c1, 'D60')).toBe(version === 'pds-2017' ? undefined : '');
+    // Not signed: the official text stays.
+    expect(await (await build(version)).cell(c1, 'D60')).toBeUndefined();
+  });
+
   it('writes well-formed XML in every part it touches, and escapes answers', async () => {
     const { zip, read, cell } = await build(version, (p) => {
       p.personal.name.surname = 'Dela <Cruz> & "Sons"\u0007';
