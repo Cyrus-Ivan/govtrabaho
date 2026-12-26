@@ -2,15 +2,15 @@
 
 Each wizard section is self-contained. To add one (e.g. `eligibility`), touch these places:
 
-| What              | Where                                                                                          | Registry line to add                                                        |
-| ----------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Copy (English)    | `src/i18n/en/<section>.ts` — `{ <section>: {...}, issues: {...} }`                             | `src/i18n/en.ts`: import, `<section>: x.<section>`, `...x.issues`           |
-| Copy (Filipino)   | `src/i18n/fil/<section>.ts`, typed `DeepStrings<typeof en>`                                    | `src/i18n/fil.ts`: same three lines                                         |
-| Rules and helpers | `src/forms/<section>.ts` (row counts, suggestions, empty entry)                                | —                                                                           |
-| Validation        | `src/forms/validate/<section>.ts` — `validateX(p)` with `issueCollector`, exports `XIssueCode` | `validate/types.ts` (`IssueCode` union), `validate/index.ts` (`VALIDATORS`) |
-| Preview / export  | `src/forms/render/sections/<section>.ts` — cell map with `on.C2(...)` and `renderX(ctx)`       | `render/sections/index.ts` (`SECTION_RENDERERS`, form order)                |
-| Step UI           | `src/features/wizard/<Section>Step.tsx` using `useSectionForm(validateX, '<section>')`         | `src/features/wizard/sections.ts` (`SECTION_COMPONENTS`)                    |
-| Progress          | already in `src/features/wizard/progress.ts`                                                   | —                                                                           |
+| What              | Where                                                                                          | Registry line to add                                                                  |
+| ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Copy (English)    | `src/i18n/en/<section>.ts` — `{ <section>: {...}, issues: {...} }`                             | `src/i18n/en.ts`: import, `<section>: x.<section>`, `...x.issues`                     |
+| Copy (Filipino)   | `src/i18n/fil/<section>.ts`, typed `DeepStrings<typeof en>`                                    | `src/i18n/fil.ts`: same three lines                                                   |
+| Rules and helpers | `src/forms/<section>.ts` (row counts, suggestions, empty entry)                                | —                                                                                     |
+| Validation        | `src/forms/validate/<section>.ts` — `validateX(p)` with `issueCollector`, exports `XIssueCode` | `validate/types.ts` (`IssueCode` union), `validate/index.ts` (`VALIDATORS`)           |
+| Preview / export  | `src/forms/render/sections/<section>.ts` — cell map with `on.C2(...)` and `renderX(ctx)`       | `render/sections/index.ts` (`SECTION_RENDERERS`, form order, with the section's name) |
+| Step UI           | `src/features/wizard/<Section>Step.tsx` using `useSectionForm(validateX, '<section>')`         | `src/features/wizard/sections.ts` (`SECTION_COMPONENTS`)                              |
+| Progress          | already in `src/features/wizard/progress.ts`                                                   | —                                                                                     |
 
 ## Shared parts to reuse
 

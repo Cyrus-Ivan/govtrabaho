@@ -1,10 +1,14 @@
 import JSZip from 'jszip';
 import type { Layout, LayoutPage } from '@/forms/layouts/types';
 import { continuationSpecs, TITLE_ROW, type ContinuationCode } from '@/forms/render/continuation';
+import { ATTACHED_TITLE, attachmentHeading } from '@/forms/render/attached';
+import { roomFor } from '@/forms/render/fit';
 import type { RenderImage, RenderModel, RenderPage } from '@/forms/render/model';
 import type { PdsVersionId } from '@/forms/versions';
+import { textWidth, wrapText } from '@/lib/textWidth';
 import { nearestExcelPaperSize, type PaperSettings } from '@/model/paper';
-import { columnIndex, SheetXml, splitRef } from './sheetXml';
+import { columnIndex, escapeXml, SheetXml, splitRef } from './sheetXml';
+import { StyleBook } from './styles';
 
 export interface XlsxImage {
   bytes: Uint8Array;
@@ -26,6 +30,9 @@ export interface XlsxInput {
   images?: Record<string, XlsxImage>;
   /** Dual citizenship country, selected in the template's dropdown control. */
   country?: string;
+  /** Name and date for the attached sheet, when an answer needs one. */
+  applicant?: string;
+  date?: string;
 }
 
 const EMU_PER_PT = 12700;
@@ -265,6 +272,34 @@ function mergeAnswerRanges(xml: string, page: LayoutPage, render: RenderPage): s
   );
 }
 
+/** The template's answer fonts go up to this size; a longer answer needs the fitted style. */
+const TEMPLATE_FONT_SIZE = 10;
+
+/** Characters across the attached sheet's one column, and its width in points at 11 pt Calibri. */
+const ATTACHED_COLUMN = { chars: 95, points: 500 };
+
+/** A plain sheet with the full text of cut answers, one row per line so nothing depends on wrapping. */
+function attachedSheetXml(model: RenderModel, name: string, date: string, paper: PaperSettings) {
+  const lines = [ATTACHED_TITLE, name, ''];
+  for (const a of model.attachments)
+    lines.push(attachmentHeading(a), ...wrapText(a.text, 11, ATTACHED_COLUMN.points - 20), '');
+  lines.push('', 'Signature: ______________________________', `Date: ${date}`.trim());
+  const rows = lines.map((text, i) =>
+    text
+      ? `<row r="${i + 1}"><c r="A${i + 1}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(text)}</t></is></c></row>`
+      : `<row r="${i + 1}"/>`,
+  );
+  return (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' +
+    `<cols><col min="1" max="1" width="${ATTACHED_COLUMN.chars}" customWidth="1"/></cols>` +
+    `<sheetData>${rows.join('')}</sheetData>` +
+    `<pageSetup paperSize="${nearestExcelPaperSize(paper.size)}" fitToWidth="1" fitToHeight="0" orientation="portrait"/>` +
+    '</worksheet>'
+  );
+}
+
 /** VML shapes of a sheet with their ids and anchors. */
 function vmlShapes(vml: string) {
   return [...vml.matchAll(/<v:shape\b[\s\S]*?<\/v:shape>/g)].map((m) => {
@@ -422,6 +457,9 @@ export async function writeXlsx(input: XlsxInput): Promise<Uint8Array> {
     );
   };
 
+  const stylesPath = 'xl/styles.xml';
+  const styles = new StyleBook(await pkg.must(stylesPath));
+
   // Continuation sheets first, so they are sheets like any other below.
   let nextSheetId =
     Math.max(...[...workbook.matchAll(/\bsheetId="(\d+)"/g)].map((m) => Number(m[1]))) + 1;
@@ -429,6 +467,21 @@ export async function writeXlsx(input: XlsxInput): Promise<Uint8Array> {
   const specs = continuationSpecs(version);
   const addedSheets: string[] = [];
   const addedNames: string[] = [];
+  /** Register a new worksheet with the workbook. */
+  const addSheet = async (path: string, name: string) => {
+    addOverride(path, NS_SHEET);
+    const rId = `gtSheet${nextSheetId}`;
+    pkg.write(
+      relsPath(workbookPath),
+      (await pkg.must(relsPath(workbookPath))).replace(
+        '</Relationships>',
+        `<Relationship Id="${rId}" Type="${REL}/worksheet" Target="worksheets/${nameOf(path)}"/></Relationships>`,
+      ),
+    );
+    addedSheets.push(`<sheet name="${name}" sheetId="${nextSheetId}" r:id="${rId}"/>`);
+    nextSheetId++;
+    nextLocalId++;
+  };
   for (const page of layout.pages) {
     if (!page.continuationOf) continue;
     const source = originals.get(page.continuationOf);
@@ -446,23 +499,17 @@ export async function writeXlsx(input: XlsxInput): Promise<Uint8Array> {
     sheet.showOnlyRows(new Set(kept), first, last);
     const path = `xl/worksheets/govtrabaho-${page.sheet.toLowerCase()}.xml`;
     pkg.write(path, sheet.toString());
-    addOverride(path, NS_SHEET);
-    const rId = `gtSheet${nextSheetId}`;
-    pkg.write(
-      relsPath(workbookPath),
-      (await pkg.must(relsPath(workbookPath))).replace(
-        '</Relationships>',
-        `<Relationship Id="${rId}" Type="${REL}/worksheet" Target="worksheets/${nameOf(path)}"/></Relationships>`,
-      ),
-    );
-    addedSheets.push(`<sheet name="${page.sheet}" sheetId="${nextSheetId}" r:id="${rId}"/>`);
     const lastColumn = page.columns[page.columns.length - 1]!.name;
     addedNames.push(
       `<definedName name="_xlnm.Print_Area" localSheetId="${nextLocalId}">'${page.sheet}'!$A$${first}:$${lastColumn}$${last}</definedName>`,
     );
     sheetPaths.set(page.sheet, path);
-    nextSheetId++;
-    nextLocalId++;
+    await addSheet(path, page.sheet);
+  }
+  if (model.attachments.length > 0) {
+    const path = 'xl/worksheets/govtrabaho-attached.xml';
+    pkg.write(path, attachedSheetXml(model, input.applicant ?? '', input.date ?? '', paper));
+    await addSheet(path, 'Attached');
   }
   workbook = workbook.replace('</sheets>', `${addedSheets.join('')}</sheets>`);
   if (addedNames.length > 0)
@@ -505,6 +552,16 @@ export async function writeXlsx(input: XlsxInput): Promise<Uint8Array> {
         label ? `${label}  ${value.text}` : value.text,
         label ? undefined : value.styleFrom,
       );
+      // The template's own font suits short answers. Longer ones get the size worked out for them.
+      const long =
+        value.size !== undefined ||
+        value.lines !== undefined ||
+        textWidth(value.text, TEMPLATE_FONT_SIZE, true) > roomFor(value, false);
+      if (long && !label)
+        sheet.setStyle(
+          first,
+          styles.fitted(sheet.styleOf(first), value.size ?? layout.fonts[value.font]!.size),
+        );
     }
 
     // A continuation sheet says which one it is, and whose, on its section title.
@@ -583,6 +640,7 @@ export async function writeXlsx(input: XlsxInput): Promise<Uint8Array> {
       );
   }
   pkg.write('[Content_Types].xml', contentTypes);
+  pkg.write(stylesPath, styles.toString());
 
   return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
 }

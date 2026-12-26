@@ -309,15 +309,15 @@ function drawValues(
   }
 
   for (const v of render.values) {
-    const font = fonts[v.font]!;
+    const font = v.size ? { ...fonts[v.font]!, size: v.size } : fonts[v.font]!;
     const placed = placeText(
       {
         box: v,
-        runs: [{ text: v.text, font }],
+        runs: [{ text: v.lines?.join('\n') ?? v.text, font }],
         font,
         h: v.h_align,
         v: v.v_align,
-        wrap: v.wrap,
+        wrap: v.wrap && !v.lines,
         indent: v.indent,
       },
       measure,

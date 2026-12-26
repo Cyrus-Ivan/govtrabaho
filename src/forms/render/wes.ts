@@ -238,6 +238,6 @@ export function buildWes(profile: Profile): { layout: Layout; model: RenderModel
       fonts: FONTS,
       pages: pages.map((p) => p.page),
     },
-    model: { pages: pages.map((p) => p.render), notes: [] },
+    model: { pages: pages.map((p) => p.render), notes: [], attachments: [] },
   };
 }

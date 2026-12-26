@@ -21,6 +21,14 @@ export interface RenderValue {
   ref: string;
   /** Cell whose style the Excel writer uses instead of the answer cell's own. */
   styleFrom?: string;
+  /** Smaller size than the font's own, for an answer that would not fit (see `fitValues`). */
+  size?: number;
+  /** The text broken into lines that fit; drawn as they are instead of wrapping `text`. */
+  lines?: string[];
+  /** Most lines the answer may take, when its height is not all free. */
+  maxLines?: number;
+  /** The section or question the answer belongs to, for the attached sheet. */
+  item?: string;
   /** Gap from the cell's left edge, in indent steps (see `ANSWER_INDENT`). */
   indent?: number;
 }
@@ -57,7 +65,7 @@ export interface RenderNote {
   params?: Record<string, string | number>;
   labels?: Record<string, string>;
   /** The page the note is shown under in the preview (default: page 1, "C1"). */
-  sheet?: Target['sheet'];
+  sheet?: string;
 }
 
 export interface RenderOptions {
@@ -124,6 +132,8 @@ export interface RenderContext {
   /** Continuation sheets cut from an official page, which repeat its signature and date row. */
   continuationsOf: (sheet: string) => string[];
   note: (note: RenderNote) => void;
+  /** Name the section whose answers are placed next. */
+  section: (name: string) => void;
 }
 
 export function createContext(profile: Profile, layout: Layout, options: RenderOptions) {
@@ -136,6 +146,7 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
     images: [],
   }));
   const notes: RenderNote[] = [];
+  let section = '';
   const indexOf = (sheet: string) => layout.pages.findIndex((p) => p.sheet === sheet);
   const case_ = (text: string) => (options.uppercase ? text.toUpperCase() : text);
   const answerFont = Math.max(
@@ -167,6 +178,8 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
       v_align: target.v ?? 'center',
       wrap: !!cell?.align?.wrap,
       ref: target.ref,
+      item: target.item ?? section,
+      ...(target.maxLines ? { maxLines: target.maxLines } : {}),
       ...(target.styleFrom || target.fontFrom
         ? { styleFrom: target.styleFrom ?? target.fontFrom }
         : {}),
@@ -193,6 +206,7 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
         v_align: 'center',
         wrap: false,
         ref,
+        item: section,
       });
     },
     tick: (sheet, labelOrId) => {
@@ -211,6 +225,9 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
     continuationsOf: (sheet) =>
       layout.pages.filter((p) => p.continuationOf === sheet).map((p) => p.sheet),
     note: (n) => notes.push(n),
+    section: (name) => {
+      section = name;
+    },
   };
   return { ctx, pages, notes };
 }

@@ -1,4 +1,5 @@
 import type { LayoutFont } from '@/forms/layouts/types';
+import { INDENT_STEP, LINE_HEIGHT, NARROW, PAD } from '@/forms/render/fit';
 
 /**
  * Text placement shared by the PDF writer, mirroring how the preview's HTML lays text out
@@ -6,12 +7,6 @@ import type { LayoutFont } from '@/forms/layouts/types';
  * Arial Narrow drawn as Arimo squeezed horizontally. All values are in layout points.
  */
 
-/** Cell padding and indent step, as in `FormPage`. */
-export const PAD = 1.5;
-export const INDENT_STEP = 9;
-/** Arial Narrow is about 82% as wide as Arial; Arimo (metric-compatible with Arial) is squeezed. */
-export const NARROW = 0.82;
-export const LINE_HEIGHT = 1.15;
 /** Arimo's ascent and descent (em); with line-height 1.15 the baseline sits this far below a line's top. */
 const ASCENT = 1854 / 2048;
 const DESCENT = 434 / 2048;

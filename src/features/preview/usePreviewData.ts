@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadLayout, type Layout } from '@/forms/layouts';
-import { expandLayout } from '@/forms/render/continuation';
-import { toRenderModel, type RenderModel } from '@/forms/render/model';
+import type { RenderModel } from '@/forms/render/model';
+import { buildPds } from '@/forms/render/pds';
 import { buildWes } from '@/forms/render/wes';
 import { useAssetUrls } from '@/lib/useAssetUrls';
 import type { PreviewDoc } from '@/stores/previewUi';
@@ -41,11 +41,10 @@ export function usePreviewData(doc: PreviewDoc = 'pds') {
   }, [version]);
 
   const official = loaded && loaded.version === version ? loaded.layout : null;
-  const pds = useMemo<FormDocument | null>(() => {
-    if (!profile || !official) return null;
-    const layout = expandLayout(profile, official);
-    return { layout, model: toRenderModel(profile, layout) };
-  }, [profile, official]);
+  const pds = useMemo<FormDocument | null>(
+    () => (profile && official ? buildPds(profile, official) : null),
+    [profile, official],
+  );
   const wes = useMemo<FormDocument | null>(() => (profile ? buildWes(profile) : null), [profile]);
   const assetUrls = useAssetUrls(profile?.id, [
     profile?.declaration.photoAssetId,
