@@ -16,7 +16,12 @@ export const MAX_ASSETS = 20;
 export const ASSET_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export type AssetType = (typeof ASSET_TYPES)[number];
 
+/** Larger pictures are refused: the app itself stores a photo of about 0.5 megapixel. */
+export const MAX_ASSET_PIXELS = 25_000_000;
+
 export const PBKDF2_ITERATIONS = 600_000;
+/** Room for a future increase, but not enough for a crafted file to keep the device busy. */
+export const MAX_PBKDF2_ITERATIONS = 2_000_000;
 
 const base64 = z.string().regex(/^[A-Za-z0-9+/]*={0,2}$/);
 /** Upper bound for a data URL holding MAX_ASSET_BYTES of base64. */
@@ -63,7 +68,7 @@ export const encryptedFileSchema = z.object({
   kdf: z.object({
     name: z.literal('PBKDF2'),
     hash: z.literal('SHA-256'),
-    iterations: z.number().int().min(1).max(10_000_000),
+    iterations: z.number().int().min(1).max(MAX_PBKDF2_ITERATIONS),
     salt: base64.min(16),
   }),
   cipher: z.object({ name: z.literal('AES-GCM'), iv: base64.min(12) }),

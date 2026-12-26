@@ -2,12 +2,14 @@ import { PROFILE_SCHEMA_VERSION } from '@/model/constants';
 import { profileSchema, type Profile } from '@/model/schema';
 import { LINKS } from '@/lib/links';
 import { sha256Checksum } from './checksum';
-import { decryptText, encryptText } from './crypto';
+import { base64ToBytes, decryptText, encryptText } from './crypto';
+import { imageSize } from './imageSize';
 import {
   FILE_MIME,
   FORMAT_ID,
   FORMAT_VERSION,
   MAX_ASSET_BYTES,
+  MAX_ASSET_PIXELS,
   MAX_FILE_BYTES,
   PBKDF2_ITERATIONS,
   encryptedFileSchema,
@@ -148,6 +150,9 @@ export async function decodeFile(
   for (const asset of Object.values(assets)) {
     if (estimateBase64Bytes(asset.data) > MAX_ASSET_BYTES)
       throw new FileError('too-large', 'asset');
+    const size = imageSize(base64ToBytes(asset.data.slice(asset.data.indexOf(',') + 1)));
+    if (size && size.width * size.height > MAX_ASSET_PIXELS)
+      throw new FileError('invalid', 'asset dimensions');
   }
 
   let migrated: unknown;

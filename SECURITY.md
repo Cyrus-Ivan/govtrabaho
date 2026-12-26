@@ -23,7 +23,8 @@ Include steps to reproduce and the impact. You can expect an acknowledgement wit
 - parses them with `JSON.parse` only. Nothing in a file is ever executed.
 - validates the structure and the full profile with strict schemas (`src/session/format.ts`, `src/model/schema.ts`)
 - verifies a SHA-256 checksum, so damaged or edited files are refused
-- accepts only base64 JPEG, PNG or WebP images (max 5 MB each), never SVG or HTML
+- accepts only base64 JPEG, PNG or WebP images (max 5 MB and 25 megapixels each), never SVG or HTML
+- limits how much key-derivation work an encrypted file can ask for
 - refuses files from a newer app version instead of guessing
 
 Passphrase-protected files use PBKDF2-SHA-256 (600,000 iterations) and AES-256-GCM through the browser's
