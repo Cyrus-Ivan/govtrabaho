@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
+import { ReportProblem } from './ReportProblem';
 
 /** Shown instead of a page that failed, e.g. one whose files could not be downloaded. */
 export function ErrorPage() {
@@ -23,6 +24,7 @@ export function ErrorPage() {
             {t('doc.allDocuments')}
           </a>
         </div>
+        <ReportProblem />
       </div>
     </main>
   );
