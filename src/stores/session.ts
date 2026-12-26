@@ -52,8 +52,15 @@ let persistRequested = false;
 /** Bumped whenever the active document changes, so an older, slower switch cannot win. */
 let activation = 0;
 
-export function isFileDirty(profile: Profile, file: FileState | null): boolean {
-  return !file || profile.meta.updatedAt > file.profileUpdatedAt;
+/**
+ * Whether the document has changes that are not in its file. Any difference counts, not only a later
+ * time: the file may come from a device whose clock is ahead.
+ */
+export function isFileDirty(
+  profile: Profile,
+  file: Pick<FileState, 'profileUpdatedAt'> | null,
+): boolean {
+  return !file || profile.meta.updatedAt !== file.profileUpdatedAt;
 }
 
 async function readFileState(profileId: string): Promise<FileState | null> {

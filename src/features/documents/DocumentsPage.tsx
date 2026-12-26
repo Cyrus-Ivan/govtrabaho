@@ -21,7 +21,7 @@ import { cn } from '@/lib/cn';
 import { profileDisplayName } from '@/model/profile';
 import { requestOpen, requestSave } from '@/stores/fileUi';
 import { usePrefs } from '@/stores/prefs';
-import { useSession } from '@/stores/session';
+import { isFileDirty, useSession } from '@/stores/session';
 import { DOCS_CONTAINER, DocumentsHeader } from './DocumentsHeader';
 import { DocumentItem, type DocumentRowData } from './DocumentItem';
 import { useOpenDocument } from './navigation';
@@ -87,7 +87,7 @@ export function DocumentsPage() {
       version: VERSION_INFO[profile.meta.pdsVersion].shortLabel,
       progress: Math.round(overallProgress(profile) * 100),
       fileName: file?.name ?? null,
-      fileDirty: !file || profile.meta.updatedAt > file.profileUpdatedAt,
+      fileDirty: isFileDirty(profile, file),
     }));
     const filtered = needle
       ? list.filter(

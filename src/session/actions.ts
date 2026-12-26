@@ -1,6 +1,12 @@
 import { router } from '@/app/router';
 import { clampLabel, newId, profileDisplayName, type Profile } from '@/model/profile';
-import { getProfile, putFileRecord, replaceAssets, saveProfile } from '@/lib/profiles';
+import {
+  getFileRecord,
+  getProfile,
+  putFileRecord,
+  replaceAssets,
+  saveProfile,
+} from '@/lib/profiles';
 import {
   askConflict,
   askPassphrase,
@@ -9,7 +15,7 @@ import {
   useFileUi,
 } from '@/stores/fileUi';
 import { usePrefs } from '@/stores/prefs';
-import { useSession, type FileState } from '@/stores/session';
+import { isFileDirty, useSession, type FileState } from '@/stores/session';
 import { canonicalJson } from './checksum';
 import { decodeFile, encodeFile, FileError, type DecodedFile } from './codec';
 import { assetsForFile, assetsToBlobs } from './assets';
@@ -145,7 +151,9 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
     if (
       local &&
       canonicalJson(local) !== canonicalJson(incoming) &&
-      local.meta.updatedAt > incoming.meta.updatedAt
+      // Edits here that are in no file would be lost, even when the file is the newer one.
+      (local.meta.updatedAt > incoming.meta.updatedAt ||
+        isFileDirty(local, await getFileRecord(local.id)))
     ) {
       ui.setBusy(false);
       const answer = await askConflict(name, local.meta.updatedAt, incoming.meta.updatedAt);
@@ -179,7 +187,7 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
       await putFileRecord(fileRecord);
       useSession.getState().load(incoming, fileState);
     } else if (choice === 'browser' && local) {
-      // Keep this browser's newer version, linked to the file (so it shows as "not saved to the file").
+      // Keep this browser's version, linked to the file (so it shows as "not saved to the file").
       await putFileRecord(fileRecord);
       useSession.getState().load(local, fileState);
     } else {

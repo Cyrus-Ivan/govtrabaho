@@ -1,5 +1,5 @@
 import { GovTrabahoDB, getDb, setDb } from '@/lib/db';
-import { getProfile } from '@/lib/profiles';
+import { getProfile, putFileRecord, saveProfile } from '@/lib/profiles';
 import { LABEL_MAX } from '@/model/constants';
 import { createEmptyProfile, type Profile } from '@/model/profile';
 import { useFileUi } from '@/stores/fileUi';
@@ -45,5 +45,50 @@ describe('opening a file', () => {
     expect(dialog()).toEqual({ kind: 'error', problem: 'storage-failed' });
     expect(useFileUi.getState().busy).toBe(false);
     expect(session().profile).toBeNull();
+  });
+
+  /** Two devices edit the same document: this browser at 2 pm, the file at 3 pm. */
+  async function editedInBothPlaces(backedUp: boolean) {
+    const p = applicant('Santos', '2026-01-01T14:00:00Z');
+    await saveProfile(p);
+    if (backedUp)
+      await putFileRecord({
+        profileId: p.id,
+        name: 'PDS.govtrabaho',
+        profileUpdatedAt: p.meta.updatedAt,
+        savedAt: p.meta.updatedAt,
+        encrypted: false,
+      });
+    const newer = structuredClone(p);
+    newer.personal.name.surname = 'Reyes';
+    newer.meta.updatedAt = '2026-01-01T15:00:00.000Z';
+    return { id: p.id, file: await encodeFile(newer) };
+  }
+
+  it('asks before a newer file replaces edits that are in no file', async () => {
+    const { id, file } = await editedInBothPlaces(false);
+    const opening = openBlob(file, 'PDS.govtrabaho');
+    await vi.waitFor(() => expect(dialog()?.kind).toBe('conflict'));
+    useFileUi.getState().close();
+    await opening;
+    expect((await getProfile(id))?.personal.name.surname).toBe('Santos');
+  });
+
+  it('still shows unsaved changes after keeping this copy over a newer file', async () => {
+    const { file } = await editedInBothPlaces(false);
+    const opening = openBlob(file, 'PDS.govtrabaho');
+    await vi.waitFor(() => expect(dialog()?.kind).toBe('conflict'));
+    const question = dialog();
+    if (question?.kind === 'conflict') question.resolve('browser');
+    await opening;
+    expect(session().profile?.personal.name.surname).toBe('Santos');
+    expect(session().fileDirty).toBe(true);
+  });
+
+  it('opens a newer file without asking when this copy is already in a file', async () => {
+    const { id, file } = await editedInBothPlaces(true);
+    await openBlob(file, 'PDS.govtrabaho');
+    expect(dialog()).toBeNull();
+    expect((await getProfile(id))?.personal.name.surname).toBe('Reyes');
   });
 });
