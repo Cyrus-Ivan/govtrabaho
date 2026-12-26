@@ -3,9 +3,15 @@ import { expect, startBlankPds, test } from './fixtures';
 
 test('a first visit downloads only what the page needs', async ({ page }) => {
   const scripts: Array<Promise<{ url: string; size: number }>> = [];
+  // A file still arriving when the test ends has no body; the entry files are checked below.
   page.on('response', (r) => {
     if (/\/assets\/.*\.(js|css)$/.test(r.url()))
-      scripts.push(r.body().then((b) => ({ url: r.url(), size: gzipSync(b).length })));
+      scripts.push(
+        r.body().then(
+          (b) => ({ url: r.url(), size: gzipSync(b).length }),
+          () => ({ url: r.url(), size: NaN }),
+        ),
+      );
   });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
