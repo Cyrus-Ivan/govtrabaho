@@ -6,8 +6,15 @@ import { FieldSection } from '@/components/form/FieldSection';
 import { NumberField } from '@/components/form/NumberField';
 import { SelectField } from '@/components/form/SelectField';
 import { TextField } from '@/components/form/TextField';
+import { Button } from '@/components/ui/Button';
 import { COUNTRIES } from '@/forms/countries';
-import { BLOOD_TYPES, bloodTypeLabel, personalIdFields, sexLabelKey } from '@/forms/personal';
+import {
+  BLOOD_TYPES,
+  bloodTypeLabel,
+  metersFromCm,
+  personalIdFields,
+  sexLabelKey,
+} from '@/forms/personal';
 import { validatePersonal } from '@/forms/validate/personal';
 import { VERSION_INFO } from '@/forms/versions';
 import type { Address, Profile } from '@/model/profile';
@@ -33,6 +40,7 @@ export function PersonalStep() {
   if (!profile) return null;
 
   const x = profile.personal;
+  const heightFromCm = metersFromCm(x.heightM);
   const version = profile.meta.pdsVersion;
   const format = VERSION_INFO[version].dateFormat;
   const is2017 = version === 'pds-2017';
@@ -158,6 +166,17 @@ export function PersonalStep() {
           value={x.heightM}
           onChange={(v) => set((d) => void (d.heightM = v))}
           {...bind('heightM')}
+          action={
+            heightFromCm !== null && (
+              <Button
+                variant="outline"
+                className="mt-2"
+                onClick={() => set((d) => void (d.heightM = heightFromCm))}
+              >
+                {t('personal.heightUseMeters', { value: heightFromCm })}
+              </Button>
+            )
+          }
         />
         <NumberField
           item="8."

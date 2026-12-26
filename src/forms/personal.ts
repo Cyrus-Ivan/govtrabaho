@@ -43,6 +43,10 @@ export function sexLabelKey(version: PdsVersionId): 'personal.sex' | 'personal.s
   return version === 'pds-2017' ? 'personal.sex' : 'personal.sexAtBirth';
 }
 
+/** A height typed in centimeters ("165"), in meters. `null` when it does not look like one. */
+export const metersFromCm = (height: number | null): number | null =>
+  height !== null && height >= 50 && height <= 250 ? height / 100 : null;
+
 /** Stored as plain ASCII; shown with a proper minus sign. */
 export const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 

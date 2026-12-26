@@ -163,8 +163,9 @@ export const profileSchema = z.object({
     sexAtBirth: z.enum(['female', 'male']).nullable(),
     civilStatus: z.enum(['single', 'married', 'widowed', 'separated', 'other']).nullable(),
     civilStatusOther: text,
-    heightM: z.number().positive().max(3).nullable(),
-    weightKg: z.number().positive().max(500).nullable(),
+    /** Any amount is storable; the usual range is checked in `forms/validate/personal.ts`. */
+    heightM: z.number().nonnegative().nullable(),
+    weightKg: z.number().nonnegative().nullable(),
     bloodType: z.string().max(5),
     ids: z.object({
       umid: z.string().max(40),

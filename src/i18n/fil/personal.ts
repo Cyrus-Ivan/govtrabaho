@@ -27,6 +27,7 @@ const personal: DeepStrings<typeof en> = {
     civilStatusOther: 'Tukuyin ang katayuang sibil',
     physicalTitle: 'Taas, timbang, at blood type',
     height: 'Taas',
+    heightUseMeters: 'Gamitin ang {{value}} m',
     heightHint: 'Sa metro, hal. 1.65',
     weight: 'Timbang',
     weightHint: 'Sa kilo, hal. 58',

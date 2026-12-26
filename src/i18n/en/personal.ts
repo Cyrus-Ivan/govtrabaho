@@ -25,6 +25,7 @@ const personal = {
     civilStatusOther: 'Please specify civil status',
     physicalTitle: 'Height, weight, and blood type',
     height: 'Height',
+    heightUseMeters: 'Use {{value}} m',
     heightHint: 'In meters, e.g. 1.65',
     weight: 'Weight',
     weightHint: 'In kilograms, e.g. 58',
