@@ -166,6 +166,7 @@ const fil: Messages = {
     hint_2017: 'Napalitan na, pero may mga ahensyang humihingi pa rin nito.',
   },
   landing: {
+    tabTitle: 'Libreng gawaan ng PDS at Work Experience Sheet',
     title: 'Mag-apply sa trabaho sa gobyerno nang mas madali',
     lead: 'Libreng tools para sa mga Pilipinong aplikante. Magsimula sa Personal Data Sheet: sagutan ito nang isang beses, itabi, at i-update sa bawat aplikasyon. Walang sign-up, at nasa browser mo lang ang iyong datos.',
     openBuilder: 'Buksan ang PDS Builder',

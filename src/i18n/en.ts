@@ -152,6 +152,7 @@ const en = {
     hint_2017: 'Replaced, but some agencies still ask for it.',
   },
   landing: {
+    tabTitle: 'Free PDS and Work Experience Sheet builder',
     title: 'Apply for government jobs with less hassle',
     lead: 'Free tools for Filipino applicants. Start with the Personal Data Sheet: fill it out once, keep it, and update it for every application. No sign-up, and your data stays in your browser.',
     openBuilder: 'Open PDS Builder',

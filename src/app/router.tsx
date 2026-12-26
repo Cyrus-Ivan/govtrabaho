@@ -86,6 +86,28 @@ const aboutRoute = createRoute({
   component: lazyRouteComponent(() => import('@/features/pages/AboutPage'), 'AboutPage'),
 });
 
+/** The public pages in Filipino, at their own addresses for search engines (see lib/paths). */
+const filLandingRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/fil',
+  component: LandingPage,
+});
+const filHelpRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/fil/help',
+  component: lazyRouteComponent(() => import('@/features/pages/HelpPage'), 'HelpPage'),
+});
+const filAboutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/fil/about',
+  component: lazyRouteComponent(() => import('@/features/pages/AboutPage'), 'AboutPage'),
+});
+const filPrivacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/fil/privacy',
+  component: lazyRouteComponent(() => import('@/features/pages/PrivacyPage'), 'PrivacyPage'),
+});
+
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   pdsIndexRoute,
@@ -95,6 +117,10 @@ export const routeTree = rootRoute.addChildren([
   privacyRoute,
   helpRoute,
   aboutRoute,
+  filLandingRoute,
+  filHelpRoute,
+  filAboutRoute,
+  filPrivacyRoute,
 ]);
 
 export function createAppRouter() {

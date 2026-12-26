@@ -1,5 +1,6 @@
 import { forwardRef, type AnchorHTMLAttributes, type MouseEvent } from 'react';
 import { Link, useRouterState } from '@tanstack/react-router';
+import { plainPath } from '@/lib/paths';
 
 type SectionLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   /** Landing page section id. Without one, the link goes to the top of the landing page. */
@@ -14,7 +15,7 @@ export const SectionLink = forwardRef<HTMLAnchorElement, SectionLinkProps>(funct
   { section, onClick, ...props },
   ref,
 ) {
-  const onLanding = useRouterState({ select: (s) => s.location.pathname === '/' });
+  const onLanding = useRouterState({ select: (s) => plainPath(s.location.pathname) === '/' });
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
     if (!onLanding || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;

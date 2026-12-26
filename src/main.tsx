@@ -8,6 +8,7 @@ import { showLanguage } from './i18n';
 import { watchForNewVersion } from './app/recovery';
 import { router } from './app/router';
 import { initAnalytics } from './lib/analytics';
+import { isFilipinoPath } from './lib/paths';
 import { loadPrefs } from './lib/prefs';
 import { applyTheme, watchSystemTheme } from './lib/theme';
 import { usePrefs } from './stores/prefs';
@@ -26,6 +27,8 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => void useSession.getState().flush());
 
 async function show() {
+  // A Filipino address is a choice of language, kept for the rest of the visit.
+  if (isFilipinoPath(location.pathname)) usePrefs.getState().set({ language: 'fil' });
   // Filipino text is a separate download; wait for it, so the page does not change language on screen.
   await showLanguage(loadPrefs().language);
   createRoot(document.getElementById('root')!).render(
