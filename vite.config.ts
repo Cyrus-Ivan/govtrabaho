@@ -24,5 +24,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'tools/**/*.test.ts'],
     css: false,
+    // The preview and wizard tests draw whole forms; on a busy machine they pass 5 seconds.
+    testTimeout: 15_000,
   },
 });
