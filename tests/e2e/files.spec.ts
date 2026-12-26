@@ -215,7 +215,7 @@ test('keyboard shortcut opens Save, and the dialog is accessible', async ({ page
 test('a gentle reminder appears after a few minutes of unsaved changes', async ({ page }) => {
   await page.clock.install();
   await startPds(page, 'Aquino');
-  const banner = page.getByRole('complementary', { name: 'Keep a copy of your PDS' });
+  const banner = page.getByRole('complementary', { name: 'Back up your PDS' });
   await expect(banner).toHaveCount(0);
   await page.clock.fastForward('03:20');
   await expect(banner).toBeVisible();

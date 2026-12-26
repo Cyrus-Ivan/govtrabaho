@@ -69,7 +69,7 @@ test('navigate between wizard sections at every screen size', async ({ page }) =
 
   await page.getByRole('button', { name: 'Save & continue' }).click();
   await expect(page).toHaveURL(editorUrl('voluntary'));
-  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(editorUrl('work'));
   await expectNoHorizontalScroll(page);
 });
