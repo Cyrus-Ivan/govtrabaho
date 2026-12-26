@@ -1,4 +1,4 @@
-import { GovTrabahoDB, setDb } from './db';
+import { getDb, GovTrabahoDB, setDb } from './db';
 import {
   deleteAllData,
   deleteAsset,
@@ -9,12 +9,14 @@ import {
   getProfile,
   listDocuments,
   listProfiles,
+  listUnreadable,
   putAsset,
   putFileRecord,
   renameProfile,
   saveProfile,
 } from './profiles';
-import { createEmptyProfile } from '@/model/profile';
+import { createEmptyProfile, type Profile } from '@/model/profile';
+import { MIGRATIONS } from '@/session/migrations';
 import { withNodeBlob } from '@/test/nodeBlob';
 
 describe('profile repository (IndexedDB)', () => {
@@ -124,4 +126,30 @@ describe('documents', () => {
     expect(Object.keys(await getAssets(p.id))).toEqual(['photo-a']);
     expect(await duplicateProfile('missing', 'x')).toBeNull();
   });
+});
+
+describe('documents this version cannot read', () => {
+  beforeEach(() => setDb(new GovTrabahoDB(`test-${crypto.randomUUID()}`)));
+  afterEach(() => void delete MIGRATIONS[0]);
+
+  it('upgrades a document stored by an older version when it is read', async () => {
+    const old = { ...createEmptyProfile(), schemaVersion: 0 };
+    old.personal.name.surname = 'Santos';
+    await putRaw(old);
+    MIGRATIONS[0] = (p) => p;
+    expect((await getProfile(old.id))?.schemaVersion).toBe(1);
+    expect(await listUnreadable()).toEqual([]);
+  });
+
+  it('lists what it cannot open with its data, instead of hiding it', async () => {
+    const newer = { ...createEmptyProfile(), schemaVersion: 99 };
+    await putRaw(newer);
+    expect(await listProfiles()).toEqual([]);
+    expect(await listUnreadable()).toEqual([
+      { id: newer.id, updatedAt: newer.meta.updatedAt, data: newer },
+    ]);
+  });
+
+  const putRaw = (raw: { id: string; meta: { updatedAt: string } }) =>
+    getDb().profiles.put({ id: raw.id, updatedAt: raw.meta.updatedAt, profile: raw as Profile });
 });

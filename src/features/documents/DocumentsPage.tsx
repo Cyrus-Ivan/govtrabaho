@@ -25,6 +25,7 @@ import { usePrefs } from '@/stores/prefs';
 import { isFileDirty, useSession } from '@/stores/session';
 import { DOCS_CONTAINER, DocumentsHeader } from './DocumentsHeader';
 import { DocumentItem, type DocumentRowData } from './DocumentItem';
+import { UnreadableDocuments } from './UnreadableDocuments';
 import { useOpenDocument } from './navigation';
 
 const repo = () => import('@/lib/profiles');
@@ -254,6 +255,8 @@ export function DocumentsPage() {
               ))}
             </ul>
           )}
+
+          <UnreadableDocuments refreshKey={docs} />
 
           <p className="text-support mt-8 text-xs">
             {t('docs.storageNote')}{' '}

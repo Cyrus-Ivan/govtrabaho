@@ -1,23 +1,48 @@
-import { getDb, type FileRow } from './db';
+import { migrateProfile } from '@/session/migrations';
+import { getDb, type FileRow, type ProfileRow } from './db';
 import { tellOtherTabs } from './tabs';
 import { profileSchema, type Profile } from '@/model/schema';
 import { clampLabel, newId } from '@/model/profile';
 
 /** Profile repository on top of IndexedDB (plan §5.6). */
 
+/** A stored row in the current data model, or null when it cannot be read. */
+function readRow(row: ProfileRow): Profile | null {
+  try {
+    const stored: unknown = row.profile;
+    const version = (stored as { schemaVersion?: unknown }).schemaVersion;
+    const parsed = profileSchema.safeParse(
+      migrateProfile(stored, typeof version === 'number' ? version : 1),
+    );
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function listProfiles(): Promise<Profile[]> {
   const rows = await getDb().profiles.orderBy('updatedAt').reverse().toArray();
-  return rows.flatMap((r) => {
-    const parsed = profileSchema.safeParse(r.profile);
-    return parsed.success ? [parsed.data] : [];
-  });
+  return rows.flatMap((row) => readRow(row) ?? []);
 }
 
 export async function getProfile(id: string): Promise<Profile | null> {
   const row = await getDb().profiles.get(id);
-  if (!row) return null;
-  const parsed = profileSchema.safeParse(row.profile);
-  return parsed.success ? parsed.data : null;
+  return row ? readRow(row) : null;
+}
+
+/** A stored document this version cannot open, e.g. written by a newer one. */
+export interface UnreadableDocument {
+  id: string;
+  updatedAt: string;
+  /** Everything that is stored, so the user can keep it. */
+  data: unknown;
+}
+
+export async function listUnreadable(): Promise<UnreadableDocument[]> {
+  const rows = await getDb().profiles.toArray();
+  return rows
+    .filter((row) => !readRow(row))
+    .map((row) => ({ id: row.id, updatedAt: row.updatedAt, data: row.profile }));
 }
 
 /** Another tab changed or removed the document since this one read it. Nothing was written. */

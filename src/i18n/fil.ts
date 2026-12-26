@@ -233,6 +233,13 @@ const fil: Messages = {
     emptyBody:
       'Magsimula ng blangkong PDS sa itaas, o magbukas ng .govtrabaho file. Sa browser na ito lang nakaimbak ang mga dokumento.',
     noResults: 'Walang dokumentong tugma sa hinanap mo',
+    unreadableTitle: 'May mga dokumentong hindi mabuksan',
+    unreadableBody:
+      'Maaaring ginawa ang mga ito ng mas bagong bersyon ng GovTrabaho. I-refresh muna ang pahina. Kung hindi pa rin mabuksan, i-download ang datos bago alisin ang mga ito.',
+    unreadableItem: 'Dokumentong huling binago {{date}}',
+    unreadableDownload: 'I-download ang datos',
+    unreadableRemoveConfirm:
+      'Alisin ang dokumentong ito sa browser na ito? Hindi na ito maibabalik.',
     storageNote:
       'Sa browser na ito lang nakaimbak ang mga dokumento. Mag-save ng .govtrabaho file para magtabi ng kopya o ituloy sa ibang device.',
     actionsFor: 'Iba pang aksyon para sa {{name}}',

@@ -231,6 +231,12 @@ const en = {
     emptyBody:
       'Start a blank PDS above, or open a .govtrabaho file. Documents are kept in this browser only.',
     noResults: 'No documents match your search',
+    unreadableTitle: 'Some documents could not be opened',
+    unreadableBody:
+      'They may have been made by a newer version of GovTrabaho. Refresh the page first. If they still do not open, download their data before you remove them.',
+    unreadableItem: 'Document last changed {{date}}',
+    unreadableDownload: 'Download its data',
+    unreadableRemoveConfirm: 'Remove this document from this browser? This cannot be undone.',
     storageNote:
       'Documents are kept in this browser only. Save a .govtrabaho file to keep a copy or continue on another device.',
     actionsFor: 'More actions for {{name}}',
