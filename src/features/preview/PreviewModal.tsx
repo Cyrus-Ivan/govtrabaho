@@ -114,6 +114,11 @@ export function PreviewModal({
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
 
+  useEffect(() => {
+    if (open)
+      void import('@/export/pdf/exportPdf').then((m) => m.preparePdf()).catch(() => undefined);
+  }, [open]);
+
   // The page whose top has passed the middle of the view is the current one.
   const onScroll = useCallback(() => {
     const el = scrollEl;

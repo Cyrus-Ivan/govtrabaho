@@ -82,17 +82,20 @@ async function embedFonts(
   const extended = extendedFiles ? await embed(extendedFiles) : base;
   const fontOf: FontOf = (f, ext) => (ext ? extended : base)[styleOf(f)];
 
-  // Shaping text to measure it is slow, and the same words are measured again and again.
+  // Shaping text is slow, so each character is measured once. Widths add up exactly: the fonts are
+  // drawn without kerning or ligatures.
   const widths = new Map<string, number>();
   const measure: Measure = (text, f) => {
-    const key = `${styleOf(f)}/${text}`;
-    let width = widths.get(key);
-    if (width === undefined) {
-      width = byFontFile(text).reduce(
-        (sum, part) => sum + fontOf(f, part.extended).widthOfTextAtSize(part.text, 1),
-        0,
-      );
-      widths.set(key, width);
+    const style = styleOf(f);
+    let width = 0;
+    for (const ch of text) {
+      const key = style + ch;
+      let w = widths.get(key);
+      if (w === undefined) {
+        w = fontOf(f, needsExtendedFont(ch)).widthOfTextAtSize(ch, 1);
+        widths.set(key, w);
+      }
+      width += w;
     }
     return width * f.size;
   };
@@ -160,7 +163,8 @@ export async function writePdf(input: PdfInput): Promise<Uint8Array> {
   if (input.title) doc.setTitle(input.title);
   doc.setCreator('GovTrabaho');
   doc.setProducer('GovTrabaho (pdf-lib)');
-  return doc.save();
+  // Not in small steps with pauses between them: this runs in a worker.
+  return doc.save({ objectsPerTick: Infinity });
 }
 
 function drawLines(
