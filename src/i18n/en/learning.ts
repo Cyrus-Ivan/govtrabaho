@@ -25,6 +25,7 @@ const learning = {
     sponsorHint: 'Full name of the institution, e.g. Civil Service Commission, not CSC.',
   },
   issues: {
+    learningOrder: 'The form asks for your most recent training first.',
     learningTitle: 'Write the title of the training.',
   },
 };

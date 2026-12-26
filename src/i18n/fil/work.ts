@@ -34,6 +34,7 @@ const work: DeepStrings<typeof en> = {
   },
   issues: {
     workBeforeBirth: 'Suriin ang taon: bago ka pa ipinanganak ito.',
+    workOrder: 'Hinihingi ng form na mauna ang pinakabago mong trabaho.',
     workFrom: 'Idagdag ang petsa ng pagsisimula.',
     workTo: 'Idagdag ang petsa ng pag-alis, o i-tsek ang “Kasalukuyan akong nagtatrabaho rito”.',
     workDateOrder: 'Mas maaga ang petsang ito kaysa sa petsa ng pagsisimula.',

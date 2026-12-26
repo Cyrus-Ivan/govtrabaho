@@ -4,8 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, CircleAlert, Eraser, FileText, Save } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useEraseDocument } from '@/features/documents/navigation';
-import { validateAll, type Issue } from '@/forms/validate';
+import { sortNewestFirst } from '@/forms/learning';
+import { validateAll, type Issue, type IssueCode } from '@/forms/validate';
 import { VERSION_INFO, type PdsVersionId } from '@/forms/versions';
+import { sortWorkByDate } from '@/forms/work';
+import type { Profile } from '@/model/profile';
 import { requestSave } from '@/stores/fileUi';
 import { openPreview } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
@@ -34,6 +37,20 @@ const RULE_KEY = {
   'pds-2017': 'review.rule_pds2017',
 } as const satisfies Record<PdsVersionId, string>;
 
+/** Problems the Review screen can put right itself. */
+const QUICK_FIX: Partial<
+  Record<IssueCode, { label: 'work.sort' | 'learning.sort'; apply: (p: Profile) => void }>
+> = {
+  workOrder: {
+    label: 'work.sort',
+    apply: (p) => void (p.work.items = sortWorkByDate(p.work.items)),
+  },
+  learningOrder: {
+    label: 'learning.sort',
+    apply: (p) => void (p.learning.items = sortNewestFirst(p.learning.items)),
+  },
+};
+
 function IssueGroups({
   issues,
   docId,
@@ -42,6 +59,7 @@ function IssueGroups({
   docId: string;
 }) {
   const { t } = useTranslation();
+  const update = useSession((s) => s.update);
   const steps = STEP_IDS.filter((s) => issues.some((i) => i.step === s));
   return (
     <ul className="grid gap-3">
@@ -55,6 +73,9 @@ function IssueGroups({
               .map((i) => t(`issues.${i.code}` as never, i.params ?? {}) as string),
           ),
         ];
+        const fixes = issues.flatMap((i) =>
+          i.step === step && QUICK_FIX[i.code] ? [QUICK_FIX[i.code]!] : [],
+        );
         return (
           <li key={step} className="border-line rounded-lg border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -72,6 +93,17 @@ function IssueGroups({
                 <li key={m}>{m}</li>
               ))}
             </ul>
+            {fixes.map((fix) => (
+              <Button
+                key={fix.label}
+                variant="outline"
+                size="sm"
+                className="mt-2 min-h-11"
+                onClick={() => update(fix.apply)}
+              >
+                {t(fix.label)}
+              </Button>
+            ))}
           </li>
         );
       })}

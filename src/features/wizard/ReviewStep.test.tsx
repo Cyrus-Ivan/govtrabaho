@@ -53,6 +53,16 @@ describe('ReviewStep', () => {
     expect(screen.queryByText('Fix these before you submit')).not.toBeInTheDocument();
   });
 
+  it('puts jobs in the order the form asks for with one tap', async () => {
+    const p = complete();
+    p.work.items = [...p.work.items].reverse();
+    const { user } = setup(p);
+    expect(screen.getByText('The form asks for your most recent job first.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sort by date (newest first)' }));
+    expect(screen.queryByText('The form asks for your most recent job first.')).toBeNull();
+    expect(useSession.getState().profile!.work.items[0]!.present).toBe(true);
+  });
+
   it('lists the parts not filled in, with links', () => {
     setup(createEmptyProfile());
     const section = screen.getByRole('region', { name: 'Parts not filled in yet' });

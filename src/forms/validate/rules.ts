@@ -62,6 +62,19 @@ export function pastDateIssues(
 }
 
 /**
+ * Whether a list the form wants newest first has an entry above a clearly later one: later at both
+ * its start and its end, so jobs or trainings that overlap can stay in either order.
+ */
+export function isOutOfOrder(items: Array<{ from: string; to: string; present?: boolean }>) {
+  const end = (e: { from: string; to: string; present?: boolean }) =>
+    e.present ? '9999-12-31' : e.to || e.from;
+  return items.some((later, i) => {
+    const above = items[i - 1];
+    return !!above?.from && !!later.from && later.from > above.from && end(later) >= end(above);
+  });
+}
+
+/**
  * Inclusive dates ("from"/"to", ISO or '') of a list entry: neither in the future, and "to" not
  * before "from". `at` turns a field name into the entry's issue path.
  */

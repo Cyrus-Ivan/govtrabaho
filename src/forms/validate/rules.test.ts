@@ -1,5 +1,14 @@
 import { findAbbreviations } from './abbreviations';
-import { digitsOnly, filled, isEmail, isMobile, isNA, isTelephone, issueCollector } from './rules';
+import {
+  digitsOnly,
+  filled,
+  isEmail,
+  isMobile,
+  isNA,
+  isOutOfOrder,
+  isTelephone,
+  issueCollector,
+} from './rules';
 
 describe('validation rules', () => {
   it('checks common formats', () => {
@@ -27,6 +36,19 @@ describe('validation rules', () => {
   it('knows the ways people write N/A', () => {
     for (const s of ['N/A', 'n/a', 'NA', 'N.A.', 'Not applicable']) expect(isNA(s), s).toBe(true);
     for (const s of ['', 'none', 'Naga', 'N/A 123']) expect(isNA(s), s).toBe(false);
+  });
+
+  it('asks for a new order only when an entry is clearly above a later one', () => {
+    const job = (from: string, to: string, present = false) => ({ from, to, present });
+    const old = job('2010-01-01', '2012-01-01');
+    const recent = job('2015-01-01', '', true);
+    expect(isOutOfOrder([recent, old])).toBe(false);
+    expect(isOutOfOrder([old, recent])).toBe(true);
+    // A long job that contains a short one can be on either side of it.
+    const long = job('2009-01-01', '2014-01-01');
+    expect(isOutOfOrder([long, old])).toBe(false);
+    expect(isOutOfOrder([old, long])).toBe(false);
+    expect(isOutOfOrder([job('', ''), recent])).toBe(false);
   });
 
   it('collects issues with the section prefix', () => {

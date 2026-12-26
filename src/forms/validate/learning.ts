@@ -2,10 +2,10 @@ import { learningStarted } from '@/forms/learning';
 import { todayIso } from '@/lib/dates';
 import type { Profile } from '@/model/profile';
 import { abbreviationWarnings } from './abbreviations';
-import { dateRangeIssues, filled, hoursIssues, issueCollector } from './rules';
+import { dateRangeIssues, filled, hoursIssues, isOutOfOrder, issueCollector } from './rules';
 import type { Issue } from './types';
 
-export type LearningIssueCode = 'learningTitle';
+export type LearningIssueCode = 'learningTitle' | 'learningOrder';
 
 /** Section VII checks. Entries are addressed by id so issues follow an entry when it moves. */
 export function validateLearning(p: Profile, today: string = todayIso()): Issue[] {
@@ -21,5 +21,6 @@ export function validateLearning(p: Profile, today: string = todayIso()): Issue[
     abbreviationWarnings(e.title, at('title'), warning);
     abbreviationWarnings(e.sponsor, at('sponsor'), warning);
   }
+  if (isOutOfOrder(p.learning.items.filter(learningStarted))) warning('order', 'learningOrder');
   return issues;
 }

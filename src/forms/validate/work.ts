@@ -2,7 +2,7 @@ import { SALARY_GRADE_STEP, hasSalaryColumns, workStarted } from '@/forms/work';
 import { todayIso } from '@/lib/dates';
 import type { Profile } from '@/model/profile';
 import { abbreviationWarnings } from './abbreviations';
-import { filled, isNA, issueCollector, pastDateIssues } from './rules';
+import { filled, isNA, isOutOfOrder, issueCollector, pastDateIssues } from './rules';
 import type { Issue } from './types';
 
 export type WorkIssueCode =
@@ -10,6 +10,7 @@ export type WorkIssueCode =
   | 'workTo'
   | 'workDateOrder'
   | 'workBeforeBirth'
+  | 'workOrder'
   | 'positionTitle'
   | 'workAgency'
   | 'salaryPositive'
@@ -50,5 +51,6 @@ export function validateWork(p: Profile, today: string = todayIso()): Issue[] {
         error(at('salaryGradeStep'), 'salaryGradeFormat');
     }
   }
+  if (isOutOfOrder(p.work.items.filter(workStarted))) warning('order', 'workOrder');
   return issues;
 }
