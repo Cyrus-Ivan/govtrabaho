@@ -110,6 +110,7 @@ test('old links and unknown documents', async ({ page }) => {
   // No document yet: an old /pds/<step> link goes to the documents page.
   await page.goto('/pds/personal');
   await expect(page).toHaveURL(/\/pds$/);
+  await expect(page.getByRole('button', { name: 'New PDS' })).toBeVisible();
 
   await newPdsWithSurname(page, 'Garcia');
   const url = page.url();

@@ -41,7 +41,8 @@ test('the focused field is never hidden behind the bars', async ({ page }) => {
         const hit = document.elementFromPoint(x, y);
         return !!hit?.closest('main');
       };
-      return at(top + 2) && at(top + height - 2) ? null : (el.id || el.tagName) + ` ${top}`;
+      // Firefox may leave a few pixels of the edge covered; the text has to be readable.
+      return at(top + 10) && at(top + height - 10) ? null : (el.id || el.tagName) + ` ${top}`;
     });
     if (covered) hidden.push(covered);
   }

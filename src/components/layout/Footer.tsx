@@ -30,6 +30,11 @@ export function Footer() {
               {t('footer.source')}
             </a>
           </li>
+          <li>
+            <a href="/licenses.txt" className={link} target="_blank" rel="noopener">
+              {t('footer.thirdParty')}
+            </a>
+          </li>
         </ul>
         <p>
           © {new Date().getFullYear()} GovTrabaho · {t('footer.license')} ·{' '}

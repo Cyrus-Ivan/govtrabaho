@@ -406,7 +406,13 @@ const fil: Messages = {
     official: 'Opisyal na CSC forms',
     source: 'Source code',
     license: 'MIT License',
+    thirdParty: 'Mga lisensya ng iba',
     design: 'Disenyo batay sa BetterGov.ph Kapwa design system',
+  },
+  report: {
+    title: 'Mag-report ng problema',
+    lead: 'Magbubukas ito ng pampublikong report sa GitHub, kung saan kailangan mo ng account. Ang mga detalye lang sa ibaba ang nakalagay. Walang kasama mula sa iyong PDS. Huwag magdagdag ng personal na detalye.',
+    open: 'Magpatuloy sa GitHub',
   },
   privacy: {
     title: 'Privacy',
@@ -535,7 +541,7 @@ const fil: Messages = {
       },
       problem: {
         q: 'May hindi gumagana. Ano ang dapat kong gawin?',
-        a: 'I-refresh muna ang pahina. Naiitabi ang trabaho mo sa browser na ito. Kung hindi pa rin maayos, i-report ito sa GitHub (tingnan ang pahinang Tungkol).',
+        a: 'I-refresh muna ang pahina. Naiitabi ang trabaho mo sa browser na ito. Kung hindi pa rin maayos, gamitin ang Mag-report ng problema sa dulo ng pahinang ito.',
       },
     },
   },

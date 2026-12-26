@@ -26,6 +26,8 @@ async function addJob(page: Page, title: string, agency: string, from: string) {
 }
 
 test('build the Work Experience Sheet from the PDS jobs and export it', async ({ page }) => {
+  // The longest test: every step from a job to three files.
+  test.slow();
   await startBlankPds(page);
   await page.getByLabel('Surname').fill('Dela Cruz');
   await page.getByLabel('First name').fill('Juana');

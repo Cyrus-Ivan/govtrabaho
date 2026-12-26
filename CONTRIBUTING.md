@@ -59,7 +59,8 @@ Old files must always open:
 4. `main` is production. Only release pull requests from `staging` (and hotfixes) go there.
 
 CI runs on pull requests only: into `staging`, the quick tier (checks plus e2e on a phone and a desktop
-screen size); into `main`, the full tier (e2e on all 6 screen sizes with accessibility checks). Feature-branch
+screen size); into `main`, the full tier (e2e on all 6 screen sizes with accessibility checks, and in the engines of
+Safari and Firefox: `npm run test:e2e:engines`). Feature-branch
 pushes do not run CI, so run `npm run verify` locally.
 
 ## Deployment
@@ -83,13 +84,13 @@ How it works:
 
 Configuration in this repo:
 
-| File                | Purpose                                                                                                                                            |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wrangler.toml`     | Worker name (`govtrabaho`, must match the Cloudflare project), serves `dist/` with single-page-app routing, enables Worker Previews (`[previews]`) |
-| `public/_headers`   | Security headers: Content-Security-Policy, frame, referrer and permissions policies                                                                |
-| `public/_redirects` | Sends the app's routes (`/pds/…`, `/privacy`, `/about`) to the app on Cloudflare Previews, which ignore the SPA setting                            |
-| `.env.production`   | Production build settings (Cloudflare Web Analytics site token)                                                                                    |
-| `.nvmrc`            | Node.js version used by CI and Cloudflare builds                                                                                                   |
+| File                | Purpose                                                                                                                                                                       |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wrangler.toml`     | Worker name (`govtrabaho`, must match the Cloudflare project), the `workers.dev` address, serves `dist/` with single-page-app routing, enables Worker Previews (`[previews]`) |
+| `public/_headers`   | Security headers: Content-Security-Policy, frame, referrer and permissions policies                                                                                           |
+| `public/_redirects` | Sends the app's routes (`/pds/…`, `/privacy`, `/about`) to the app on Cloudflare Previews, which ignore the SPA setting                                                       |
+| `.env.production`   | Production build settings (Cloudflare Web Analytics site token)                                                                                                               |
+| `.nvmrc`            | Node.js version used by CI and Cloudflare builds                                                                                                                              |
 
 Cookieless **Cloudflare Web Analytics** is on. Its site token is in `.env.production`
 (`VITE_CF_ANALYTICS_TOKEN`). The token is not a secret: it is visible in every visitor's browser. The

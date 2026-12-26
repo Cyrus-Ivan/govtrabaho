@@ -399,7 +399,13 @@ const en = {
     official: 'Official CSC forms',
     source: 'Source code',
     license: 'MIT License',
+    thirdParty: 'Third-party licenses',
     design: 'Design based on the BetterGov.ph Kapwa design system',
+  },
+  report: {
+    title: 'Report a problem',
+    lead: 'This opens a public report on GitHub, where you need an account. Only the details below are filled in. Nothing from your PDS is included. Please do not add personal details.',
+    open: 'Continue on GitHub',
   },
   privacy: {
     title: 'Privacy',
@@ -528,7 +534,7 @@ const en = {
       },
       problem: {
         q: 'Something is not working. What should I do?',
-        a: 'Refresh the page first. Your work is kept in this browser. If the problem stays, report it on GitHub (see the About page).',
+        a: 'Refresh the page first. Your work is kept in this browser. If the problem stays, use Report a problem at the end of this page.',
       },
     },
   },

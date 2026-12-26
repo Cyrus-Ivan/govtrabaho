@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { BackHome } from './BackHome';
 import { FaqItem, faqList } from './FaqItem';
+import { ReportProblem } from './ReportProblem';
 
 const GROUPS = [
   { id: 'start', faqs: ['whatPds', 'account', 'free', 'phone', 'version'] },
@@ -39,6 +40,9 @@ export function HelpPage() {
             </div>
           </section>
         ))}
+      </div>
+      <div className="mt-10">
+        <ReportProblem />
       </div>
       <p className="text-support mt-10">
         <Link to="/about" className="text-link font-medium underline underline-offset-4">
