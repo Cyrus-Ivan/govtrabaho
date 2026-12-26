@@ -14,7 +14,10 @@ export interface AssetRow {
   profileId: string;
   assetId: string;
   type: string;
-  blob: Blob;
+  /** The image itself. Safari cannot store a Blob in a private window. */
+  bytes?: ArrayBuffer;
+  /** No longer written: rows from before `bytes`. */
+  blob?: Blob;
 }
 
 /** The `.govtrabaho` file a profile was last saved to or opened from. */

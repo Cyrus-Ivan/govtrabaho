@@ -1,5 +1,5 @@
 import { migrateProfile } from '@/session/migrations';
-import { getDb, type FileRow, type ProfileRow } from './db';
+import { getDb, type AssetRow, type FileRow, type ProfileRow } from './db';
 import { tellOtherTabs } from './tabs';
 import { profileSchema, type Profile } from '@/model/schema';
 import { clampLabel, newId } from '@/model/profile';
@@ -87,9 +87,12 @@ export async function storeDocument(
 ): Promise<void> {
   const valid = profileSchema.parse(profile);
   const db = getDb();
+  // Before the transaction: it would end while the images are read.
+  const rows = await assetRows(valid.id, assets);
   await db.transaction('rw', db.profiles, db.assets, db.files, async () => {
     await db.profiles.put({ id: valid.id, updatedAt: valid.meta.updatedAt, profile: valid });
-    await replaceAssets(valid.id, assets);
+    await db.assets.where('profileId').equals(valid.id).delete();
+    await db.assets.bulkPut(rows);
     if (file) await db.files.put(file);
   });
   tellOtherTabs({ type: 'changed', id: valid.id });
@@ -141,25 +144,31 @@ export async function duplicateProfile(id: string, label: string): Promise<Profi
   return copy;
 }
 
+async function assetRow(profileId: string, assetId: string, blob: Blob): Promise<AssetRow> {
+  const bytes = await blob.arrayBuffer();
+  return { key: `${profileId}/${assetId}`, profileId, assetId, type: blob.type, bytes };
+}
+
+const assetRows = (profileId: string, assets: Record<string, Blob>) =>
+  Promise.all(Object.entries(assets).map(([id, blob]) => assetRow(profileId, id, blob)));
+
+const blobOf = (row: AssetRow): Blob =>
+  row.bytes ? new Blob([row.bytes], { type: row.type }) : row.blob!;
+
 /** Images (photo, e-signature) belonging to a profile, keyed by asset id. */
 export async function getAssets(profileId: string): Promise<Record<string, Blob>> {
   const rows = await getDb().assets.where('profileId').equals(profileId).toArray();
-  return Object.fromEntries(rows.map((r) => [r.assetId, r.blob]));
+  return Object.fromEntries(rows.map((r) => [r.assetId, blobOf(r)]));
 }
 
 export async function getAsset(profileId: string, assetId: string): Promise<Blob | null> {
-  return (await getDb().assets.get(`${profileId}/${assetId}`))?.blob ?? null;
+  const row = await getDb().assets.get(`${profileId}/${assetId}`);
+  return row ? blobOf(row) : null;
 }
 
 /** Store one asset (e.g. a new photo), replacing any with the same id. */
 export async function putAsset(profileId: string, assetId: string, blob: Blob): Promise<void> {
-  await getDb().assets.put({
-    key: `${profileId}/${assetId}`,
-    profileId,
-    assetId,
-    type: blob.type,
-    blob,
-  });
+  await getDb().assets.put(await assetRow(profileId, assetId, blob));
 }
 
 export async function deleteAsset(profileId: string, assetId: string): Promise<void> {
@@ -172,17 +181,10 @@ export async function replaceAssets(
   assets: Record<string, Blob>,
 ): Promise<void> {
   const db = getDb();
+  const rows = await assetRows(profileId, assets);
   await db.transaction('rw', db.assets, async () => {
     await db.assets.where('profileId').equals(profileId).delete();
-    await db.assets.bulkPut(
-      Object.entries(assets).map(([assetId, blob]) => ({
-        key: `${profileId}/${assetId}`,
-        profileId,
-        assetId,
-        type: blob.type,
-        blob,
-      })),
-    );
+    await db.assets.bulkPut(rows);
   });
 }
 
