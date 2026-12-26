@@ -16,7 +16,7 @@ test('the review lists what is left, links to it, and leads to the forms', async
   await startBlankPds(page);
   await page.getByLabel('Date of birth').pressSequentially('07032999');
   await page.getByLabel('Surname').click();
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   await page.goto(page.url().replace(/[^/]+$/, 'review'));
 
   await expect(page.getByRole('heading', { level: 1, name: 'Review and export' })).toBeVisible();
@@ -64,7 +64,7 @@ test('the official Excel workbook downloads with the answers and ticks', async (
   await page.getByLabel('Surname').fill('Dela Cruz');
   await page.getByLabel('First name').fill('Juana');
   await page.getByRole('radio', { name: 'Female' }).check();
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
 
   await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click();
   const dialog = previewDialog(page);

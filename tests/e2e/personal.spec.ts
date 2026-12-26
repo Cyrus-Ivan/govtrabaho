@@ -41,7 +41,7 @@ test('fill out all of Section I, keep it after reload, and complete its progress
 
   await fillSection(page);
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   // Personal information is complete (100%); About you averages it with Family (0%).
   expect(await partProgress(page, 'About you', 1)).toBe('50');
 
@@ -94,7 +94,7 @@ test('a height typed in centimeters does not stop autosave', async ({ page }) =>
   await startBlankPds(page);
   await page.getByRole('textbox', { name: 'Height' }).fill('165');
   await page.getByLabel('Surname').fill('Santos');
-  await expect(page.getByRole('status').first()).toContainText('Saved in this browser');
+  await expect(page.getByRole('status').first()).toContainText('Saved on this device');
   await page.reload();
   await expect(page.getByLabel('Surname')).toHaveValue('Santos');
   await page.getByRole('button', { name: 'Use 1.65 m' }).click();

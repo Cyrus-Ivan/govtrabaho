@@ -38,7 +38,7 @@ test('fill out Section II with children, keep it after reload, and complete its 
   await mother.getByLabel('First name').fill('Rosa');
   await expect(mother.getByLabel(/Name extension/)).toHaveCount(0);
 
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   // Family complete (100%), Personal empty (0%) → About you 50%.
   expect(await partProgress(page, 'About you', 1)).toBe('50');
 

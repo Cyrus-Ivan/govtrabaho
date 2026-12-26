@@ -25,7 +25,7 @@ const review = {
       'Open a form to check it page by page. Print it, or export it as PDF, Excel or Word, from there.',
     openPds: 'Open the PDS',
     openWes: 'Open the Work Experience Sheet',
-    saveFile: 'Save a .govtrabaho file',
+    saveFile: 'Back up to a file',
     eraseTitle: 'Using a shared computer?',
     eraseBody: 'Save your files first, then erase this document so the next person cannot see it.',
     saveHint: 'A .govtrabaho file is your backup, and how you continue on another device.',

@@ -14,7 +14,7 @@ GovTrabaho is growing from a single PDS builder into a set of tools for applying
 
 1. **`/`: the landing page.** Full-screen sections that snap into place: the hero, the PDS & WES Builder, how it works, help, privacy, and about. The header links scroll to them. Separate pages hold the full help (`/help`), privacy statement (`/privacy`) and about (`/about`), each with a link back.
 2. **`/pds`: the PDS & WES Builder's documents page.** Start a new PDS, open a `.govtrabaho` file, or search, rename, copy, download and remove the documents kept in this browser.
-3. **`/pds/d/<id>/<section>`: the editor.** Its header has the logo (back to all documents) and the document name on the left; on the right, whether the latest changes are in a file (Unsaved, Saved or Changed), **Save** (a new `.govtrabaho` file, optionally protected with a passphrase), **Export**, and the **☰** menu, whose File, Version and Settings tabs switch what it shows. The document name can be changed anytime and is also the name of its `.govtrabaho` file and PDF: saving to a file or opening one names the document after that file. Changes are always saved in the browser automatically. One section is shown at a time; **Export** opens the official form full-screen, where you can switch between the PDS and the Work Experience Sheet, zoom, pan, pick the paper size, print, and export a PDF, an Excel workbook (PDS), a Word document (WES), or a `.govtrabaho` file.
+3. **`/pds/d/<id>/<section>`: the editor.** Its header has the logo (back to all documents) and the document name on the left; on the right, whether the latest changes are in a backup file (No backup yet, Backed up or Backup is old), **Back up** (a new `.govtrabaho` file, optionally protected with a passphrase), **Export**, and the **☰** menu, whose File, Version and Settings tabs switch what it shows. The document name can be changed anytime and is also the name of its `.govtrabaho` file and PDF: saving to a file or opening one names the document after that file. Changes are always saved in the browser automatically. One section is shown at a time; **Export** opens the official form full-screen, where you can switch between the PDS and the Work Experience Sheet, zoom, pan, pick the paper size, print, and export a PDF, an Excel workbook (PDS), a Word document (WES), or a `.govtrabaho` file.
 
 ## Status
 
@@ -39,11 +39,11 @@ The **PDS & WES Builder** works from start to finish: every section of the PDS, 
 
 You always work on the copy in your browser, which saves itself as you type. A `.govtrabaho` file is a backup, and how your PDS travels to another device or storage:
 
-1. **Save** in the header (or **Menu → File → Save to file**, Ctrl/⌘+S) saves a new `.govtrabaho` file with everything up to that moment. Nothing is overwritten in place. On phones you can share it to Drive, Files or Messenger; other browsers download it, and Chrome or Edge on a computer let you pick where.
+1. **Back up** in the header (or **Menu → File → Back up to a file**, Ctrl/⌘+S) saves a new `.govtrabaho` file with everything up to that moment. Nothing is overwritten in place. On phones you can share it to Drive, Files or Messenger; other browsers download it, and Chrome or Edge on a computer let you pick where.
 2. Optionally **protect it with a passphrase** (AES-256-GCM encryption in your browser). There is no way to recover a forgotten passphrase.
 3. On any device, **Menu → File → Open** (Ctrl/⌘+O), the **Open a saved file** button, or drag the file onto the page.
 
-The header shows where the document stands: **Unsaved** (never saved to a file), **Saved** (the last file has everything) or **Changed** (save a new file to keep the latest changes); hover over it for details.
+The header shows where the document stands: **No backup yet**, **Backed up** (the last file has everything) or **Backup is old** (back up again to include the latest changes); hover over it for details.
 
 If this browser has newer changes than the file you open, GovTrabaho asks whether to use the file, keep this browser's version, or open the file as a separate copy.
 

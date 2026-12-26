@@ -37,7 +37,7 @@ test('start a PDS, autosave in this browser, and restore after reload', async ({
 
   await page.getByLabel('Surname').fill('Dela Cruz');
   await page.getByLabel('First name').fill('Juan');
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
 
   await page.reload();
   await expect(page.getByLabel('Surname')).toHaveValue('Dela Cruz');
@@ -129,9 +129,9 @@ test('the header: logo and document name, then file status, Export and the menu'
     .getByRole('menu')
     .getByRole('menuitemradio', { name: /^(File|Version|Settings)$/ });
   await expect(toggles).toHaveText(['File', 'Version', 'Settings']);
-  await expect(page.getByRole('menuitem', { name: 'Save to file…' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Back up to a file…' })).toBeVisible();
   await page.getByRole('menuitemradio', { name: 'Settings', exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'Save to file…' })).toHaveCount(0);
+  await expect(page.getByRole('menuitem', { name: 'Back up to a file…' })).toHaveCount(0);
   await page.getByRole('menuitemradio', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await expectNoHorizontalScroll(page);

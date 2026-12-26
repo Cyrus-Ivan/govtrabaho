@@ -28,7 +28,7 @@ const review: DeepStrings<typeof en> = {
       'Magbukas ng form para masuri ito bawat pahina. Doon ito i-print, o i-export bilang PDF, Excel o Word.',
     openPds: 'Buksan ang PDS',
     openWes: 'Buksan ang Work Experience Sheet',
-    saveFile: 'Mag-save ng .govtrabaho file',
+    saveFile: 'I-backup sa file',
     eraseTitle: 'Hindi sa iyo ang computer na ito?',
     eraseBody:
       'I-save muna ang iyong mga file, saka burahin ang dokumentong ito para hindi makita ng susunod na gagamit.',

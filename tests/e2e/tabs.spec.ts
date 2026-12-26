@@ -1,6 +1,6 @@
 import { expect, startBlankPds, test } from './fixtures';
 
-const saved = 'Saved in this browser';
+const saved = 'Saved on this device';
 
 test('two tabs on one document: the idle one follows, edits in both are never lost', async ({
   page,

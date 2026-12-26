@@ -19,8 +19,8 @@ test('closing a dialog goes back to the button that opened it', async ({ page })
 
   // From a menu, the item is gone by then: the menu's button gets the focus.
   await banner.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('menuitem', { name: 'Save to file…' }).click();
-  await expect(page.getByRole('dialog', { name: 'Backup your PDS' })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Back up to a file…' }).click();
+  await expect(page.getByRole('dialog', { name: 'Back up your PDS' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(banner.getByRole('button', { name: 'Menu' })).toBeFocused();

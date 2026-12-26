@@ -39,23 +39,23 @@ const fil: Messages = {
     menu: 'File',
     new: 'Bagong PDS',
     open: 'Buksan ang file…',
-    saveToFile: 'I-save sa file…',
-    saveShort: 'I-save',
-    state_unsaved: 'Hindi naka-save',
+    saveToFile: 'I-backup sa file…',
+    saveShort: 'I-backup',
+    state_unsaved: 'Wala pang backup',
     state_unsaved_hint:
-      'Nasa browser na ito lang ang PDS na ito. I-save ito sa .govtrabaho file para may backup o para mailipat sa ibang device.',
-    state_saved: 'Naka-save',
+      'Naka-save ang mga sagot mo sa device na ito, sa browser na ito lang. I-backup sa .govtrabaho file para hindi mawala, o para mailipat sa ibang device.',
+    state_saved: 'May backup na',
     state_saved_hint:
-      'May backup sa {{name}}. Dito ka patuloy na magtatrabaho; awtomatikong nase-save sa browser na ito ang mga pagbabago.',
-    state_changed: 'May pagbabago',
+      'May backup sa {{name}}. Dito ka patuloy na magtatrabaho; awtomatikong nase-save sa device na ito ang mga pagbabago.',
+    state_changed: 'Luma na ang backup',
     state_changed_hint:
-      'May mga binago ka mula noong {{name}}. Mag-save ng bagong .govtrabaho file para maitabi ang mga ito.',
+      'Naka-save ang mga sagot mo sa device na ito, pero wala sa {{name}} ang mga huli mong binago. Mag-backup muli para maisama ang mga ito.',
     export: 'I-export…',
     recent: 'Mga kamakailan sa browser na ito',
     untitled: 'PDS na walang pangalan',
-    notSaved: 'Hindi pa naka-save sa file',
-    unsavedIn: 'May hindi pa naka-save sa {{name}}',
-    savedIn: 'Naka-save sa {{name}}',
+    notSaved: 'Wala pang backup file',
+    unsavedIn: 'Binago mula noong {{name}}',
+    savedIn: 'May backup sa {{name}}',
     busy: 'Pinoproseso…',
     drop: 'Ihulog dito ang iyong .govtrabaho file para buksan',
     cancel: 'Kanselahin',
@@ -114,10 +114,10 @@ const fil: Messages = {
     'error_storage-failed':
       'Hindi maitago ng browser na ito ang dokumento. Maaaring puno o naka-block ang storage nito. Isara ang private browsing o magbakante ng espasyo, saka buksan muli ang file.',
     error_refresh: 'I-refresh ang pahina',
-    nudge_title: 'Magtabi ng kopya ng iyong PDS',
+    nudge_title: 'I-backup ang iyong PDS',
     nudge_body:
-      'Sa browser na ito lang naka-save ang iyong trabaho. Mag-save ng .govtrabaho file para maituloy sa ibang device o magkaroon ng backup.',
-    nudge_action: 'I-save sa file',
+      'Naka-save ang mga sagot mo sa device na ito, sa browser na ito lang. Sa backup file, hindi mawawala ang mga ito kapag nabura ang data ng browser, at mabubuksan sa ibang device.',
+    nudge_action: 'I-backup sa file',
     nudge_dismiss: 'Isara',
   },
   storage: {
@@ -135,14 +135,14 @@ const fil: Messages = {
     load: 'Gamitin ang bersyon ng kabilang tab',
   },
   status: {
-    savedBrowser: 'Naka-save sa browser na ito',
+    savedBrowser: 'Naka-save sa device na ito',
     saving: 'Sine-save…',
-    error: 'Hindi ma-save sa browser na ito',
+    error: 'Hindi ma-save sa device na ito',
     notStarted: 'Hindi pa nagsisimula',
-    unsavedFile: 'Hindi pa naka-save sa file',
+    unsavedFile: 'Wala pang backup file',
     errorShort: 'Hindi nase-save',
     errorHint:
-      'Hindi ma-save sa browser na ito ang mga binago mo. Mag-save ng .govtrabaho file ngayon para hindi mawala ang mga ito.',
+      'Hindi ma-save sa device na ito ang mga binago mo. Mag-backup sa .govtrabaho file ngayon para hindi mawala ang mga ito.',
   },
   settings: {
     menu: 'Settings',
@@ -189,7 +189,7 @@ const fil: Messages = {
       'Puntahan ang mga bahagi sa anumang pagkakasunod. Awtomatikong naka-save ang trabaho mo sa browser na ito.',
     how3: 'Magtabi ng kopya',
     how3Body:
-      'Nase-save ang iyong trabaho sa browser na ito habang nagta-type ka. Mula sa menu, mag-save ng .govtrabaho file bilang backup, o para maituloy sa ibang device.',
+      'Nase-save ang iyong trabaho sa browser na ito habang nagta-type ka. Pindutin ang I-backup para mag-save ng .govtrabaho file bilang backup, o para maituloy sa ibang device.',
     helpTitle: 'Tulong',
     helpLead: 'Mga sagot sa mga madalas itanong.',
     moreHelp: 'Tingnan ang lahat ng paksa ng tulong',
@@ -258,7 +258,7 @@ const fil: Messages = {
     actionsFor: 'Iba pang aksyon para sa {{name}}',
     open: 'Buksan',
     rename: 'Palitan ang pangalan',
-    download: 'I-download',
+    download: 'I-backup sa file…',
     remove: 'Alisin sa browser na ito',
     removeConfirm:
       'Alisin ang “{{name}}” sa browser na ito? Hindi apektado ang mga na-save na .govtrabaho file. Hindi na ito maibabalik.',
@@ -494,11 +494,11 @@ const fil: Messages = {
       },
       device: {
         q: 'Paano ko itutuloy sa ibang device?',
-        a: 'Mag-save ng .govtrabaho file (menu → File → I-save sa file), ilipat ito sa kabilang device (halimbawa sa Drive, Messenger, o USB drive), at buksan ito sa PDS & WES Builder o i-drag sa pahina.',
+        a: 'Mag-save ng .govtrabaho file (I-backup, sa itaas ng editor), ilipat ito sa kabilang device (halimbawa sa Drive, Messenger, o USB drive), at buksan ito sa PDS & WES Builder o i-drag sa pahina.',
       },
       saveAs: {
         q: 'Ang .govtrabaho file ba ang ginagamit ko habang nagtatrabaho?',
-        a: 'Hindi. Ang kopya sa browser na ito ang ginagamit mo, at kusa itong nase-save habang nagta-type ka. Backup ang .govtrabaho file: bawat save ay gumagawa ng bagong file na may lahat hanggang sa sandaling iyon. Makikita sa itaas kung Hindi naka-save (hindi pa naitatabi sa file), Naka-save (nasa huling file ang lahat), o May pagbabago (mag-save ng bagong file para maitabi ang pinakabagong mga binago).',
+        a: 'Hindi. Ang kopya sa browser na ito ang ginagamit mo, at kusa itong nase-save habang nagta-type ka. Backup ang .govtrabaho file: bawat save ay gumagawa ng bagong file na may lahat hanggang sa sandaling iyon. Makikita sa itaas kung Wala pang backup, May backup na (nasa huling file ang lahat), o Luma na ang backup (mag-backup muli para maisama ang pinakabagong mga binago).',
       },
       conflict: {
         q: 'Bakit ako tinatanong kung aling bersyon ang itatabi kapag nagbukas ako ng file?',

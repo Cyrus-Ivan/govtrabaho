@@ -65,7 +65,7 @@ test('fill out Section III, keep it after reload, and see it in the preview', as
     to: '2008',
     units: '72 units',
   });
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
 
   await page.reload();
   const college = page.getByRole('region', { name: 'College', exact: true });

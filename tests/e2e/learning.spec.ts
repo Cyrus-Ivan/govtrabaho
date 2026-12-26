@@ -61,7 +61,7 @@ test('fill out Section VII, sort it, keep it after reload, and see it in the pre
   await expect(page.getByLabel('Title of L&D intervention / training program').first()).toHaveValue(
     'Leadership and Management Program',
   );
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
 
   await page.reload();
   await expect(page.getByLabel('Title of L&D intervention / training program')).toHaveCount(2);
