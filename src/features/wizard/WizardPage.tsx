@@ -1,3 +1,4 @@
+import { unlessLeaving } from '@/lib/leaving';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +19,10 @@ import { overallProgress } from './progress';
 import { GROUPS, STEPS, groupOf, isStepId, stepIndex, type StepId } from './steps';
 
 /** The full-screen preview loads on first use, with the form renderer and its fonts. */
-const PreviewModal = lazy(() =>
-  import('@/features/preview/PreviewModal').then((m) => ({ default: m.PreviewModal })),
+const PreviewModal = lazy(
+  unlessLeaving(() =>
+    import('@/features/preview/PreviewModal').then((m) => ({ default: m.PreviewModal })),
+  ),
 );
 
 /**

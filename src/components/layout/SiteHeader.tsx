@@ -1,3 +1,4 @@
+import { unlessLeaving } from '@/lib/leaving';
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Menu as MenuIcon, Settings2 } from 'lucide-react';
@@ -6,10 +7,12 @@ import { appBarIconButton, siteNavLink } from './appBarStyles';
 import { SectionLink } from './SectionLink';
 import { SITE_SECTIONS } from './siteSections';
 
-const SettingsIconMenu = lazy(() =>
-  import('./AppBarMenus').then((m) => ({ default: m.SettingsIconMenu })),
+const SettingsIconMenu = lazy(
+  unlessLeaving(() => import('./AppBarMenus').then((m) => ({ default: m.SettingsIconMenu }))),
 );
-const SiteNavMenu = lazy(() => import('./AppBarMenus').then((m) => ({ default: m.SiteNavMenu })));
+const SiteNavMenu = lazy(
+  unlessLeaving(() => import('./AppBarMenus').then((m) => ({ default: m.SiteNavMenu }))),
+);
 
 /**
  * Header of the public site (landing, help, privacy, about): the logo and name (top of the landing

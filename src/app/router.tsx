@@ -1,3 +1,4 @@
+import { unlessLeaving } from '@/lib/leaving';
 import {
   createRootRoute,
   createRoute,
@@ -26,7 +27,7 @@ const pdsIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/pds',
   component: lazyRouteComponent(
-    () => import('@/features/documents/DocumentsPage'),
+    unlessLeaving(() => import('@/features/documents/DocumentsPage')),
     'DocumentsPage',
   ),
 });
@@ -49,7 +50,10 @@ const docStepRoute = createRoute({
   beforeLoad: ({ params }) => {
     if (!isStepId(params.step)) throw notFound();
   },
-  component: lazyRouteComponent(() => import('@/features/wizard/WizardPage'), 'WizardPage'),
+  component: lazyRouteComponent(
+    unlessLeaving(() => import('@/features/wizard/WizardPage')),
+    'WizardPage',
+  ),
 });
 
 /** Links from before documents had their own URLs (/pds/<step>): open the last document. */
@@ -73,17 +77,26 @@ const legacyStepRoute = createRoute({
 const privacyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/privacy',
-  component: lazyRouteComponent(() => import('@/features/pages/PrivacyPage'), 'PrivacyPage'),
+  component: lazyRouteComponent(
+    unlessLeaving(() => import('@/features/pages/PrivacyPage')),
+    'PrivacyPage',
+  ),
 });
 const helpRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/help',
-  component: lazyRouteComponent(() => import('@/features/pages/HelpPage'), 'HelpPage'),
+  component: lazyRouteComponent(
+    unlessLeaving(() => import('@/features/pages/HelpPage')),
+    'HelpPage',
+  ),
 });
 const aboutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/about',
-  component: lazyRouteComponent(() => import('@/features/pages/AboutPage'), 'AboutPage'),
+  component: lazyRouteComponent(
+    unlessLeaving(() => import('@/features/pages/AboutPage')),
+    'AboutPage',
+  ),
 });
 
 /** The public pages in Filipino, at their own addresses for search engines (see lib/paths). */
@@ -95,17 +108,26 @@ const filLandingRoute = createRoute({
 const filHelpRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/fil/help',
-  component: lazyRouteComponent(() => import('@/features/pages/HelpPage'), 'HelpPage'),
+  component: lazyRouteComponent(
+    unlessLeaving(() => import('@/features/pages/HelpPage')),
+    'HelpPage',
+  ),
 });
 const filAboutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/fil/about',
-  component: lazyRouteComponent(() => import('@/features/pages/AboutPage'), 'AboutPage'),
+  component: lazyRouteComponent(
+    unlessLeaving(() => import('@/features/pages/AboutPage')),
+    'AboutPage',
+  ),
 });
 const filPrivacyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/fil/privacy',
-  component: lazyRouteComponent(() => import('@/features/pages/PrivacyPage'), 'PrivacyPage'),
+  component: lazyRouteComponent(
+    unlessLeaving(() => import('@/features/pages/PrivacyPage')),
+    'PrivacyPage',
+  ),
 });
 
 export const routeTree = rootRoute.addChildren([
