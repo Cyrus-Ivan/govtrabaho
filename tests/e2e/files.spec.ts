@@ -180,7 +180,9 @@ test('drag and drop a file anywhere to open it', async ({ page, browser }) => {
   const file = await saveFile(page);
 
   const { context: other, page: p } = await otherDevice(browser);
-  await p.goto('/');
+  await p.goto('/pds');
+  // The app has started, so it is listening for files.
+  await expect(p.getByRole('button', { name: 'New PDS' })).toBeVisible();
   await p.evaluate(({ name, content }) => {
     const dt = new DataTransfer();
     dt.items.add(new File([content], name));

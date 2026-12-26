@@ -83,7 +83,8 @@ export const previewDialog = (page: Page) => page.getByRole('dialog', { name: /F
 export async function openPreview(page: Page, pageNumber = 1): Promise<Locator> {
   await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click();
   const preview = previewPage(page, pageNumber);
-  await expect(preview).toBeVisible();
+  // The form and its fonts are downloaded on first use, which takes a while on a slow connection.
+  await expect(preview).toBeVisible({ timeout: 15_000 });
   return preview;
 }
 
