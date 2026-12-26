@@ -27,6 +27,6 @@ test('a returning visitor can continue from the landing page', async ({ page }) 
   await page.getByLabel('Surname').fill('Dela Cruz');
   await expect(page.getByRole('status').first()).toContainText('Saved on this device');
   await page.goto('/');
-  await page.getByRole('link', { name: /^Continue: DELA CRUZ/ }).click();
+  await page.getByRole('link', { name: /^Continue: Dela Cruz/ }).click();
   await expect(page.getByLabel('Surname')).toHaveValue('Dela Cruz');
 });
