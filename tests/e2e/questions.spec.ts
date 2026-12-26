@@ -40,7 +40,7 @@ test('answer items 34–40, keep them after reload, and see them on page 4', asy
   await answer(page, /person with disability/, 'Yes');
   await item(page, 40).getByLabel('If YES, please specify ID No.').fill('PWD-123');
   await answer(page, /solo parent/, 'No');
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
 
   await page.reload();
   await expect(

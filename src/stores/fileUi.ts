@@ -9,6 +9,7 @@ export type ConflictChoice = 'file' | 'browser' | 'copy';
 export type FileProblem = FileErrorCode | 'save-failed' | 'storage-failed';
 
 export type FileDialog =
+  | { kind: 'new' }
   | { kind: 'save' }
   | { kind: 'passphrase'; fileName: string; attempt: number; resolve: (v: string | null) => void }
   | {
@@ -90,6 +91,11 @@ export function showFileProblem(problem: FileProblem): void {
  */
 export function requestSave(): void {
   if (useSession.getState().profile) useFileUi.getState().show({ kind: 'save' });
+}
+
+/** Ask which form version to start a new document in. */
+export function requestNew(): void {
+  useFileUi.getState().show({ kind: 'new' });
 }
 
 export function requestOpen(): void {

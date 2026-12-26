@@ -106,7 +106,7 @@ test('the paper size changes the pages and is kept with the document', async ({ 
   expect(await ratio()).toBeCloseTo(297 / 210, 2);
 
   await closePreview(page);
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   await page.reload();
   await openPreview(page);
   await expect(previewDialog(page).getByText(/PDS 2026 · A4/)).toBeVisible();

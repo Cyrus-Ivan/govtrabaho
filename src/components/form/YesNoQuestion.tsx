@@ -57,7 +57,7 @@ export function YesNoQuestion({
         onBlur={onBlur}
       />
       {value === true && children && (
-        <div className="border-line-brand grid gap-4 border-l-4 pl-3 @lg:grid-cols-2">
+        <div className="border-line-brand grid grid-cols-1 gap-4 border-l-4 pl-3 @lg:grid-cols-2">
           {children}
         </div>
       )}

@@ -30,7 +30,7 @@ test('fill out Section IV, keep it after reload, and see it in the preview', asy
 
   await page.getByRole('button', { name: 'Add an eligibility' }).click();
   await page.keyboard.type('Career Service Professional');
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
 
   await page.reload();
   await expect(page.getByLabel('Eligibility', { exact: true })).toHaveCount(2);
@@ -55,7 +55,7 @@ test('not applicable hides the list, prints N/A and completes the section', asyn
   await openEligibility(page);
   await page.getByLabel('Not applicable: I have no civil service eligibility').check();
   await expect(page.getByRole('button', { name: 'Add an eligibility' })).toHaveCount(0);
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   // Education 0%, eligibility 100% → Education & eligibility 50%.
   expect(await partProgress(page, 'Education & eligibility', 2)).toBe('50');
 

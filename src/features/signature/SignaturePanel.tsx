@@ -83,7 +83,7 @@ export function SignaturePanel({
 
   if (signatureId && !editing)
     return (
-      <div className="grid min-w-0 gap-3 @lg:col-span-2">
+      <div className="grid min-w-0 grid-cols-1 gap-3 @lg:col-span-2">
         <div className="border-line-strong grid h-32 max-w-md place-items-center rounded-md border bg-white p-3">
           {url && (
             <img
@@ -118,13 +118,13 @@ export function SignaturePanel({
     );
 
   return (
-    <div className="grid min-w-0 gap-5 @lg:col-span-2">
+    <div className="grid min-w-0 grid-cols-1 gap-5 @lg:col-span-2">
       <SignaturePad
         onSave={save}
         onEmpty={() => setProblem(t('signature.emptyPad'))}
         discard={discard}
       />
-      <div className="border-line grid gap-2 border-t pt-4">
+      <div className="border-line grid grid-cols-1 gap-2 border-t pt-4">
         <p className="text-support text-sm">{t('signature.uploadSignatureHint')}</p>
         <div className="flex flex-wrap gap-2">
           <ImageFileButton

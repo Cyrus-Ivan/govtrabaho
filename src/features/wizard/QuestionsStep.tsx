@@ -128,7 +128,7 @@ export function QuestionsStep() {
   };
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <p className="text-support">{t('questions.intro')}</p>
       {QUESTION_ITEMS.map(({ item, parts }) => (
         <FieldSection

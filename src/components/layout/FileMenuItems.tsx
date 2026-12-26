@@ -14,7 +14,7 @@ import {
 import { MenuItem, MenuLabel, MenuLinkItem, MenuSeparator } from '@/components/ui/Menu';
 import { profileDisplayName, type Profile } from '@/model/profile';
 import { useEraseDocument, useOpenDocument } from '@/features/documents/navigation';
-import { requestOpen, requestSave } from '@/stores/fileUi';
+import { requestNew, requestOpen, requestSave } from '@/stores/fileUi';
 import { openPreview } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
 
@@ -26,7 +26,6 @@ export function FileMenuItems() {
   const { t, i18n } = useTranslation();
   const openDocument = useOpenDocument();
   const erase = useEraseDocument();
-  const startNew = useSession((s) => s.startNew);
   const flush = useSession((s) => s.flush);
   const current = useSession((s) => s.profile);
   const [recent, setRecent] = useState<Profile[]>([]);
@@ -56,13 +55,7 @@ export function FileMenuItems() {
 
   return (
     <>
-      <MenuItem
-        icon={<FilePlus2 />}
-        onSelect={async () => {
-          const profile = await startNew();
-          await openDocument(profile.id);
-        }}
-      >
+      <MenuItem icon={<FilePlus2 />} onSelect={() => requestNew()}>
         {t('file.new')}
       </MenuItem>
       <MenuItem icon={<FolderOpen />} hint={`${mod}O`} onSelect={() => requestOpen()}>

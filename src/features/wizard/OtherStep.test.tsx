@@ -52,6 +52,15 @@ describe('OtherStep', () => {
     for (const input of inputs) expect(input).toHaveAttribute('maxLength');
   });
 
+  it('puts a removed item back', async () => {
+    const { user, other } = setup((p) => void (p.other.skills = ['Guitar', 'Chess']));
+    await user.click(screen.getByRole('button', { name: 'Remove Skill or hobby 1' }));
+    expect(other().skills).toEqual(['Chess']);
+    await user.click(screen.getByRole('button', { name: /^Undo/ }));
+    expect(other().skills).toEqual(['Guitar', 'Chess']);
+    expect(screen.getByLabelText('Skill or hobby 1')).toHaveValue('Guitar');
+  });
+
   it('moves and removes items, keeping each field’s text and focus', async () => {
     const { user, other } = setup((p) => void (p.other.skills = ['Guitar', 'Chess', 'Baking']));
     await user.click(screen.getByRole('button', { name: 'Move Skill or hobby 3 up' }));

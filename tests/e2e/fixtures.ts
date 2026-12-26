@@ -99,10 +99,19 @@ export async function closePreview(page: Page) {
 /** Editor URL of a document at a step, e.g. /pds/d/<id>/personal. */
 export const editorUrl = (step: string) => new RegExp(`/pds/d/[0-9a-f-]+/${step}$`);
 
+/** Press New PDS and choose a version of the form. */
+export async function newPds(page: Page, version = /^Revised 2026/) {
+  await page.getByRole('button', { name: 'New PDS' }).click();
+  await page
+    .getByRole('dialog', { name: 'Which form version do you need?' })
+    .getByRole('button', { name: version })
+    .click();
+}
+
 /** From the documents page, start a new PDS (Revised 2026) and wait for the editor. */
 export async function startBlankPds(page: Page) {
   await page.goto('/pds');
-  await page.getByRole('button', { name: 'New PDS' }).click();
+  await newPds(page);
   await expect(page).toHaveURL(editorUrl('personal'));
 }
 

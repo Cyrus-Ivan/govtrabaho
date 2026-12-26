@@ -4,12 +4,12 @@ import { LINKS } from '@/lib/links';
 
 export function Footer() {
   const { t } = useTranslation();
-  const link = 'text-link underline-offset-4 hover:underline';
+  const link = 'text-link inline-flex min-h-11 items-center underline-offset-4 hover:underline';
   return (
     <footer className="border-line bg-surface mt-auto border-t">
       <div className="container-page text-support grid gap-4 py-8 text-sm">
         <p className="max-w-3xl">{t('footer.disclaimer')}</p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+        <ul className="flex flex-wrap gap-x-6">
           <li>
             <Link to="/privacy" className={link}>
               {t('nav.privacy')}
@@ -31,7 +31,7 @@ export function Footer() {
             </a>
           </li>
         </ul>
-        <p className="text-xs">
+        <p>
           © {new Date().getFullYear()} GovTrabaho · {t('footer.license')} ·{' '}
           <a href={LINKS.kapwa} className={link} target="_blank" rel="noopener noreferrer">
             {t('footer.design')}

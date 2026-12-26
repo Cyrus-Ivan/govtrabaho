@@ -14,8 +14,8 @@ const STATE_STYLE = {
 /**
  * Right side of the editor header (plan FR-7.4): a sign and one word for the file state, with the
  * explanation on hover or focus. The Save button beside it opens the Save dialog, which repeats the
- * explanation for touch screens. Saving in this browser is only announced to screen readers, and shown when
- * it fails.
+ * explanation for touch screens. Saving on this device is shown on wide screens, announced to screen
+ * readers everywhere, and shown everywhere when it fails.
  */
 export function FileStatus() {
   const { t } = useTranslation();
@@ -33,7 +33,11 @@ export function FileStatus() {
 
   return (
     <div className="flex items-center gap-1 text-sm">
-      <span role="status" aria-live="polite" className="sr-only">
+      <span
+        role="status"
+        aria-live="polite"
+        className="text-support sr-only lg:not-sr-only lg:mr-1"
+      >
         {browserText}
       </span>
       {saveState === 'error' && (

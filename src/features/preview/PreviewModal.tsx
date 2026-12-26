@@ -34,9 +34,11 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuRoot,
+  MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/Menu';
 import { Modal } from '@/components/ui/Modal';
+import { useReturnFocus } from '@/components/ui/useReturnFocus';
 import { placePage } from '@/forms/render/placement';
 import { VERSION_INFO } from '@/forms/versions';
 import { cn } from '@/lib/cn';
@@ -99,6 +101,7 @@ export function PreviewModal({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const returnFocus = useReturnFocus();
   const doc = usePreviewUi((s) => s.doc);
   const setDoc = usePreviewUi((s) => s.setDoc);
   const { profile, pds, wes, layout, model, assetUrls, failed } = usePreviewData(doc);
@@ -235,6 +238,7 @@ export function PreviewModal({
       <Dialog.Portal>
         <Dialog.Overlay className="data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-40 bg-black/85" />
         <Dialog.Content
+          {...returnFocus}
           className="data-[state=open]:animate-in data-[state=open]:fade-in-0 fixed inset-0 z-40 flex flex-col text-white outline-none"
           aria-describedby={undefined}
         >
@@ -309,24 +313,28 @@ export function PreviewModal({
                 <span className="hidden sm:inline">{t('preview.export')}</span>
               </MenuTrigger>
               <MenuContent align="end">
+                <MenuLabel>{t('preview.docPds')}</MenuLabel>
+                <MenuItem
+                  icon={<FileSpreadsheet />}
+                  hint={profile.meta.pdsVersion === 'pds-2026' ? t('preview.toSubmit') : undefined}
+                  onSelect={() => request('xlsx')}
+                >
+                  {t('preview.exportExcel')}
+                </MenuItem>
                 <MenuItem icon={<FileDown />} onSelect={() => request('pdsPdf')}>
                   {t('preview.exportPdsPdf')}
+                </MenuItem>
+                <MenuLabel>{t('preview.docWes')}</MenuLabel>
+                <MenuItem icon={<FileText />} onSelect={() => request('docx')}>
+                  {t('preview.exportWord')}
                 </MenuItem>
                 <MenuItem icon={<FileDown />} onSelect={() => request('wesPdf')}>
                   {t('preview.exportWesPdf')}
                 </MenuItem>
+                <MenuSeparator />
                 <MenuItem icon={<Files />} onSelect={() => request('both')}>
                   {t('preview.exportBoth')}
                 </MenuItem>
-                {doc === 'pds' ? (
-                  <MenuItem icon={<FileSpreadsheet />} onSelect={() => request('xlsx')}>
-                    {t('preview.exportExcel')}
-                  </MenuItem>
-                ) : (
-                  <MenuItem icon={<FileText />} onSelect={() => request('docx')}>
-                    {t('preview.exportWord')}
-                  </MenuItem>
-                )}
                 <MenuItem icon={<Save />} onSelect={() => requestSave()}>
                   {t('preview.exportFile')}
                 </MenuItem>

@@ -15,7 +15,7 @@ const recent = (page: Page) => page.getByRole('list', { name: /Recent documents|
 async function newPdsWithSurname(page: Page, surname: string) {
   await startBlankPds(page);
   await page.getByLabel('Surname').fill(surname);
-  await expect(page.getByRole('status').first()).toContainText('Saved in this browser');
+  await expect(page.getByRole('status').first()).toContainText('Saved on this device');
 }
 
 test('documents page lists, searches, renames, copies and removes documents', async ({ page }) => {
@@ -78,7 +78,7 @@ test('rename a document from the editor title', async ({ page }) => {
   await expect(title).toHaveAttribute('placeholder', 'Reyes');
   await title.fill('PDS for DOH');
   await title.press('Enter');
-  await expect(page.getByRole('status').first()).toContainText('Saved in this browser');
+  await expect(page.getByRole('status').first()).toContainText('Saved on this device');
 
   await page.reload();
   await expect(page.getByRole('textbox', { name: 'Document name' })).toHaveValue('PDS for DOH');
@@ -91,11 +91,11 @@ test('download a document as a .govtrabaho file from the list', async ({ page })
   await newPdsWithSurname(page, 'Aquino');
   await page.goto('/pds');
   const row = recent(page).getByRole('listitem').filter({ hasText: 'Aquino' });
-  await expect(row).toContainText('Not saved to a file');
+  await expect(row).toContainText('No backup file yet');
 
   await page.getByRole('button', { name: /More actions for Aquino/ }).click();
-  await page.getByRole('menuitem', { name: 'Download' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Backup your PDS' });
+  await page.getByRole('menuitem', { name: 'Back up to a file…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Back up your PDS' });
   await expect(dialog.getByLabel('File name')).toHaveValue('PDS_AQUINO');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
@@ -103,7 +103,7 @@ test('download a document as a .govtrabaho file from the list', async ({ page })
   ]);
   expect(download.suggestedFilename()).toBe('PDS_AQUINO.govtrabaho');
   await expect(dialog).toBeHidden();
-  await expect(row).toContainText('Saved in PDS_AQUINO.govtrabaho');
+  await expect(row).toContainText('Backed up in PDS_AQUINO.govtrabaho');
 });
 
 test('old links and unknown documents', async ({ page }) => {
@@ -125,7 +125,7 @@ test('old links and unknown documents', async ({ page }) => {
 test('on a shared computer, the document can be erased from the review step', async ({ page }) => {
   await startBlankPds(page);
   await page.getByLabel('Surname').fill('Santos');
-  await expect(page.getByRole('status').first()).toContainText('Saved in this browser');
+  await expect(page.getByRole('status').first()).toContainText('Saved on this device');
   await page.goto(page.url().replace(/personal$/, 'review'));
 
   // Nothing is in a file yet, so the question says the work would be lost.

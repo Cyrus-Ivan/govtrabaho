@@ -21,7 +21,7 @@ export function SignatureStep() {
     setAnnouncement((prev) => (prev === message ? `${message} ` : message));
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <FieldSection
         title={`42. ${t('signature.photoTitle')}`}
         hint={

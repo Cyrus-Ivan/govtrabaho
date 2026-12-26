@@ -21,7 +21,7 @@ import type { DocumentSummary } from '@/lib/profiles';
 import { updatePrefs, loadPrefs } from '@/lib/prefs';
 import { cn } from '@/lib/cn';
 import { profileDisplayName } from '@/model/profile';
-import { requestOpen, requestSave } from '@/stores/fileUi';
+import { requestNew, requestOpen, requestSave } from '@/stores/fileUi';
 import { usePrefs } from '@/stores/prefs';
 import { isFileDirty, useSession } from '@/stores/session';
 import { DOCS_CONTAINER, DocumentsHeader } from './DocumentsHeader';
@@ -46,7 +46,6 @@ export function DocumentsPage() {
   // Kept out of the URL: people search for names, and URLs end up in history and server logs.
   const [q, setQuery] = useState('');
   const openDocument = useOpenDocument();
-  const startNew = useSession((s) => s.startNew);
   const view = usePrefs((s) => s.docsView);
   const sort = usePrefs((s) => s.docsSort);
   const setPrefs = usePrefs((s) => s.set);
@@ -81,11 +80,6 @@ export function DocumentsPage() {
       }),
     [refresh],
   );
-
-  const create = async () => {
-    const profile = await startNew();
-    await openDocument(profile.id);
-  };
 
   const rows = useMemo<DocumentRowData[]>(() => {
     if (!docs) return [];
@@ -152,7 +146,7 @@ export function DocumentsPage() {
             <div className="flex flex-wrap items-center gap-3">
               <Button
                 className="w-full sm:w-auto"
-                onClick={() => void create()}
+                onClick={() => requestNew()}
                 leftIcon={<Plus className="size-5" aria-hidden />}
               >
                 {t('docs.newPds')}

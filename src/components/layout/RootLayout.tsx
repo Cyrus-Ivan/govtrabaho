@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Footer } from './Footer';
 import { InfoStrip } from './InfoStrip';
 import { SiteHeader } from './SiteHeader';
+import { usePageTitle } from './usePageTitle';
 import { FileLayer } from '@/features/session/FileLayer';
 
 /**
@@ -11,6 +12,7 @@ import { FileLayer } from '@/features/session/FileLayer';
  */
 export function RootLayout() {
   const { t } = useTranslation();
+  usePageTitle();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const inTool = pathname === '/pds' || pathname.startsWith('/pds/');
   // The landing page puts the footer inside its last full-screen section.

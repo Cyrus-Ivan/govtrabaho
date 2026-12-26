@@ -5,6 +5,7 @@ import {
   expect,
   expectAccessible,
   expectNoHorizontalScroll,
+  newPds,
   previewDialog,
   previewPage,
   startBlankPds,
@@ -15,7 +16,7 @@ test('the review lists what is left, links to it, and leads to the forms', async
   await startBlankPds(page);
   await page.getByLabel('Date of birth').pressSequentially('07032999');
   await page.getByLabel('Surname').click();
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   await page.goto(page.url().replace(/[^/]+$/, 'review'));
 
   await expect(page.getByRole('heading', { level: 1, name: 'Review and export' })).toBeVisible();
@@ -35,6 +36,21 @@ test('the review lists what is left, links to it, and leads to the forms', async
   await expect(page).toHaveURL(editorUrl('personal'));
 });
 
+test('the version is chosen at the start and can be changed on the review', async ({ page }) => {
+  await page.goto('/pds');
+  await newPds(page, /^Revised 2017/);
+  await expect(page).toHaveURL(editorUrl('personal'));
+  await page.goto(page.url().replace(/[^/]+$/, 'review'));
+
+  const version = page.getByRole('group', { name: 'Form version' });
+  await expect(version.getByRole('radio', { name: /^Revised 2017/ })).toBeChecked();
+  await version.getByRole('radio', { name: /^Revised 2026/ }).check();
+  await expect(
+    page.getByText(/requires this version to be accomplished in MS Excel/),
+  ).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});
+
 test('no section is left as a placeholder', async ({ page }) => {
   await startBlankPds(page);
   for (const step of ['wes', 'review']) {
@@ -48,11 +64,14 @@ test('the official Excel workbook downloads with the answers and ticks', async (
   await page.getByLabel('Surname').fill('Dela Cruz');
   await page.getByLabel('First name').fill('Juana');
   await page.getByRole('radio', { name: 'Female' }).check();
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
 
   await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click();
   const dialog = previewDialog(page);
   await dialog.getByRole('button', { name: 'Export' }).click();
+  const menu = (await page.getByRole('menu').boundingBox())!;
+  expect(menu.x).toBeGreaterThanOrEqual(0);
+  expect(menu.x + menu.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.getByRole('menuitem', { name: 'Official Excel workbook (.xlsx)' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export anyway' }).click();

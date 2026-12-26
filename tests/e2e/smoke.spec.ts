@@ -5,6 +5,7 @@ import {
   isNarrow,
   test,
   startBlankPds,
+  newPds,
   editorUrl,
   openPreview,
   closePreview,
@@ -17,15 +18,15 @@ test('landing page renders, fits the screen, and is accessible', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toContainText('government jobs');
   await expect(page.getByRole('heading', { level: 2, name: 'PDS & WES Builder' })).toBeVisible();
   await expect(
-    page.getByText('Not affiliated with the Civil Service Commission').first(),
-  ).toBeAttached();
+    page.locator('#home').getByText('Not affiliated with the Civil Service Commission'),
+  ).toBeInViewport();
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 
   // Landing → documents page → editor.
   await page.getByRole('main').getByRole('link', { name: 'Open PDS Builder' }).first().click();
   await expect(page).toHaveURL(/\/pds$/);
-  await page.getByRole('button', { name: 'New PDS' }).click();
+  await newPds(page);
   await expect(page).toHaveURL(editorUrl('personal'));
 });
 
@@ -36,7 +37,7 @@ test('start a PDS, autosave in this browser, and restore after reload', async ({
 
   await page.getByLabel('Surname').fill('Dela Cruz');
   await page.getByLabel('First name').fill('Juan');
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
 
   await page.reload();
   await expect(page.getByLabel('Surname')).toHaveValue('Dela Cruz');
@@ -68,7 +69,7 @@ test('navigate between wizard sections at every screen size', async ({ page }) =
 
   await page.getByRole('button', { name: 'Save & continue' }).click();
   await expect(page).toHaveURL(editorUrl('voluntary'));
-  await page.getByRole('button', { name: 'Back' }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(editorUrl('work'));
   await expectNoHorizontalScroll(page);
 });
@@ -128,9 +129,9 @@ test('the header: logo and document name, then file status, Export and the menu'
     .getByRole('menu')
     .getByRole('menuitemradio', { name: /^(File|Version|Settings)$/ });
   await expect(toggles).toHaveText(['File', 'Version', 'Settings']);
-  await expect(page.getByRole('menuitem', { name: 'Save to file…' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Back up to a file…' })).toBeVisible();
   await page.getByRole('menuitemradio', { name: 'Settings', exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'Save to file…' })).toHaveCount(0);
+  await expect(page.getByRole('menuitem', { name: 'Back up to a file…' })).toHaveCount(0);
   await page.getByRole('menuitemradio', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await expectNoHorizontalScroll(page);
@@ -157,4 +158,16 @@ test('privacy page explains data handling', async ({ page }) => {
   await expect(page.getByText(/We do not use cookies/)).toBeVisible();
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
+});
+
+test('the browser tab names the page, never the applicant', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle('GovTrabaho: Apply for government jobs with less hassle');
+  await page.goto('/help');
+  await expect(page).toHaveTitle('Help · GovTrabaho');
+  await startBlankPds(page);
+  await page.getByLabel('Surname').fill('Dela Cruz');
+  await expect(page).toHaveTitle('Personal information · GovTrabaho');
+  await page.getByRole('button', { name: 'Save & continue' }).click();
+  await expect(page).toHaveTitle('Family background · GovTrabaho');
 });

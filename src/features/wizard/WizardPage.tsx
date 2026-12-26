@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, FileQuestion, ListOrdered } from 'lucide-react';
@@ -61,6 +61,15 @@ export function WizardPage() {
   const setPreviewOpen = usePreviewUi((s) => s.setOpen);
   // Close the preview when leaving the editor, so it does not reopen on the next visit.
   useEffect(() => () => setPreviewOpen(false), [setPreviewOpen]);
+
+  // A new section starts at its heading, for keyboard and screen reader users too.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownStep = useRef(step);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    heading.current?.focus({ preventScroll: true });
+  }, [step]);
 
   // Opening the document's own file from the not-found page makes it the active one.
   if (missing === docId && profile?.id !== docId) {
@@ -135,7 +144,7 @@ export function WizardPage() {
   return (
     <>
       <EditorHeader />
-      <div className="flex flex-1">
+      <div className="flex flex-1" data-editor>
         {/* ≥1024: persistent sidebar */}
         <aside className="border-line bg-surface sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto border-r lg:block xl:w-80">
           <SectionNav current={step} />
@@ -187,7 +196,13 @@ export function WizardPage() {
                       {meta.item === 'WES' ? t('wizard.attachment') : `PDS ${meta.item}`}
                     </p>
                   )}
-                  <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+                  <h1
+                    ref={heading}
+                    tabIndex={-1}
+                    className="text-2xl font-bold outline-offset-4 sm:text-3xl"
+                  >
+                    {title}
+                  </h1>
                   <p className="text-support mt-1">{t(`steps.${step}.description`)}</p>
                 </div>
               </header>
@@ -215,6 +230,7 @@ export function WizardPage() {
           onOpenChange={setSectionsOpen}
           title={t('nav.sections')}
           side="responsive-left"
+          closeLabel={t('file.close')}
         >
           <SectionNav current={step} onNavigate={() => setSectionsOpen(false)} />
         </Sheet>

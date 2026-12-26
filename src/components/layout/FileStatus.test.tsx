@@ -10,20 +10,22 @@ const file = { name: 'My PDS.govtrabaho', profileUpdatedAt: '', encrypted: false
 describe('FileStatus', () => {
   afterEach(() => useSession.getState().reset());
 
-  it('shows Unsaved, Saved or Changed, with the explanation as its description', () => {
+  it('shows whether there is a backup, with the explanation as its description', () => {
     useSession.setState({ profile: createEmptyProfile(), status: 'ready', file: null });
     render(<FileStatus />);
     const button = screen.getByTestId('file-status');
-    expect(button).toHaveAccessibleName('Unsaved');
+    expect(button).toHaveAccessibleName('No backup yet');
     expect(button).toHaveAccessibleDescription(/only in this browser/);
 
     act(() => useSession.setState({ file, fileDirty: false }));
-    expect(button).toHaveAccessibleName('Saved');
+    expect(button).toHaveAccessibleName('Backed up');
     expect(button).toHaveAccessibleDescription(/Backed up in My PDS\.govtrabaho/);
 
     act(() => useSession.setState({ fileDirty: true }));
-    expect(button).toHaveAccessibleName('Changed');
-    expect(button).toHaveAccessibleDescription(/changes since My PDS\.govtrabaho/);
+    expect(button).toHaveAccessibleName('Backup is old');
+    expect(button).toHaveAccessibleDescription(
+      /My PDS\.govtrabaho does not have your latest changes/,
+    );
   });
 
   it('shows the explanation on keyboard focus and hides it with Escape', async () => {

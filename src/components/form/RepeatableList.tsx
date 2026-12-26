@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowDown, ArrowDownUp, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowDownUp, ArrowUp, Plus, Trash2, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export interface RepeatableListProps<T extends { id: string }> {
@@ -24,7 +24,8 @@ export interface RepeatableListProps<T extends { id: string }> {
 /**
  * Repeating entries as cards (plan FR-1.3): add, delete, move up/down (buttons work with touch,
  * mouse, and keyboard), and an optional sort. Focus moves to the new card after adding, and to the
- * next sensible control after deleting, so keyboard and screen reader users keep their place.
+ * next sensible control after deleting, so keyboard and screen reader users keep their place. The
+ * last deleted item can be put back until the section is left.
  */
 export function RepeatableList<T extends { id: string }>({
   items,
@@ -49,6 +50,9 @@ export function RepeatableList<T extends { id: string }>({
     pendingFocus.current = target;
   };
   const [announcement, setAnnouncement] = useState('');
+  const [deleted, setDeleted] = useState<{ item: T; index: number; title: string } | null>(null);
+  // Another tab may have brought it back already.
+  const undoable = deleted && !items.some((x) => x.id === deleted.item.id) ? deleted : null;
 
   useEffect(() => {
     const focusTarget = pendingFocus.current;
@@ -87,9 +91,20 @@ export function RepeatableList<T extends { id: string }>({
     const removed = items[index]!;
     const next = items.filter((_, i) => i !== index);
     onChange(next);
+    setDeleted({ item: removed, index, title: title(removed, index) });
     const neighbour = next[index] ?? next[index - 1];
     setFocusTarget(neighbour ? { id: neighbour.id, on: 'heading' } : 'add');
     setAnnouncement(t('list.removed', { title: title(removed, index) }));
+  };
+
+  const undo = () => {
+    if (!undoable) return;
+    const next = [...items];
+    next.splice(undoable.index, 0, undoable.item);
+    onChange(next);
+    setDeleted(null);
+    setFocusTarget({ id: undoable.item.id, on: 'heading' });
+    setAnnouncement(t('list.restored', { title: undoable.title }));
   };
 
   const move = (index: number, delta: -1 | 1) => {
@@ -106,24 +121,24 @@ export function RepeatableList<T extends { id: string }>({
     onChange(items.map((x, i) => (i === index ? item : x)));
 
   return (
-    <div className="grid gap-3 @lg:col-span-2">
+    <div className="grid grid-cols-1 gap-3 @lg:col-span-2">
       {items.length === 0 ? (
         <p className="text-support border-line rounded-lg border border-dashed p-4 text-sm">
           {emptyText}
         </p>
       ) : (
-        <ol ref={listRef} className="grid gap-3">
+        <ol ref={listRef} className="grid grid-cols-1 gap-3">
           {items.map((item, index) => {
             const heading = title(item, index);
             const overflow = pageCapacity && index === pageCapacity.rows;
             return (
-              <li key={item.id} data-item-id={item.id} className="grid gap-3">
+              <li key={item.id} data-item-id={item.id} className="grid grid-cols-1 gap-3">
                 {overflow && (
                   <p className="text-support text-sm" role="note">
                     {pageCapacity.note}
                   </p>
                 )}
-                <div className="border-line bg-canvas @container grid gap-4 rounded-lg border p-3 sm:p-4">
+                <div className="border-line bg-canvas @container grid grid-cols-1 gap-4 rounded-lg border p-3 sm:p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 tabIndex={-1} className="font-semibold outline-offset-4">
                       {heading}
@@ -154,7 +169,7 @@ export function RepeatableList<T extends { id: string }>({
                       </IconButton>
                     </div>
                   </div>
-                  <div className="grid gap-4 @lg:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
                     {renderItem(item, index, replace(index))}
                   </div>
                 </div>
@@ -162,6 +177,22 @@ export function RepeatableList<T extends { id: string }>({
             );
           })}
         </ol>
+      )}
+      {undoable && (
+        <div className="bg-hover flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg py-1 pr-1 pl-3 text-sm">
+          <span aria-hidden>{t('list.removed', { title: undoable.title })}</span>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-link min-h-11"
+            onClick={undo}
+            disabled={items.length >= max}
+            aria-label={t('list.undoRemove', { title: undoable.title })}
+            leftIcon={<Undo2 className="size-4" aria-hidden />}
+          >
+            {t('list.undo')}
+          </Button>
+        </div>
       )}
       <div className="flex flex-wrap gap-2">
         <Button
@@ -216,7 +247,7 @@ function IconButton({
       data-action={action}
       disabled={disabled}
       onClick={onClick}
-      className={`hover:bg-hover grid size-11 place-items-center rounded-lg disabled:opacity-40 ${danger ? 'text-danger-text' : 'text-support'}`}
+      className={`hover:bg-hover grid size-[44px] place-items-center rounded-lg disabled:opacity-40 ${danger ? 'text-danger-text' : 'text-support'}`}
     >
       {children}
     </button>

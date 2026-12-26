@@ -29,7 +29,7 @@ test('build the Work Experience Sheet from the PDS jobs and export it', async ({
   await startBlankPds(page);
   await page.getByLabel('Surname').fill('Dela Cruz');
   await page.getByLabel('First name').fill('Juana');
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
 
   await goToStep(page, 'wes');
   await expect(page.getByText(/Add your jobs in Work experience first/)).toBeVisible();
@@ -37,7 +37,7 @@ test('build the Work Experience Sheet from the PDS jobs and export it', async ({
   await expect(page).toHaveURL(editorUrl('work'));
 
   await addJob(page, 'Administrative Officer V', 'Department of Education', '01032021');
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   await goToStep(page, 'wes');
 
   await page.getByLabel('Position applied for').fill('Supervising Administrative Officer');
@@ -55,7 +55,7 @@ test('build the Work Experience Sheet from the PDS jobs and export it', async ({
   await page
     .getByRole('textbox', { name: 'Accomplishment 1' })
     .fill('Cleared a backlog of 1,200 records.');
-  await expect(page.getByRole('status').first()).toContainText(/Saved in this browser/);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 

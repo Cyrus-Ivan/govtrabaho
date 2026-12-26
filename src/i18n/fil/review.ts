@@ -15,7 +15,8 @@ const review: DeepStrings<typeof en> = {
     incompleteHint: 'Mananatiling blangko ang mga ito sa form hangga’t hindi mo nakukumpleto.',
     fix: 'Pumunta sa {{section}}',
     versionTitle: 'Bersyon ng form',
-    versionChange: 'Mapapalitan mo ang bersyon mula sa menu (☰), sa ilalim ng Bersyon.',
+    versionChange:
+      'Gamitin ang bersyong hinihingi ng iyong ahensya. Mananatili ang mga sagot mo kapag nagpalit.',
     rule_pds2026:
       'Ayon sa CSC MC No. 05, s. 2026, dapat sagutan ang bersyong ito sa MS Excel format, gamit ang computer, may e-signature o digital certificate at petsa sa ibaba ng bawat pahina. I-export ito bilang Excel para maisumite.',
     rule_pds2025:
@@ -27,7 +28,7 @@ const review: DeepStrings<typeof en> = {
       'Magbukas ng form para masuri ito bawat pahina. Doon ito i-print, o i-export bilang PDF, Excel o Word.',
     openPds: 'Buksan ang PDS',
     openWes: 'Buksan ang Work Experience Sheet',
-    saveFile: 'Mag-save ng .govtrabaho file',
+    saveFile: 'I-backup sa file',
     eraseTitle: 'Hindi sa iyo ang computer na ito?',
     eraseBody:
       'I-save muna ang iyong mga file, saka burahin ang dokumentong ito para hindi makita ng susunod na gagamit.',

@@ -13,7 +13,8 @@ import { FileStatus } from './FileStatus';
  * Editor header, kept to the essentials: the logo (back to all documents) and the document name on
  * the left; whether the latest changes are in a .govtrabaho file, Save (a new .govtrabaho file,
  * optionally encrypted), Export (the full-screen form with print and export), and the menu (File,
- * Version, Settings) on the right. The same at every screen size.
+ * Version, Settings) on the right. The same at every screen size; on phones the icon-only parts keep
+ * their size when the text is enlarged, so all of them stay on the screen.
  */
 /** `bare`: no document is open (e.g. not found), so only the logo is shown. */
 export function EditorHeader({ bare = false }: { bare?: boolean }) {
@@ -27,7 +28,7 @@ export function EditorHeader({ bare = false }: { bare?: boolean }) {
           aria-label={t('doc.allDocuments')}
           title={t('doc.allDocuments')}
         >
-          <LogoMark className="size-9 sm:size-10" />
+          <LogoMark className="size-[36px] sm:size-10" />
         </Link>
         {!bare && (
           <>
@@ -39,7 +40,11 @@ export function EditorHeader({ bare = false }: { bare?: boolean }) {
               <button
                 type="button"
                 onClick={() => requestSave()}
-                className={buttonClasses('outline', 'sm', 'min-h-10 max-sm:size-10 max-sm:px-0')}
+                className={buttonClasses(
+                  'outline',
+                  'sm',
+                  'min-h-10 max-sm:size-[40px] max-sm:min-h-0 max-sm:px-0',
+                )}
               >
                 <Save className="size-4 shrink-0" aria-hidden />
                 <span className="max-sm:sr-only">{t('file.saveShort')}</span>
@@ -47,7 +52,11 @@ export function EditorHeader({ bare = false }: { bare?: boolean }) {
               <button
                 type="button"
                 onClick={() => openPreview()}
-                className={buttonClasses('primary', 'sm', 'min-h-10 max-sm:size-10 max-sm:px-0')}
+                className={buttonClasses(
+                  'primary',
+                  'sm',
+                  'min-h-10 max-sm:size-[40px] max-sm:min-h-0 max-sm:px-0',
+                )}
               >
                 <Download className="size-4 shrink-0" aria-hidden />
                 <span className="max-sm:sr-only">{t('nav.export')}</span>

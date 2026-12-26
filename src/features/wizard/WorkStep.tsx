@@ -110,7 +110,7 @@ export function WorkStep() {
   };
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <FieldSection title={`28. ${t('work.title')}`} hint={t('work.hint')}>
         <NotApplicable
           label={t('work.na')}

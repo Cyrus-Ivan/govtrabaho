@@ -19,12 +19,15 @@ import {
   stripExtension,
   supportsFileSystemAccess,
 } from '@/session/fileSystem';
+import { NewPdsDialog } from './NewPdsDialog';
 
-/** All Open/Save dialogs, driven by the file UI store. Loaded on demand. */
+/** The New, Open and Save dialogs, driven by the file UI store. Loaded on demand. */
 export default function FileDialogs() {
   const dialog = useFileUi((s) => s.dialog);
   if (!dialog) return null;
   switch (dialog.kind) {
+    case 'new':
+      return <NewPdsDialog />;
     case 'save':
       return <SaveDialog />;
     case 'passphrase':
@@ -109,7 +112,7 @@ function SaveDialog() {
       description={t('file.save_lead')}
       closeLabel={t('file.close')}
     >
-      <form onSubmit={onSubmit} className="grid gap-4" noValidate>
+      <form onSubmit={onSubmit} className="grid grid-cols-1 gap-4" noValidate>
         <Field label={t('file.save_name')}>
           {({ id }) => (
             <div className="border-line-strong bg-surface focus-within:border-line-focus focus-within:outline-line-focus flex min-h-12 w-full min-w-0 items-center rounded-lg border focus-within:outline-2 focus-within:outline-offset-[-1px]">
@@ -142,7 +145,7 @@ function SaveDialog() {
         </label>
 
         {protect && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field
               label={t('file.save_passphrase')}
               hint={t('file.save_passphraseHint')}
@@ -249,7 +252,7 @@ function PassphraseDialog({ dialog }: { dialog: Extract<FileDialog, { kind: 'pas
       closeLabel={t('file.close')}
     >
       <form
-        className="grid gap-4"
+        className="grid grid-cols-1 gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (value) dialog.resolve(value);
@@ -323,13 +326,13 @@ function ConflictDialog({ dialog }: { dialog: Extract<FileDialog, { kind: 'confl
       closeLabel={t('file.close')}
       modalOnly
     >
-      <ul className="text-support mb-4 grid gap-1 text-sm">
+      <ul className="text-support mb-4 grid grid-cols-1 gap-1 text-sm">
         <li>
           {t('file.conflict_browser', { date: fmt.format(new Date(dialog.browserUpdatedAt)) })}
         </li>
         <li>{t('file.conflict_file', { date: fmt.format(new Date(dialog.fileUpdatedAt)) })}</li>
       </ul>
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         {choices.map((c) => (
           <button
             key={c.id}
