@@ -62,7 +62,8 @@ export function WizardPage() {
   // Close the preview when leaving the editor, so it does not reopen on the next visit.
   useEffect(() => () => setPreviewOpen(false), [setPreviewOpen]);
 
-  if (missing === docId) {
+  // Opening the document's own file from the not-found page makes it the active one.
+  if (missing === docId && profile?.id !== docId) {
     return (
       <>
         <EditorHeader bare />

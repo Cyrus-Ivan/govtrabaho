@@ -383,3 +383,26 @@ test('the backup dialog makes downloading the main action', async ({ page }) => 
   expect((await file).suggestedFilename()).toMatch(/\.govtrabaho$/);
   await expect(dialog).toBeHidden();
 });
+
+test('opening its file from the "not found" page brings the document back', async ({
+  page,
+  browser,
+}) => {
+  await startPds(page, 'Santos');
+  const url = page.url();
+  const saved = await saveFile(page);
+  const device = await otherDevice(browser);
+  await device.page.goto(url);
+  await expect(device.page.getByRole('heading', { name: /not found/i })).toBeVisible();
+  const chooser = device.page.waitForEvent('filechooser');
+  await device.page.keyboard.press('ControlOrMeta+o');
+  await (
+    await chooser
+  ).setFiles({
+    name: saved.name,
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(saved.content),
+  });
+  await expect(device.page.getByLabel('Surname')).toHaveValue('Santos');
+  await device.context.close();
+});
