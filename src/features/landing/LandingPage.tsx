@@ -85,6 +85,7 @@ export function LandingPage() {
               </Link>
             )}
           </div>
+          <p className="text-sm text-white/85">{t('strip.disclaimer')}</p>
         </div>
       </section>
 

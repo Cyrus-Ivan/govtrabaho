@@ -18,8 +18,8 @@ test('landing page renders, fits the screen, and is accessible', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toContainText('government jobs');
   await expect(page.getByRole('heading', { level: 2, name: 'PDS & WES Builder' })).toBeVisible();
   await expect(
-    page.getByText('Not affiliated with the Civil Service Commission').first(),
-  ).toBeAttached();
+    page.locator('#home').getByText('Not affiliated with the Civil Service Commission'),
+  ).toBeInViewport();
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 
