@@ -59,7 +59,8 @@ Old files must always open:
 4. `main` is production. Only release pull requests from `staging` (and hotfixes) go there.
 
 CI runs on pull requests only: into `staging`, the quick tier (checks plus e2e on a phone and a desktop
-screen size); into `main`, the full tier (e2e on all 6 screen sizes with accessibility checks). Feature-branch
+screen size); into `main`, the full tier (e2e on all 6 screen sizes with accessibility checks, and in the engines of
+Safari and Firefox: `npm run test:e2e:engines`). Feature-branch
 pushes do not run CI, so run `npm run verify` locally.
 
 ## Deployment

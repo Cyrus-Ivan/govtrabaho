@@ -40,6 +40,7 @@ test('the version is chosen at the start and can be changed on the review', asyn
   await page.goto('/pds');
   await newPds(page, /^Revised 2017/);
   await expect(page).toHaveURL(editorUrl('personal'));
+  await expect(page.getByRole('heading', { level: 1, name: 'Personal information' })).toBeVisible();
   await page.goto(page.url().replace(/[^/]+$/, 'review'));
 
   const version = page.getByRole('group', { name: 'Form version' });

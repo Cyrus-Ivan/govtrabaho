@@ -24,6 +24,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:engines": "E2E_ENGINES=1 playwright test",
     "test:e2e:prod": "PLAYWRIGHT_BASE_URL=https://govtrabaho.govtrabaho.workers.dev playwright test",
     "test:e2e:quick": "playwright test --project=android-360 --project=desktop-1920",
     "test:e2e:staging": "PLAYWRIGHT_BASE_URL=https://staging-govtrabaho.govtrabaho.workers.dev playwright test",
