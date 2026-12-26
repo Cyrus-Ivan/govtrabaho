@@ -17,6 +17,7 @@ import {
   asDownloadFile,
   downloadFile,
   fileBaseName,
+  isInAppBrowser,
   pickFileToOpen,
   pickSaveLocation,
   shareFile,
@@ -84,6 +85,8 @@ export async function saveAs(options: {
 
   // Only now, so a cancelled or failed save does not rename the document.
   useSession.getState().setLabel(profile.meta.label, profile.meta.updatedAt);
+  // A download started in an in-app browser may never arrive, so the document stays "not in a file".
+  if (options.method !== 'picker' && isInAppBrowser()) return true;
   await recordSaved(profile, name, encrypted);
   return true;
 }

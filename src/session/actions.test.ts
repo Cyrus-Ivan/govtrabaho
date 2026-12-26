@@ -127,4 +127,13 @@ describe('saving to a file', () => {
     expect(session().profile?.meta.label).toBe('For DepEd');
     expect(session().fileDirty).toBe(false);
   });
+
+  it('does not count a download in an in-app browser as saved', async () => {
+    await session().startNew();
+    vi.spyOn(fileSystem, 'isInAppBrowser').mockReturnValue(true);
+    onPhone(() => Promise.resolve());
+    expect(await save()).toBe(true);
+    expect(session().file).toBeNull();
+    vi.mocked(fileSystem.isInAppBrowser).mockRestore();
+  });
 });

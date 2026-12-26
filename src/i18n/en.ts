@@ -75,6 +75,8 @@ const en = {
     save_picker: 'Choose where to save',
     save_download: 'Download file',
     save_share: 'Share / Save to…',
+    inAppBrowser:
+      'This app’s built-in browser may block downloads. Open its menu, choose “Open in browser”, and continue in Chrome or Safari. Your answers do not move with you, so do this before you start.',
     save_failed: 'Could not save the file. Try again or choose another location.',
     save_unsavable:
       'Could not save the file because some of your answers are too long. Shorten them and try again.',

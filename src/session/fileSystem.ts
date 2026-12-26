@@ -30,6 +30,14 @@ function isIOS(): boolean {
   return /iPad|iPhone|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1);
 }
 
+/**
+ * The browser built into Facebook, Messenger, Instagram, TikTok or Line, where a link from a chat or
+ * post opens. These often ignore downloads without any error.
+ */
+export function isInAppBrowser(ua: string = navigator.userAgent): boolean {
+  return /\bFBA[NV]\b|FB_IAB|Instagram|musical_ly|BytedanceWebview|\bLine\//i.test(ua);
+}
+
 export interface PickedFile {
   file: File;
   handle?: FileSystemFileHandle;

@@ -75,6 +75,8 @@ const fil: Messages = {
     save_picker: 'Pumili kung saan ise-save',
     save_download: 'I-download ang file',
     save_share: 'Ibahagi / I-save sa…',
+    inAppBrowser:
+      'Maaaring i-block ng browser sa loob ng app na ito ang mga download. Buksan ang menu nito, piliin ang “Open in browser”, at magpatuloy sa Chrome o Safari. Hindi kasamang lilipat ang mga sagot mo, kaya gawin ito bago magsimula.',
     save_failed: 'Hindi ma-save ang file. Subukang muli o pumili ng ibang lugar.',
     save_unsavable:
       'Hindi ma-save ang file dahil masyadong mahaba ang ilan sa iyong mga sagot. Paikliin ang mga ito at subukang muli.',

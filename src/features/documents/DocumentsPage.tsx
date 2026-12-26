@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { InAppBrowserNote } from '@/components/ui/InAppBrowserNote';
 import { StorageProblem } from '@/components/ui/StorageProblem';
 import { overallProgress } from '@/features/wizard/progress';
 import { VERSION_INFO } from '@/forms/versions';
@@ -224,6 +225,10 @@ export function DocumentsPage() {
                 )}
               </button>
             </div>
+          </div>
+
+          <div className="mb-4 empty:hidden">
+            <InAppBrowserNote />
           </div>
 
           {blocked ? (

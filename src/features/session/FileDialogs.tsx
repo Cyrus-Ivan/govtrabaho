@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Copy, Download, FileCheck2, HardDrive, Lock, Share2, ShieldAlert } from 'lucide-react';
 import { Field, inputClass } from '@/components/form/Field';
 import { Button } from '@/components/ui/Button';
+import { InAppBrowserNote } from '@/components/ui/InAppBrowserNote';
 import { Modal } from '@/components/ui/Modal';
 import { LABEL_MAX } from '@/model/constants';
 import { useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
@@ -175,6 +176,7 @@ function SaveDialog() {
           </div>
         )}
 
+        <InAppBrowserNote />
         <p className="bg-warning-weak text-strong flex gap-2 rounded-lg p-3 text-sm">
           <ShieldAlert className="text-warning-text mt-0.5 size-4 shrink-0" aria-hidden />
           {t('file.save_warning')}
