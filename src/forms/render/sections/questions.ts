@@ -12,8 +12,8 @@ export const QUESTIONS = {
   /** One line under "If YES, give details" shared by 34 a and b. */
   q34Details: on.C4('I11:L11', { item: 'Question 34' }),
   q35aDetails: on.C4('I15:L15', { item: 'Question 35 a' }),
-  /** 35b has no blank row for details: they go on the label's underline, right of the label. */
-  q35bDetails: on.C4('K19:L19', { v: 'bottom', maxLines: 1, item: 'Question 35 b' }),
+  /** 35b has no blank row for details: they go beside the label, above its underline. */
+  q35bDetails: on.C4('K19:L19', { v: 'top', maxLines: 1, item: 'Question 35 b' }),
   q35bDateFiled: on.C4('J20:L20', { item: 'Question 35 b, date filed' }),
   q35bCaseStatus: on.C4('J21:L21', { item: 'Question 35 b, status of case' }),
   q36Details: on.C4('I25:L25', { item: 'Question 36' }),
