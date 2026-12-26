@@ -22,10 +22,23 @@ const PIC = 'http://schemas.openxmlformats.org/drawingml/2006/picture';
 /** Half-points; the sheet is set in 11 pt Arial like the PDF. */
 const SIZE = 22;
 
+/** Text as Word wants it: tabs and line breaks are elements, and are lost inside the text. */
+const textXml = (text: string) =>
+  text
+    .split(/(\t|\r?\n)/)
+    .map((part) =>
+      part === '\t'
+        ? '<w:tab/>'
+        : /^\r?\n$/.test(part)
+          ? '<w:br/>'
+          : part && `<w:t xml:space="preserve">${escapeXml(part)}</w:t>`,
+    )
+    .join('');
+
 const run = (text: string, o: { bold?: boolean; italic?: boolean; size?: number } = {}) =>
   `<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${o.bold ? '<w:b/>' : ''}${
     o.italic ? '<w:i/>' : ''
-  }<w:sz w:val="${o.size ?? SIZE}"/></w:rPr><w:t xml:space="preserve">${escapeXml(text)}</w:t></w:r>`;
+  }<w:sz w:val="${o.size ?? SIZE}"/></w:rPr>${textXml(text)}</w:r>`;
 
 interface ParagraphOptions {
   align?: 'center' | 'right';
