@@ -29,6 +29,17 @@ describe('writeWesDocx', () => {
         expect(XMLValidator.validate(await zip.file(path)!.async('string')), path).toBe(true);
   });
 
+  it('keeps line breaks, and tabs after the bullets, as Word elements', async () => {
+    const p = sampleProfile();
+    p.wes.targetPosition = 'Officer\nSecond line';
+    const { document } = await open(p);
+    expect(document).toContain(
+      '<w:t xml:space="preserve">Officer</w:t><w:br/><w:t xml:space="preserve">Second line</w:t>',
+    );
+    expect(document).toContain('<w:t xml:space="preserve">•</w:t><w:tab/>');
+    expect(document).not.toMatch(/<w:t [^>]*>[^<]*[\t\n]/);
+  });
+
   it('escapes answers', async () => {
     const p = sampleProfile();
     p.wes.targetPosition = 'Officer <A> & B';

@@ -30,6 +30,7 @@ const family: DeepStrings<typeof en> = {
     motherHint: 'Ang kanyang pangalan bago ikasal, noong dalaga pa siya.',
   },
   issues: {
+    childOlder: 'Suriin ang taon: hindi mas bata sa iyo ang anak na ito.',
     childName: 'Isulat ang buong pangalan ng anak (pangalan at apelyido).',
   },
 };

@@ -21,10 +21,11 @@ import {
   StickyNote,
   X,
 } from 'lucide-react';
-import '@fontsource/arimo/latin-400.css';
-import '@fontsource/arimo/latin-700.css';
-import '@fontsource/arimo/latin-400-italic.css';
-import '@fontsource/arimo/latin-700-italic.css';
+// Every script, each downloaded only when a page has letters from it (₱ is outside the basic one).
+import '@fontsource/arimo/400.css';
+import '@fontsource/arimo/700.css';
+import '@fontsource/arimo/400-italic.css';
+import '@fontsource/arimo/700-italic.css';
 import { Button } from '@/components/ui/Button';
 import {
   MenuContent,
@@ -112,6 +113,11 @@ export function PreviewModal({
   const [printing, setPrinting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
+
+  useEffect(() => {
+    if (open)
+      void import('@/export/pdf/exportPdf').then((m) => m.preparePdf()).catch(() => undefined);
+  }, [open]);
 
   // The page whose top has passed the middle of the view is the current one.
   const onScroll = useCallback(() => {

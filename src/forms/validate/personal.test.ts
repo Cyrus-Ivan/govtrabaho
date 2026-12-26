@@ -33,6 +33,37 @@ describe('validatePersonal', () => {
     expect(check((x) => void (x.ids.tin = '123456789'))).toEqual([]);
   });
 
+  it('accepts N/A, long TINs and details from abroad', () => {
+    expect(
+      check((x) => {
+        x.ids.philsys = 'N/A';
+        x.ids.tin = 'n/a';
+        x.residentialAddress.zipCode = 'N/A';
+        x.mobile = 'N/A';
+        x.telephone = 'NA';
+        x.email = 'N/A';
+      }),
+    ).toEqual([]);
+    expect(check((x) => void (x.ids.tin = '123-456-789-00000'))).toEqual([]);
+    expect(check((x) => void (x.mobile = '+971 50 123 4567'))).toEqual([]);
+    expect(check((x) => void (x.residentialAddress.zipCode = '94103'))).toEqual([
+      'personal.residentialAddress.zipCode:zipForeign',
+    ]);
+  });
+
+  it('questions values that are probably slips', () => {
+    expect(check((x) => void (x.birthDate = '1026-03-07'))).toEqual([
+      'personal.birthDate:dateTooOld',
+    ]);
+    expect(check((x) => void (x.birthDate = '2020-03-07'))).toEqual(['personal.birthDate:ageLow']);
+    expect(check((x) => void (x.name.firstName = 'Juan'))).toEqual([
+      'personal.name.surname:surnameMissing',
+    ]);
+    expect(check((x) => void (x.name.surname = 'Cruz'))).toEqual([
+      'personal.name.firstName:firstNameMissing',
+    ]);
+  });
+
   it('flags formats and ranges', () => {
     expect(
       check((x) => {
@@ -41,7 +72,7 @@ describe('validatePersonal', () => {
         x.weightKg = 0.5;
         x.ids.philsys = '1234';
         x.ids.tin = '12345';
-        x.residentialAddress.zipCode = '11000';
+        x.residentialAddress.zipCode = '11';
         x.mobile = '9171234567';
         x.telephone = 'call me';
         x.email = 'juan@';

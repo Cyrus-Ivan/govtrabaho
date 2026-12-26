@@ -3,7 +3,9 @@ import template2025 from '../../../templates/pds-2025.xlsx?url';
 import template2026 from '../../../templates/pds-2026.xlsx?url';
 import type { Layout } from '@/forms/layouts/types';
 import type { RenderModel } from '@/forms/render/model';
-import type { PdsVersionId } from '@/forms/versions';
+import { VERSION_INFO, type PdsVersionId } from '@/forms/versions';
+import { applicantName } from '@/forms/wes';
+import { formatDate } from '@/lib/dates';
 import type { Profile } from '@/model/profile';
 import { downloadFile } from '@/session/fileSystem';
 import { loadImages } from '../images';
@@ -38,6 +40,8 @@ export async function exportXlsx(options: {
       model.pages.flatMap((p) => p.images.map((i) => i.assetId)),
       assetUrls,
     ),
+    applicant: applicantName(profile),
+    date: formatDate(profile.declaration.dateAccomplished, VERSION_INFO[version].dateFormat),
     country: citizenship.type === 'dual' ? citizenship.country : undefined,
   });
   downloadFile(

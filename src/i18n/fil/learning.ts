@@ -27,6 +27,7 @@ const learning: DeepStrings<typeof en> = {
     sponsorHint: 'Buong pangalan ng institusyon, hal. Civil Service Commission, hindi CSC.',
   },
   issues: {
+    learningOrder: 'Hinihingi ng form na mauna ang pinakabago mong training.',
     learningTitle: 'Isulat ang pamagat ng training.',
   },
 };

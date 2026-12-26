@@ -1,15 +1,12 @@
 import { memo, type CSSProperties, type ReactNode } from 'react';
 import type { Layout, LayoutCell, LayoutFont, LayoutPage } from '@/forms/layouts/types';
+import { INDENT_STEP, LINE_HEIGHT, NARROW, PAD } from '@/forms/render/fit';
 import type { RenderPage, RenderValue } from '@/forms/render/model';
 
 /**
  * Draws one form page from its compiled layout, in layout points (1 pt = 1 CSS px here; the caller
  * scales the whole page). Grid lines and fills are SVG; text is HTML so it wraps like Excel.
  */
-
-/** Arial Narrow is about 82% as wide as Arial; Arimo (metric-compatible with Arial) is squeezed. */
-const NARROW = 0.82;
-const PAD = 1.5;
 
 function fontStyle(f: LayoutFont): CSSProperties {
   return {
@@ -40,7 +37,7 @@ function TextBox({
   children: ReactNode;
 }) {
   const squeeze = font.family === 'Arial Narrow' ? NARROW : 1;
-  const inner = box.w - 2 * PAD - indent * 9;
+  const inner = box.w - 2 * PAD - indent * INDENT_STEP;
   return (
     <div
       style={{
@@ -52,7 +49,7 @@ function TextBox({
         display: 'flex',
         alignItems: v === 'top' ? 'flex-start' : v === 'center' ? 'center' : 'flex-end',
         justifyContent: h === 'right' ? 'flex-end' : h === 'center' ? 'center' : 'flex-start',
-        paddingLeft: PAD + indent * 9,
+        paddingLeft: PAD + indent * INDENT_STEP,
         paddingRight: PAD,
         overflow: wrap ? 'hidden' : 'visible',
       }}
@@ -66,7 +63,7 @@ function TextBox({
           transformOrigin: h === 'right' ? 'right' : h === 'center' ? 'center' : 'left',
           textAlign: h as CSSProperties['textAlign'],
           whiteSpace: wrap ? 'pre-wrap' : 'pre',
-          lineHeight: 1.15,
+          lineHeight: LINE_HEIGHT,
         }}
       >
         {children}
@@ -298,13 +295,13 @@ function Values({
         <TextBox
           key={v.ref}
           box={v}
-          font={fonts[v.font]!}
+          font={v.size ? { ...fonts[v.font]!, size: v.size } : fonts[v.font]!}
           h={v.h_align}
           v={v.v_align}
-          wrap={v.wrap}
+          wrap={v.wrap && !v.lines}
           indent={v.indent}
         >
-          <span data-value={v.ref}>{v.text}</span>
+          <span data-value={v.ref}>{v.lines?.join('\n') ?? v.text}</span>
         </TextBox>
       ))}
       {render.images.map((img) => {

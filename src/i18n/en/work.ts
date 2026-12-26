@@ -31,6 +31,8 @@ const work = {
     no: 'No',
   },
   issues: {
+    workBeforeBirth: 'Check the year: this is before you were born.',
+    workOrder: 'The form asks for your most recent job first.',
     workFrom: 'Add the date you started.',
     workTo: 'Add the date you left, or tick “Currently working here”.',
     workDateOrder: 'This date is before the start date.',

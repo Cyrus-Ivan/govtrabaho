@@ -1,7 +1,7 @@
 import { isContact } from '@/forms/references';
 import type { Profile } from '@/model/profile';
 import { todayIso } from '@/lib/dates';
-import { filled, issueCollector } from './rules';
+import { filled, issueCollector, pastDateIssues } from './rules';
 import type { Issue } from './types';
 
 export type ReferencesIssueCode = 'referenceName' | 'referenceContact';
@@ -20,10 +20,8 @@ export function validateReferences(p: Profile, today: string = todayIso()): Issu
 
   const decl = issueCollector('declaration');
   const d = p.declaration;
-  if (d.governmentId.issuedDate && d.governmentId.issuedDate > today)
-    decl.error('governmentId.issuedDate', 'dateFuture');
-  if (d.dateAccomplished && d.dateAccomplished > today)
-    decl.error('dateAccomplished', 'dateFuture');
+  pastDateIssues(d.governmentId.issuedDate, today, 'governmentId.issuedDate', decl.error);
+  pastDateIssues(d.dateAccomplished, today, 'dateAccomplished', decl.error);
 
   return [...refs.issues, ...decl.issues];
 }

@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { XMLValidator } from 'fast-xml-parser';
 import JSZip from 'jszip';
 import { loadLayout } from '@/forms/layouts';
-import { expandLayout } from '@/forms/render/continuation';
 import { toRenderModel } from '@/forms/render/model';
+import { buildPds } from '@/forms/render/pds';
 import { PDS_VERSIONS, type PdsVersionId } from '@/forms/versions';
 import { emptyWork } from '@/forms/work';
 import { sampleProfile } from '@/test/sampleProfile';
@@ -20,12 +20,13 @@ async function build(
   const p = sampleProfile();
   p.meta.pdsVersion = version;
   edit(p);
-  const layout = expandLayout(p, await loadLayout(version));
+  const { layout, model } = buildPds(p, await loadLayout(version));
   const bytes = await writeXlsx({
     template: new Uint8Array(readFileSync(`templates/${version}.xlsx`)),
     version,
     layout,
-    model: toRenderModel(p, layout),
+    model,
+    applicant: 'JUANA DELA CRUZ',
     paper: p.meta.paper,
     images: { sig: IMAGE, photo: IMAGE },
     country: p.personal.citizenship.type === 'dual' ? p.personal.citizenship.country : undefined,
@@ -66,6 +67,42 @@ describe.each(PDS_VERSIONS)('writeXlsx on %s', (version) => {
   it('keeps a printed label in a cell shared with the answer', async () => {
     const { cell } = await build(version);
     expect(await cell('xl/worksheets/sheet1.xml', 'L11')).toMatch(/^NAME EXTENSION.*Jr\.$/);
+  });
+
+  it('sizes a long answer to fit, and puts the full text of a cut one on its own sheet', async () => {
+    const long = Array.from({ length: 80 }, (_, i) => `word${i}`).join(' ');
+    const { read, cell } = await build(version, (p) => {
+      p.work.items[0]!.agency =
+        'Department of Information and Communications Technology, Region IV-A';
+      p.questions.q36 = { ...p.questions.q36!, answer: true, details: long };
+    });
+    const c2 = await read('xl/worksheets/sheet2.xml');
+    const style = Number(/<c r="G18"[^>]*\bs="(\d+)"/.exec(c2)![1]);
+    const styles = await read('xl/styles.xml');
+    const xfs = /<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/.exec(styles)!;
+    const xf = xfs[2]!.match(/<xf\b[^>]*?\/>|<xf\b[^>]*>[\s\S]*?<\/xf>/g)!;
+    expect(xf).toHaveLength(Number(xfs[1]));
+    expect(xf[style]).toContain('wrapText="1"');
+    const fonts = /<fonts count="(\d+)"[^>]*>([\s\S]*?)<\/fonts>/.exec(styles)!;
+    const font = fonts[2]!.match(/<font>[\s\S]*?<\/font>|<font\/>/g)!;
+    expect(font).toHaveLength(Number(fonts[1]));
+    expect(font[Number(/fontId="(\d+)"/.exec(xf[style]!)![1])]).toMatch(/<sz val="[6-9](\.5)?"\/>/);
+
+    expect(await cell('xl/worksheets/sheet4.xml', 'I25')).toMatch(/see attached sheet, no\. 1/);
+    const attached = await read('xl/worksheets/govtrabaho-attached.xml');
+    const text = [...attached.matchAll(/<t [^>]*>([^<]*)/g)].map((m) => m[1]).join(' ');
+    expect(text).toContain('Question 36');
+    expect(text).toContain(long);
+    expect(await read('xl/workbook.xml')).toContain('name="Attached"');
+  });
+
+  it('writes an answer after its label when the label’s cell covers the answer’s', async () => {
+    const { cell } = await build(version, (p) => {
+      p.questions.q35b = { ...p.questions.q35b!, answer: true, details: 'Theft, dismissed' };
+    });
+    expect(await cell('xl/worksheets/sheet4.xml', 'G19')).toMatch(
+      /If YES, give details: Theft, dismissed$/,
+    );
   });
 
   it('ticks the matching controls, and every ticked box finds its control', async () => {
@@ -177,6 +214,14 @@ describe.each(PDS_VERSIONS)('writeXlsx on %s', (version) => {
       const at = c2.indexOf('<drawing ');
       expect(at).toBeGreaterThan(c2.lastIndexOf('<pageSetup'));
     }
+  });
+
+  it('leaves out the hint in a signature cell once it is signed', async () => {
+    const signed = await build(version, (p) => void (p.declaration.signatureAssetId = 'sig'));
+    const c1 = 'xl/worksheets/sheet1.xml';
+    expect(await signed.cell(c1, 'D60')).toBe(version === 'pds-2017' ? undefined : '');
+    // Not signed: the official text stays.
+    expect(await (await build(version)).cell(c1, 'D60')).toBeUndefined();
   });
 
   it('writes well-formed XML in every part it touches, and escapes answers', async () => {

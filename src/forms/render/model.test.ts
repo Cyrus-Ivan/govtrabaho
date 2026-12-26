@@ -184,6 +184,8 @@ describe('toRenderModel', () => {
       M57: NA,
       'D58:F58': NA,
     });
+    // The guide asks for N/A in every cell of a level that does not apply.
+    for (const ref of ['G55:I55', 'J55', 'K55', 'L55', 'M55', 'N55']) expect(v[ref], ref).toBe(NA);
     expect(Object.values(v)).not.toContain('Ateneo de Manila University');
     expect(m.notes).toContainEqual({
       code: 'educationOverflow',
@@ -327,6 +329,13 @@ describe('toRenderModel', () => {
     expect(page3(model((p) => void (p.other.skills = [''])))).toEqual({});
   });
 
+  it('writes N/A across an empty Section VIII once the applicant has gone past it', () => {
+    const v = page3(
+      model((p) => void (p.questions.q34a = { ...p.questions.q34a!, answer: false })),
+    );
+    expect(v).toEqual({ 'A42:B42': NA, 'C42:H42': NA, 'I42:K42': NA });
+  });
+
   it('prints the permanent city and province like the residential ones', () => {
     for (const layout of LAYOUTS) {
       const m = model((p) => {
@@ -338,6 +347,18 @@ describe('toRenderModel', () => {
       expect(at('I29:K29')).toMatchObject({ font: at('I22:K22').font, h_align: 'left' });
       expect(at('L29:N29')).toMatchObject({ font: at('L22:N22').font, h_align: 'left' });
     }
+  });
+
+  it('prints a mark for characters the font lacks, and says so', () => {
+    const m = model((p) => {
+      p.personal.name.surname = 'Cruz 😀';
+    });
+    expect(valuesOf(m)['D10:N10']).toBe('Cruz ?');
+    expect(m.notes).toContainEqual({
+      code: 'unprintable',
+      params: { characters: '😀' },
+      sheet: 'C1',
+    });
   });
 
   it('can write everything in capital letters', () => {

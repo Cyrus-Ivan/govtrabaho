@@ -112,6 +112,16 @@ export class SheetXml {
     cell.inner = `<is><t xml:space="preserve">${escapeXml(text)}</t></is>`;
   }
 
+  /** Index of a cell's style in the workbook's `cellXfs`. */
+  styleOf(ref: string): number {
+    return Number(attr(this.cell(ref).attrs, 's') ?? 0);
+  }
+
+  setStyle(ref: string, style: number) {
+    const cell = this.cell(ref);
+    cell.attrs = `${cell.attrs.replace(/\s+s="[^"]*"/, '')} s="${style}"`;
+  }
+
   /** Only these rows are printed and shown; the rest of the print range is hidden. */
   showOnlyRows(keep: ReadonlySet<number>, from: number, to: number) {
     for (let n = from; n <= to; n++) if (!keep.has(n)) this.row(n);

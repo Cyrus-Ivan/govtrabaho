@@ -13,6 +13,10 @@ export interface Target {
   fontFrom?: string;
   /** For the Excel export: another cell's style, where the template's rows differ. */
   styleFrom?: string;
+  /** Fewer lines than would fit by height, where printed text or a rule is in the way. */
+  maxLines?: number;
+  /** The question's number, where the section's name would be too vague on an attached sheet. */
+  item?: string;
 }
 
 type Extra = Omit<Target, 'sheet' | 'ref'>;

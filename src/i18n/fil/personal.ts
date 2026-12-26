@@ -72,13 +72,21 @@ const personal: DeepStrings<typeof en> = {
     email: 'E-mail address (kung mayroon)',
   },
   issues: {
+    surnameMissing:
+      'Walang laman ang apelyido. Kung iisa lang ang pangalan mo, isulat ang N/A dito.',
+    firstNameMissing:
+      'Walang laman ang pangalan. Kung iisa lang ang pangalan mo, isulat ang N/A dito.',
+    ageLow: 'Suriin ang taon: wala ka pang 15 taong gulang ayon dito.',
     heightRange: 'Ang taas ay dapat nasa metro, mula 0.5 hanggang 2.5 (hal. 1.65).',
     weightRange: 'Ang timbang ay dapat nasa kilo, mula 2 hanggang 300.',
-    mobileFormat: 'Gumamit ng 11 digit na nagsisimula sa 09, o +639 at 9 na digit.',
+    mobileFormat:
+      'Gumamit ng 11 digit na nagsisimula sa 09, o unahin ang country code, hal. +63 917 123 4567.',
     emailFormat: 'Mukhang hindi ito e-mail address.',
     digits16: 'May 16 na digit ang PhilSys Number.',
-    tinFormat: 'May 9 o 12 digit ang TIN, hal. 123-456-789-000.',
+    tinFormat: 'May 9, 12 o 14 na digit ang TIN, hal. 123-456-789-000.',
     zipFormat: 'May 4 na digit ang ZIP code sa Pilipinas.',
+    zipForeign:
+      'May 4 na digit ang ZIP code sa Pilipinas. Hayaan ito kung nasa ibang bansa ang tirahan.',
     civilStatusOther: 'Tukuyin ang iyong katayuang sibil.',
     dualBy: 'Piliin kung dual citizen ka sa kapanganakan o sa naturalisasyon.',
     dualCountry: 'Piliin ang bansa ng iyong ibang pagkamamamayan.',

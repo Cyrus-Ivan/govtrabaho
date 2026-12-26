@@ -28,6 +28,7 @@ const family = {
     motherHint: 'Her name before marriage, when she was single.',
   },
   issues: {
+    childOlder: 'Check the year: this child is not younger than you.',
     childName: 'Write the child’s full name (first name and surname).',
   },
 };

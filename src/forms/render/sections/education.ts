@@ -29,7 +29,7 @@ export function renderEducation(ctx: RenderContext) {
     const entries = entriesOf(all, level).filter((e) => filled(e.school));
     const levelRow = EDUCATION.row(EDUCATION_ROW[level]);
     if (entries.length === 0) {
-      if (started) put(levelRow.school, NA);
+      if (started) for (const target of Object.values(levelRow)) put(target, NA);
       continue;
     }
     // The first school of a level goes on page 1; each further one on its own continuation sheet.

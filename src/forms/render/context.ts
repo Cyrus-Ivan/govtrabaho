@@ -2,6 +2,7 @@ import type { Layout, LayoutPage } from '@/forms/layouts/types';
 import { filled } from '@/forms/validate/rules';
 import { VERSION_INFO, type PdsVersionId } from '@/forms/versions';
 import { formatDate } from '@/lib/dates';
+import { toPrintable } from '@/lib/printable';
 import type { Profile } from '@/model/profile';
 import type { Target } from './target';
 
@@ -21,6 +22,14 @@ export interface RenderValue {
   ref: string;
   /** Cell whose style the Excel writer uses instead of the answer cell's own. */
   styleFrom?: string;
+  /** Smaller size than the font's own, for an answer that would not fit (see `fitValues`). */
+  size?: number;
+  /** The text broken into lines that fit; drawn as they are instead of wrapping `text`. */
+  lines?: string[];
+  /** Most lines the answer may take, when its height is not all free. */
+  maxLines?: number;
+  /** The section or question the answer belongs to, for the attached sheet. */
+  item?: string;
   /** Gap from the cell's left edge, in indent steps (see `ANSWER_INDENT`). */
   indent?: number;
 }
@@ -57,7 +66,7 @@ export interface RenderNote {
   params?: Record<string, string | number>;
   labels?: Record<string, string>;
   /** The page the note is shown under in the preview (default: page 1, "C1"). */
-  sheet?: Target['sheet'];
+  sheet?: string;
 }
 
 export interface RenderOptions {
@@ -124,6 +133,8 @@ export interface RenderContext {
   /** Continuation sheets cut from an official page, which repeat its signature and date row. */
   continuationsOf: (sheet: string) => string[];
   note: (note: RenderNote) => void;
+  /** Name the section whose answers are placed next. */
+  section: (name: string) => void;
 }
 
 export function createContext(profile: Profile, layout: Layout, options: RenderOptions) {
@@ -136,8 +147,16 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
     images: [],
   }));
   const notes: RenderNote[] = [];
+  let section = '';
   const indexOf = (sheet: string) => layout.pages.findIndex((p) => p.sheet === sheet);
-  const case_ = (text: string) => (options.uppercase ? text.toUpperCase() : text);
+  const lost = new Map<string, Set<string>>();
+  /** A value as the forms' font can print it; what it cannot is noted under the page. */
+  const printable = (sheet: string, value: string) => {
+    const clean = toPrintable(value.trim());
+    if (clean.lost.length > 0)
+      lost.set(sheet, new Set([...(lost.get(sheet) ?? []), ...clean.lost]));
+    return options.uppercase ? clean.text.toUpperCase() : clean.text;
+  };
   const answerFont = Math.max(
     0,
     layout.fonts.findIndex(
@@ -160,13 +179,15 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
     const cell = page.cells.find((c) => c.ref === first);
     pages[index]!.values.push({
       ...rangeRect(page, target.ref),
-      text: case_(value.trim()),
+      text: printable(target.sheet, value),
       font: answerFont,
       h_align: target.h ?? 'left',
       indent: ANSWER_INDENT,
       v_align: target.v ?? 'center',
       wrap: !!cell?.align?.wrap,
       ref: target.ref,
+      item: target.item ?? section,
+      ...(target.maxLines ? { maxLines: target.maxLines } : {}),
       ...(target.styleFrom || target.fontFrom
         ? { styleFrom: target.styleFrom ?? target.fontFrom }
         : {}),
@@ -186,13 +207,14 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
       if (!page || !filled(text)) return;
       pages[index]!.values.push({
         ...box,
-        text: case_(text.trim()),
+        text: printable(sheet, text),
         font: answerFont,
         h_align: 'left',
         indent: ANSWER_INDENT,
         v_align: 'center',
         wrap: false,
         ref,
+        item: section,
       });
     },
     tick: (sheet, labelOrId) => {
@@ -211,6 +233,16 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
     continuationsOf: (sheet) =>
       layout.pages.filter((p) => p.continuationOf === sheet).map((p) => p.sheet),
     note: (n) => notes.push(n),
+    section: (name) => {
+      section = name;
+    },
   };
-  return { ctx, pages, notes };
+  /** Notes about characters that could not be printed, once every value is placed. */
+  const lostNotes = (): RenderNote[] =>
+    [...lost].map(([sheet, chars]) => ({
+      code: 'unprintable',
+      params: { characters: [...chars].join(' ') },
+      sheet,
+    }));
+  return { ctx, pages, notes, lostNotes };
 }

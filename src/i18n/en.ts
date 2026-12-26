@@ -375,6 +375,12 @@ const en = {
       'You listed {{count}} voluntary work entries. Page 3 holds {{rows}}; the rest are on a continuation sheet (C9) after page 4.',
     learningOverflow:
       'You listed {{count}} trainings. Page 3 holds {{rows}}; the rest are on a continuation sheet (C10) after page 4.',
+    signByHand:
+      'The 2017 form asks for a handwritten signature: after printing, sign pages 1, 2 and 3. Your e-signature is only on page 4.',
+    unprintable:
+      'These characters cannot be printed on the form and show as “?”: {{characters}}. Please replace them in your answers.',
+    answerAttached:
+      '{{item}}: this answer is too long for its space, even in small print. The form shows the start of it, and an attached sheet after the form has all of it (no. {{n}}).',
     otherOverflow:
       '{{list}}: {{count}} items. Page 3 holds {{rows}}; the rest are on a continuation sheet (C11) after page 4.',
   },
@@ -581,9 +587,11 @@ const en = {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
     dateOrder: 'This date is before the start date.',
+    dateTooOld: 'Check the year: this date is before 1900.',
     hoursPositive: 'Enter a number of hours greater than 0.',
     numberInvalid: 'Enter a number, e.g. {{example}}.',
-    telephoneFormat: 'Use numbers only, with the area code, e.g. (02) 8123 4567.',
+    telephoneFormat:
+      'Use numbers with the area code, e.g. (02) 8123 4567 or (02) 8123 4567 loc. 123.',
     yearInvalid: 'Use a 4-digit year, e.g. 2010.',
     yearFuture: 'This year is in the future.',
     yearOrder: 'This year is before the year you started.',

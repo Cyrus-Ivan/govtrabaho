@@ -1,6 +1,7 @@
 import type { Layout } from '@/forms/layouts/types';
 import type { Profile } from '@/model/profile';
 import { createContext, type RenderNote, type RenderOptions, type RenderPage } from './context';
+import { fitValues, type Attachment } from './fit';
 import { SECTION_RENDERERS } from './sections';
 
 export {
@@ -21,6 +22,8 @@ export {
 export interface RenderModel {
   pages: RenderPage[];
   notes: RenderNote[];
+  /** Answers cut on the form, for the attached sheet (see `buildPds`). */
+  attachments: Attachment[];
 }
 
 export function toRenderModel(
@@ -28,7 +31,14 @@ export function toRenderModel(
   layout: Layout,
   options: RenderOptions = {},
 ): RenderModel {
-  const { ctx, pages, notes } = createContext(profile, layout, options);
-  for (const render of SECTION_RENDERERS) render(ctx);
-  return { pages, notes };
+  const { ctx, pages, notes, lostNotes } = createContext(profile, layout, options);
+  for (const [name, render] of SECTION_RENDERERS) {
+    ctx.section(name);
+    render(ctx);
+  }
+  const attachments = fitValues(layout, pages);
+  for (const a of attachments)
+    ctx.note({ code: 'answerAttached', params: { n: a.n, item: a.item }, sheet: a.sheet });
+  notes.push(...lostNotes());
+  return { pages, notes, attachments };
 }

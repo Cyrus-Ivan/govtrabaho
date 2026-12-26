@@ -7,8 +7,10 @@ describe('textWidth', () => {
     expect(textWidth('MW', 10)).toBeCloseTo(17.77);
   });
 
-  it('treats letters outside ASCII as wide, so they never overflow', () => {
-    expect(textWidth('ñ', 1000)).toBeGreaterThan(textWidth('n', 1000));
+  it('gives accented letters their plain width and other signs a wide one, so they never overflow', () => {
+    expect(textWidth('ñ', 1000)).toBe(textWidth('n', 1000));
+    expect(textWidth('₱', 1000)).toBeGreaterThan(textWidth('n', 1000));
+    expect(textWidth('…', 1000)).toBe(1000);
   });
 });
 

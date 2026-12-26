@@ -4,6 +4,7 @@ import {
   expectAccessible,
   expectNoHorizontalScroll,
   openPreview,
+  previewPage,
   startAt,
   test,
 } from './fixtures';
@@ -74,4 +75,26 @@ test('a Yes answer asks for its details', async ({ page }) => {
   await answer(page, /convicted of any crime/, 'No');
   await expect(details).toHaveCount(0);
   await expectAccessible(page);
+});
+
+test('a long answer stays inside its space, with the rest on an attached sheet', async ({
+  page,
+}) => {
+  await startAt(page, 8);
+  await answer(page, /convicted of any crime/, 'Yes');
+  const details = Array.from({ length: 60 }, (_, i) => `detail${i}`).join(' ');
+  await item(page, 36).getByLabel('If YES, give details').fill(details);
+
+  const fourth = await openPreview(page, 4);
+  const cut = fourth.locator('[data-value="I25:L25"]');
+  await expect(cut).toContainText('see attached sheet, no. 1');
+  // The text's own box, as the browser drew it, against the cell it is in.
+  const over = await cut.evaluate((el) => {
+    const text = el.getBoundingClientRect();
+    const cell = el.parentElement!.parentElement!.getBoundingClientRect();
+    return Math.max(text.right - cell.right, cell.left - text.left, text.bottom - cell.bottom);
+  });
+  expect(over).toBeLessThanOrEqual(1);
+  await expect(page.getByText(/too long for its space/)).toBeVisible();
+  await expect(previewPage(page, 5)).toContainText('detail59');
 });
