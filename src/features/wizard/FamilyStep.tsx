@@ -71,7 +71,7 @@ export function FamilyStep() {
   const spouseEmpty = !f.spouse.name.surname.trim() && !f.spouse.name.firstName.trim();
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <FieldSection title={`22. ${t('family.spouseTitle')}`} hint={t('family.nameOrderHint')}>
         {civilStatus === 'single' && !f.spouse.na && spouseEmpty && (
           <p className="text-support text-sm @lg:col-span-2" role="note">

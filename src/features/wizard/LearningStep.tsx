@@ -28,7 +28,7 @@ export function LearningStep() {
   const dateInvalid = t('issues.dateInvalid', { format });
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <FieldSection title={`30. ${t('learning.title')}`} hint={t('learning.intro')}>
         <NotApplicable
           label={t('learning.na')}

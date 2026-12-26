@@ -62,7 +62,7 @@ function IssueGroups({
   const update = useSession((s) => s.update);
   const steps = STEP_IDS.filter((s) => issues.some((i) => i.step === s));
   return (
-    <ul className="grid gap-3">
+    <ul className="grid grid-cols-1 gap-3">
       {steps.map((step) => {
         const title = t(`steps.${step}.title`);
         // The same message can repeat across list entries; once is enough here.
@@ -138,7 +138,7 @@ export function ReviewStep() {
   const ready = errors.length === 0 && incomplete.length === 0;
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       {ready ? (
         <section className="bg-success-weak text-success-text flex items-start gap-3 rounded-lg p-4">
           <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
@@ -150,7 +150,7 @@ export function ReviewStep() {
       ) : null}
 
       {incomplete.length > 0 && (
-        <section className="grid gap-2" aria-labelledby="review-incomplete">
+        <section className="grid grid-cols-1 gap-2" aria-labelledby="review-incomplete">
           <h2 id="review-incomplete" className="text-lg font-bold">
             {t('review.incompleteTitle')}
           </h2>
@@ -172,7 +172,7 @@ export function ReviewStep() {
       )}
 
       {errors.length > 0 && (
-        <section className="grid gap-3" aria-labelledby="review-errors">
+        <section className="grid grid-cols-1 gap-3" aria-labelledby="review-errors">
           <h2 id="review-errors" className="flex items-center gap-2 text-lg font-bold">
             <CircleAlert className="text-danger-text size-5 shrink-0" aria-hidden />
             {t('review.errorsTitle')}
@@ -185,7 +185,7 @@ export function ReviewStep() {
       )}
 
       {warnings.length > 0 && (
-        <section className="grid gap-3" aria-labelledby="review-warnings">
+        <section className="grid grid-cols-1 gap-3" aria-labelledby="review-warnings">
           <h2 id="review-warnings" className="flex items-center gap-2 text-lg font-bold">
             <AlertTriangle className="text-warning-text size-5 shrink-0" aria-hidden />
             {t('review.warningsTitle')}
@@ -197,7 +197,7 @@ export function ReviewStep() {
         </section>
       )}
 
-      <section className="grid gap-2" aria-labelledby="review-version">
+      <section className="grid grid-cols-1 gap-2" aria-labelledby="review-version">
         <h2 id="review-version" className="text-lg font-bold">
           {t('review.versionTitle')}
         </h2>
@@ -211,7 +211,7 @@ export function ReviewStep() {
         <p className="text-support text-sm">{t('review.versionChange')}</p>
       </section>
 
-      <section className="grid gap-3" aria-labelledby="review-export">
+      <section className="grid grid-cols-1 gap-3" aria-labelledby="review-export">
         <div>
           <h2 id="review-export" className="text-lg font-bold">
             {t('review.exportTitle')}
@@ -243,7 +243,10 @@ export function ReviewStep() {
         <p className="text-support text-sm">{t('review.saveHint')}</p>
       </section>
 
-      <section className="border-line grid gap-3 border-t pt-6" aria-labelledby="review-erase">
+      <section
+        className="border-line grid grid-cols-1 gap-3 border-t pt-6"
+        aria-labelledby="review-erase"
+      >
         <div>
           <h2 id="review-erase" className="text-lg font-bold">
             {t('review.eraseTitle')}
@@ -252,7 +255,7 @@ export function ReviewStep() {
         </div>
         <Button
           variant="outline"
-          className="justify-self-start text-left whitespace-normal"
+          className="justify-self-start"
           onClick={() => void erase()}
           leftIcon={<Eraser className="size-4" aria-hidden />}
         >

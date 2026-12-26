@@ -105,7 +105,7 @@ export function PhotoPanel({
           </span>
         )}
       </div>
-      <div className="grid min-w-0 flex-1 basis-56 content-start gap-3">
+      <div className="grid min-w-0 flex-1 basis-56 grid-cols-1 content-start gap-3">
         <div className="flex flex-wrap gap-2">
           <ImageFileButton
             variant={photoId ? 'outline' : 'primary'}

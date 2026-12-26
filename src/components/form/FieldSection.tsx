@@ -17,7 +17,7 @@ export function FieldSection({
   return (
     <section
       aria-labelledby={id}
-      className="border-line @container grid gap-4 border-t pt-6 first:border-t-0 first:pt-0"
+      className="border-line @container grid grid-cols-1 gap-4 border-t pt-6 first:border-t-0 first:pt-0"
     >
       <div>
         <h2 id={id} className="text-lg font-bold">
@@ -25,7 +25,7 @@ export function FieldSection({
         </h2>
         {hint && <p className="text-support mt-1 text-sm">{hint}</p>}
       </div>
-      <div className="grid gap-4 @lg:grid-cols-2">{children}</div>
+      <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">{children}</div>
     </section>
   );
 }

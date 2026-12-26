@@ -81,6 +81,8 @@
   body {
     @apply bg-canvas text-strong font-sans antialiased;
     min-height: 100dvh;
+    /* A long word breaks instead of running off a small screen or enlarged text. */
+    overflow-wrap: break-word;
   }
 
   /* Visible, consistent keyboard focus (WCAG 2.4.7). */

@@ -24,7 +24,7 @@ export function TabConflictBanner({ step }: { step: string }) {
   return (
     <div
       role="alert"
-      className="border-warning-text bg-warning-weak mb-6 grid gap-3 rounded-xl border p-4"
+      className="border-warning-text bg-warning-weak mb-6 grid grid-cols-1 gap-3 rounded-xl border p-4"
     >
       <div className="flex gap-3">
         <TriangleAlert className="text-warning-text mt-0.5 size-5 shrink-0" aria-hidden />

@@ -31,7 +31,7 @@ export function ReferencesStep() {
   const dateInvalid = t('issues.dateInvalid', { format });
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <FieldSection title={`41. ${t('references.title')}`} hint={t('references.hint')}>
         {profile.references.map((r, i) => {
           const headingId = `reference-${i}`;
@@ -39,12 +39,12 @@ export function ReferencesStep() {
             <section
               key={i}
               aria-labelledby={headingId}
-              className="border-line bg-canvas @container grid gap-4 rounded-lg border p-3 sm:p-4 @lg:col-span-2"
+              className="border-line bg-canvas @container grid grid-cols-1 gap-4 rounded-lg border p-3 sm:p-4 @lg:col-span-2"
             >
               <h3 id={headingId} className="font-semibold">
                 {t('references.reference', { n: i + 1 })}
               </h3>
-              <div className="grid gap-4 @lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
                 <TextField
                   label={t('references.name')}
                   hint={t('references.nameHint')}
@@ -111,7 +111,7 @@ export function ReferencesStep() {
       </FieldSection>
 
       <FieldSection title={t('references.dateTitle')} hint={t('references.dateHint')}>
-        <div className="grid gap-2">
+        <div className="grid grid-cols-1 gap-2">
           <DateField
             label={t('references.dateAccomplished')}
             hint={format}

@@ -13,7 +13,7 @@ export function OtherStep() {
   if (!profile) return null;
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <p className="text-support text-sm">{t('other.intro')}</p>
       {OTHER_LISTS.map((list) => {
         const values = profile.other[list];

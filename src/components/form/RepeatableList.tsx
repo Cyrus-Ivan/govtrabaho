@@ -106,24 +106,24 @@ export function RepeatableList<T extends { id: string }>({
     onChange(items.map((x, i) => (i === index ? item : x)));
 
   return (
-    <div className="grid gap-3 @lg:col-span-2">
+    <div className="grid grid-cols-1 gap-3 @lg:col-span-2">
       {items.length === 0 ? (
         <p className="text-support border-line rounded-lg border border-dashed p-4 text-sm">
           {emptyText}
         </p>
       ) : (
-        <ol ref={listRef} className="grid gap-3">
+        <ol ref={listRef} className="grid grid-cols-1 gap-3">
           {items.map((item, index) => {
             const heading = title(item, index);
             const overflow = pageCapacity && index === pageCapacity.rows;
             return (
-              <li key={item.id} data-item-id={item.id} className="grid gap-3">
+              <li key={item.id} data-item-id={item.id} className="grid grid-cols-1 gap-3">
                 {overflow && (
                   <p className="text-support text-sm" role="note">
                     {pageCapacity.note}
                   </p>
                 )}
-                <div className="border-line bg-canvas @container grid gap-4 rounded-lg border p-3 sm:p-4">
+                <div className="border-line bg-canvas @container grid grid-cols-1 gap-4 rounded-lg border p-3 sm:p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 tabIndex={-1} className="font-semibold outline-offset-4">
                       {heading}
@@ -154,7 +154,7 @@ export function RepeatableList<T extends { id: string }>({
                       </IconButton>
                     </div>
                   </div>
-                  <div className="grid gap-4 @lg:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
                     {renderItem(item, index, replace(index))}
                   </div>
                 </div>
@@ -216,7 +216,7 @@ function IconButton({
       data-action={action}
       disabled={disabled}
       onClick={onClick}
-      className={`hover:bg-hover grid size-11 place-items-center rounded-lg disabled:opacity-40 ${danger ? 'text-danger-text' : 'text-support'}`}
+      className={`hover:bg-hover grid size-[44px] place-items-center rounded-lg disabled:opacity-40 ${danger ? 'text-danger-text' : 'text-support'}`}
     >
       {children}
     </button>

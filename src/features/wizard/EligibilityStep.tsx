@@ -81,7 +81,7 @@ export function EligibilityStep() {
   };
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <FieldSection title={`27. ${t('eligibility.title')}`} hint={t('eligibility.hint')}>
         <NotApplicable
           label={t('eligibility.na')}

@@ -51,14 +51,14 @@ export function ChoiceGroup<T extends string>({
       .join(' ') || undefined;
   return (
     <fieldset
-      className={className}
+      className={cn('min-w-0', className)}
       aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlur?.();
       }}
     >
-      <legend className="mb-1.5 text-sm font-semibold">
+      <legend className="mb-1.5 text-sm font-semibold wrap-anywhere">
         {item && (
           <span className="text-support mr-1.5 font-normal tabular-nums" aria-hidden>
             {item}
@@ -78,7 +78,7 @@ export function ChoiceGroup<T extends string>({
           <label
             key={o.value}
             className={cn(
-              'flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-3',
+              'flex min-h-12 min-w-0 cursor-pointer items-center gap-3 rounded-lg border px-3',
               'has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2',
               value === o.value
                 ? 'border-line-brand bg-brand-weak text-brand-text font-semibold'
@@ -93,7 +93,7 @@ export function ChoiceGroup<T extends string>({
               onChange={() => onChange(o.value)}
               className="size-5 shrink-0 accent-[var(--color-kapwa-brand-600)] focus-visible:outline-none"
             />
-            <span>{o.label}</span>
+            <span className="min-w-0 wrap-anywhere">{o.label}</span>
           </label>
         ))}
       </div>

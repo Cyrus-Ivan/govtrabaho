@@ -176,7 +176,7 @@ export function SignaturePad({
   }, [discard]);
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       <p id={hintId} className="text-support text-sm">
         {t('signature.padHint')}
       </p>

@@ -72,7 +72,7 @@ export function PersonalStep() {
   );
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <FieldSection title={t('personal.nameTitle')} hint={t('personal.nameHint')}>
         <TextField
           item={is2017 ? '2.' : '1.'}

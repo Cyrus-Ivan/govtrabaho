@@ -79,7 +79,7 @@ export function EducationStep() {
   };
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <p className="text-support text-sm">{t('education.intro')}</p>
       {EDUCATION_LEVELS.map((level) => {
         const entries = entriesOf(profile.education, level);

@@ -23,7 +23,7 @@ export function VoluntaryStep() {
   const dateInvalid = t('issues.dateInvalid', { format });
 
   return (
-    <div className="grid gap-8">
+    <div className="grid grid-cols-1 gap-8">
       <FieldSection title={`29. ${t('voluntary.title')}`} hint={t('voluntary.intro')}>
         <NotApplicable
           label={t('voluntary.na')}

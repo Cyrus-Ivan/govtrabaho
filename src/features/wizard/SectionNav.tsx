@@ -175,7 +175,7 @@ export function SectionNav({ current, onNavigate }: SectionNavProps) {
               {isOpen && (
                 <ol
                   id={listId}
-                  className="border-line mb-2 ml-[1.625rem] grid gap-0.5 border-l pr-1 pl-3"
+                  className="border-line mb-2 ml-[1.625rem] grid grid-cols-1 gap-0.5 border-l pr-1 pl-3"
                 >
                   {group.steps.map((step) => {
                     const active = step === current;
