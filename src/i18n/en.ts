@@ -552,6 +552,11 @@ const en = {
       'GovTrabaho is not affiliated with or endorsed by the Civil Service Commission or any government agency. The official forms are published by the CSC.',
     officialLink: 'Official CSC forms',
   },
+  crash: {
+    title: 'This page could not be shown',
+    body: 'GovTrabaho may have been updated, or the connection was lost. Your documents are still in this browser. Reload the page to continue.',
+    reload: 'Reload the page',
+  },
   notFound: {
     title: 'Page not found',
     body: 'The page you are looking for does not exist.',

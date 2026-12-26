@@ -558,6 +558,11 @@ const fil: Messages = {
       'Hindi kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno ang GovTrabaho. Inilalathala ng CSC ang mga opisyal na form.',
     officialLink: 'Opisyal na CSC forms',
   },
+  crash: {
+    title: 'Hindi maipakita ang pahinang ito',
+    body: 'Maaaring may bagong bersyon ang GovTrabaho o naputol ang koneksyon. Nasa browser na ito pa rin ang iyong mga dokumento. I-reload ang pahina para magpatuloy.',
+    reload: 'I-reload ang pahina',
+  },
   notFound: {
     title: 'Hindi makita ang pahina',
     body: 'Walang pahinang ganito.',

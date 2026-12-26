@@ -5,6 +5,7 @@ import '@fontsource-variable/inter';
 import '@fontsource/roboto-mono/400.css';
 import './styles/app.css';
 import './i18n';
+import { watchForNewVersion } from './app/recovery';
 import { router } from './app/router';
 import { initAnalytics } from './lib/analytics';
 import { loadPrefs } from './lib/prefs';
@@ -15,6 +16,7 @@ import { useSession } from './stores/session';
 applyTheme(loadPrefs().theme);
 watchSystemTheme(() => usePrefs.getState().theme);
 initAnalytics();
+watchForNewVersion();
 void useSession.getState().init();
 
 // Write pending changes before the page is hidden or closed.
