@@ -37,7 +37,8 @@ test('documents page lists, searches, renames, copies and removes documents', as
   // Search.
   const search = page.getByRole('searchbox', { name: 'Search documents' });
   await search.fill('santos');
-  await expect(page).toHaveURL(/\?q=santos/);
+  // The name searched for stays out of the URL.
+  await expect(page).toHaveURL(/\/pds$/);
   await expect(recent(page).getByRole('link')).toHaveCount(1);
   await search.fill('');
   await expect(recent(page).getByRole('link')).toHaveCount(2);

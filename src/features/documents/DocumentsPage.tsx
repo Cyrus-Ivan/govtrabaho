@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDownAZ,
@@ -42,8 +42,8 @@ async function loadDocuments(): Promise<DocumentSummary[]> {
  */
 export function DocumentsPage() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const { q = '' } = useSearch({ from: '/pds' });
+  // Kept out of the URL: people search for names, and URLs end up in history and server logs.
+  const [q, setQuery] = useState('');
   const openDocument = useOpenDocument();
   const startNew = useSession((s) => s.startNew);
   const view = usePrefs((s) => s.docsView);
@@ -80,9 +80,6 @@ export function DocumentsPage() {
       }),
     [refresh],
   );
-
-  const setQuery = (next: string) =>
-    void navigate({ to: '/pds', search: next ? { q: next } : {}, replace: true });
 
   const create = async () => {
     const profile = await startNew();

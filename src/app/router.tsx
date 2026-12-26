@@ -24,8 +24,6 @@ const indexRoute = createRoute({
 const pdsIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/pds',
-  validateSearch: (search: Record<string, unknown>): { q?: string } =>
-    typeof search.q === 'string' && search.q ? { q: search.q } : {},
   component: lazyRouteComponent(
     () => import('@/features/documents/DocumentsPage'),
     'DocumentsPage',
