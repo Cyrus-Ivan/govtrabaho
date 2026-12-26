@@ -220,7 +220,7 @@ export function ReviewStep() {
         </div>
         <Button
           variant="outline"
-          className="justify-self-start"
+          className="justify-self-start text-left whitespace-normal"
           onClick={() => void erase()}
           leftIcon={<Eraser className="size-4" aria-hidden />}
         >
