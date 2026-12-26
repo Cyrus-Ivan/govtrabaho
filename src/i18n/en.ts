@@ -375,6 +375,8 @@ const en = {
       'You listed {{count}} voluntary work entries. Page 3 holds {{rows}}; the rest are on a continuation sheet (C9) after page 4.',
     learningOverflow:
       'You listed {{count}} trainings. Page 3 holds {{rows}}; the rest are on a continuation sheet (C10) after page 4.',
+    signByHand:
+      'The 2017 form asks for a handwritten signature: after printing, sign pages 1, 2 and 3. Your e-signature is only on page 4.',
     unprintable:
       'These characters cannot be printed on the form and show as “?”: {{characters}}. Please replace them in your answers.',
     answerAttached:

@@ -59,7 +59,10 @@ export function renderSignature(ctx: RenderContext) {
     const sig = SIGNATURE_CELLS.page4;
     ctx.image('C4', padded(rangeRect(c4, sig)), signatureAssetId, 'contain', sig);
   }
-  if (!ACCEPTS_E_SIGNATURE[ctx.version]) return;
+  if (!ACCEPTS_E_SIGNATURE[ctx.version]) {
+    if (signatureAssetId) ctx.note({ code: 'signByHand' });
+    return;
+  }
   for (const { sheet, ref } of SIGNATURE_CELLS.bottom(ctx.version)) {
     const page = ctx.page(sheet);
     if (page) ctx.image(sheet, padded(rangeRect(page, ref)), signatureAssetId, 'contain', ref);

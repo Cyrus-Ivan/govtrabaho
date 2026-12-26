@@ -381,6 +381,8 @@ const fil: Messages = {
       'Naglista ka ng {{count}} boluntaryong gawain. {{rows}} lang ang kasya sa pahina 3; ang iba ay nasa karagdagang sheet (C9) pagkatapos ng pahina 4.',
     learningOverflow:
       'Naglista ka ng {{count}} training. {{rows}} lang ang kasya sa pahina 3; ang iba ay nasa karagdagang sheet (C10) pagkatapos ng pahina 4.',
+    signByHand:
+      'Pirmang sulat-kamay ang hinihingi ng form na 2017: pagka-print, pirmahan ang pahina 1, 2 at 3. Nasa pahina 4 lang ang iyong e-signature.',
     unprintable:
       'Hindi maipi-print sa form ang mga karakter na ito at lalabas na “?”: {{characters}}. Pakipalitan ang mga ito sa iyong mga sagot.',
     answerAttached:

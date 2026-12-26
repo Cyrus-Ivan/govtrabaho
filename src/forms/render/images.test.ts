@@ -89,5 +89,7 @@ describe('photo and e-signature placement', () => {
   it('2017 expects a wet signature on pages 1–3, so only page 4 gets the e-signature', () => {
     const m = model('pds-2017', 'photo-1', 'sig-1');
     expect(m.pages.map((p) => p.images.length)).toEqual([0, 0, 0, 2]);
+    expect(m.notes).toContainEqual({ code: 'signByHand' });
+    expect(model('pds-2017', 'photo-1', null).notes).toEqual([]);
   });
 });
