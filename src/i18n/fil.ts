@@ -118,6 +118,15 @@ const fil: Messages = {
     nudge_action: 'I-save sa file',
     nudge_dismiss: 'Isara',
   },
+  tabs: {
+    changed_title: 'Binago rin ang dokumentong ito sa ibang tab',
+    changed_body:
+      'Para maprotektahan ang dalawang bersyon, hindi pa nase-save ang mga huling binago mo rito. Piliin kung ano ang gagawin sa mga ito.',
+    deleted_title: 'Inalis ang dokumentong ito sa ibang tab',
+    deleted_body: 'Wala na ito sa browser na ito. Maaari mo pa ring itabi ang nasa pahinang ito.',
+    keep: 'Itabi ang akin bilang hiwalay na dokumento',
+    load: 'Gamitin ang bersyon ng kabilang tab',
+  },
   status: {
     savedBrowser: 'Naka-save sa browser na ito',
     saving: 'Sine-save…',

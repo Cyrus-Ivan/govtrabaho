@@ -9,6 +9,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { usePreviewUi } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
 import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
+import { TabConflictBanner } from '@/features/session/TabConflictBanner';
 import { SECTION_COMPONENTS } from './sections';
 import { SectionNav } from './SectionNav';
 import { overallProgress } from './progress';
@@ -162,6 +163,7 @@ export function WizardPage() {
 
           <main className="flex-1 pb-28 lg:pb-12">
             <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:py-10">
+              <TabConflictBanner step={step} />
               <SaveNudgeBanner />
               <header className="mb-6">
                 <div>

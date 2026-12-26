@@ -1,4 +1,5 @@
 import { getDb, type FileRow } from './db';
+import { tellOtherTabs } from './tabs';
 import { profileSchema, type Profile } from '@/model/schema';
 import { clampLabel, newId } from '@/model/profile';
 
@@ -19,9 +20,35 @@ export async function getProfile(id: string): Promise<Profile | null> {
   return parsed.success ? parsed.data : null;
 }
 
-export async function saveProfile(profile: Profile): Promise<void> {
+/** Another tab changed or removed the document since this one read it. Nothing was written. */
+export class StaleProfileError extends Error {
+  readonly reason: 'changed' | 'deleted';
+  constructor(reason: 'changed' | 'deleted') {
+    super(`The stored document was ${reason} elsewhere`);
+    this.name = 'StaleProfileError';
+    this.reason = reason;
+  }
+}
+
+/**
+ * Store a document. With `basedOn` (the `updatedAt` last read or written), it is written only if
+ * the stored copy is still that one.
+ */
+export async function saveProfile(profile: Profile, basedOn?: string): Promise<void> {
   const valid = profileSchema.parse(profile);
-  await getDb().profiles.put({ id: valid.id, updatedAt: valid.meta.updatedAt, profile: valid });
+  const db = getDb();
+  const row = { id: valid.id, updatedAt: valid.meta.updatedAt, profile: valid };
+  if (basedOn === undefined) {
+    await db.profiles.put(row);
+  } else {
+    await db.transaction('rw', db.profiles, async () => {
+      const stored = await db.profiles.get(valid.id);
+      if (!stored) throw new StaleProfileError('deleted');
+      if (stored.updatedAt !== basedOn) throw new StaleProfileError('changed');
+      await db.profiles.put(row);
+    });
+  }
+  tellOtherTabs({ type: 'changed', id: valid.id });
 }
 
 export async function deleteProfile(id: string): Promise<void> {
@@ -31,6 +58,7 @@ export async function deleteProfile(id: string): Promise<void> {
     await db.assets.where('profileId').equals(id).delete();
     await db.files.delete(id);
   });
+  tellOtherTabs({ type: 'deleted', id });
 }
 
 /** A stored document with the `.govtrabaho` file it is linked to, for the documents page. */
@@ -138,6 +166,7 @@ export async function deleteAllData(): Promise<void> {
     await db.assets.clear();
     await db.files.clear();
   });
+  tellOtherTabs({ type: 'cleared' });
 }
 
 /** Ask the browser not to evict our storage. Best effort; returns whether it is persisted. */

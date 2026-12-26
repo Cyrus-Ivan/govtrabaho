@@ -115,6 +115,16 @@ const en = {
     nudge_action: 'Save to file',
     nudge_dismiss: 'Dismiss',
   },
+  tabs: {
+    changed_title: 'This document was also changed in another tab',
+    changed_body:
+      'To protect both versions, your latest changes here are not saved yet. Choose what to do with them.',
+    deleted_title: 'This document was removed in another tab',
+    deleted_body:
+      'It is no longer stored in this browser. You can still keep what is on this page.',
+    keep: 'Keep mine as a separate document',
+    load: 'Use the other tab’s version',
+  },
   status: {
     savedBrowser: 'Saved in this browser',
     saving: 'Saving…',
