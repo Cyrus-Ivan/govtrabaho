@@ -23,7 +23,7 @@ Each wizard section is self-contained. To add one (e.g. `eligibility`), touch th
   Every text input needs a `maxLength` within the schema limit (`TEXT_MAX`, `LONG_TEXT_MAX`).
 - `bind(path)` from `useSectionForm` gives a field its error/warning/blur. Paths are relative to
   the section and use entry ids for list items (`${entry.id}.agency`).
-- Validation helpers (`src/forms/validate/rules.ts`): `filled`, `isTelephone`, `isPhMobile`,
+- Validation helpers (`src/forms/validate/rules.ts`): `filled`, `isTelephone`, `isMobile`, `isNA`,
   `isEmail`, `digitsOnly`, `issueCollector`, `dateRangeIssues` and `hoursIssues` (list entries
   with inclusive dates and hours); `abbreviationWarnings` for names that must not be
   abbreviated (schools, agencies, sponsors, organizations).

@@ -1,4 +1,4 @@
-import { isEmail, isPhMobile, isTelephone } from '@/forms/validate/rules';
+import { isEmail, isMobile, isNA, isTelephone } from '@/forms/validate/rules';
 
 /** Item 41 has three rows (C4 rows 52–54). */
 export const REFERENCE_COUNT = 3;
@@ -21,9 +21,10 @@ export const GOVERNMENT_ID_SUGGESTIONS = [
  * separated by "/", ",", ";", "and" or "or".
  */
 export function isContact(value: string): boolean {
+  if (isNA(value)) return true;
   const parts = value
     .split(/\s*(?:[/,;]|\band\b|\bor\b)\s*/i)
     .map((s) => s.trim())
     .filter(Boolean);
-  return parts.length > 0 && parts.every((s) => isEmail(s) || isPhMobile(s) || isTelephone(s));
+  return parts.length > 0 && parts.every((s) => isEmail(s) || isMobile(s) || isTelephone(s));
 }

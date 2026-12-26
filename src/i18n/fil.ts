@@ -593,7 +593,8 @@ const fil: Messages = {
     dateOrder: 'Mas maaga ang petsang ito kaysa sa petsa ng simula.',
     hoursPositive: 'Maglagay ng bilang ng oras na higit sa 0.',
     numberInvalid: 'Maglagay ng numero, hal. {{example}}.',
-    telephoneFormat: 'Mga numero lang, kasama ang area code, hal. (02) 8123 4567.',
+    telephoneFormat:
+      'Gumamit ng mga numero kasama ang area code, hal. (02) 8123 4567 o (02) 8123 4567 loc. 123.',
     yearInvalid: 'Gumamit ng 4 na digit na taon, hal. 2010.',
     yearFuture: 'Nasa hinaharap ang taong ito.',
     yearOrder: 'Mas maaga ang taong ito kaysa sa taon ng pagpasok.',

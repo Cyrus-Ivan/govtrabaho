@@ -2,7 +2,7 @@ import { SALARY_GRADE_STEP, hasSalaryColumns, workStarted } from '@/forms/work';
 import { todayIso } from '@/lib/dates';
 import type { Profile } from '@/model/profile';
 import { abbreviationWarnings } from './abbreviations';
-import { filled, issueCollector } from './rules';
+import { filled, isNA, issueCollector } from './rules';
 import type { Issue } from './types';
 
 export type WorkIssueCode =
@@ -42,7 +42,8 @@ export function validateWork(p: Profile, today: string = todayIso()): Issue[] {
     if (salaryColumns) {
       if (w.monthlySalary !== null && w.monthlySalary <= 0)
         error(at('monthlySalary'), 'salaryPositive');
-      if (filled(w.salaryGradeStep) && !SALARY_GRADE_STEP.test(w.salaryGradeStep.trim()))
+      const grade = w.salaryGradeStep;
+      if (filled(grade) && !isNA(grade) && !SALARY_GRADE_STEP.test(grade.trim()))
         error(at('salaryGradeStep'), 'salaryGradeFormat');
     }
   }

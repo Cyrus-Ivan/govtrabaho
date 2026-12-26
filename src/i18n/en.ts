@@ -587,7 +587,8 @@ const en = {
     dateOrder: 'This date is before the start date.',
     hoursPositive: 'Enter a number of hours greater than 0.',
     numberInvalid: 'Enter a number, e.g. {{example}}.',
-    telephoneFormat: 'Use numbers only, with the area code, e.g. (02) 8123 4567.',
+    telephoneFormat:
+      'Use numbers with the area code, e.g. (02) 8123 4567 or (02) 8123 4567 loc. 123.',
     yearInvalid: 'Use a 4-digit year, e.g. 2010.',
     yearFuture: 'This year is in the future.',
     yearOrder: 'This year is before the year you started.',

@@ -1,17 +1,32 @@
 import { findAbbreviations } from './abbreviations';
-import { digitsOnly, filled, isEmail, isPhMobile, isTelephone, issueCollector } from './rules';
+import { digitsOnly, filled, isEmail, isMobile, isNA, isTelephone, issueCollector } from './rules';
 
 describe('validation rules', () => {
   it('checks common formats', () => {
     expect(filled('  ')).toBe(false);
     expect(digitsOnly('1234-5678 9')).toBe('123456789');
-    expect(isPhMobile('0917 123 4567')).toBe(true);
-    expect(isPhMobile('+639171234567')).toBe(true);
-    expect(isPhMobile('9171234567')).toBe(false);
+    expect(isMobile('0917 123 4567')).toBe(true);
+    expect(isMobile('+639171234567')).toBe(true);
+    expect(isMobile('9171234567')).toBe(false);
     expect(isTelephone('(02) 8123 4567')).toBe(true);
     expect(isTelephone('call me')).toBe(false);
     expect(isEmail('juan@example.com')).toBe(true);
     expect(isEmail('juan@')).toBe(false);
+  });
+
+  it('accepts extensions, several numbers and numbers from other countries', () => {
+    for (const s of ['(02) 8123 4567 loc. 123', '8123-4567 local 12', '8123 4567 / 8765 4321'])
+      expect(isTelephone(s), s).toBe(true);
+    expect(isTelephone('8123 4567 near the school')).toBe(false);
+    for (const s of ['+1 (415) 555-0132', '+971 50 123 4567', '09171234567 / 0918 765 4321'])
+      expect(isMobile(s), s).toBe(true);
+    // A Philippine number still has to be complete.
+    expect(isMobile('+63 917 123')).toBe(false);
+  });
+
+  it('knows the ways people write N/A', () => {
+    for (const s of ['N/A', 'n/a', 'NA', 'N.A.', 'Not applicable']) expect(isNA(s), s).toBe(true);
+    for (const s of ['', 'none', 'Naga', 'N/A 123']) expect(isNA(s), s).toBe(false);
   });
 
   it('collects issues with the section prefix', () => {

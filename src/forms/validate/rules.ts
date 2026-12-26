@@ -8,11 +8,32 @@ export const filled = (s: string | null | undefined): s is string => !!s && s.tr
 /** The value with spaces and dashes removed ("1234-5678 9" → "123456789"). */
 export const digitsOnly = (s: string) => s.replace(/[\s-]/g, '');
 
-/** Landline or other phone number: digits, spaces, (), +, - (7–20 characters). */
-export const isTelephone = (s: string) => /^[\d\s()+-]{7,20}$/.test(s.trim());
+/** The guide's answer for items that do not apply, however it was typed. */
+export const isNA = (s: string) => /^(n[./\s]{0,2}a\.?|not applicable)$/i.test(s.trim());
 
-/** Philippine mobile number: 09XXXXXXXXX or +639XXXXXXXXX. */
-export const isPhMobile = (s: string) => /^(09\d{9}|\+639\d{9})$/.test(digitsOnly(s));
+/** Several numbers in one field: "8123 4567 / 0917 123 4567", "… or …". */
+const everyNumber = (s: string, test: (one: string) => boolean) => {
+  const parts = s
+    .split(/\s*(?:[/,;]|\band\b|\bor\b)\s*/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return parts.length > 0 && parts.every(test);
+};
+
+/** Landline or other phone numbers: digits, spaces, (), +, -, and an extension ("loc. 123"). */
+export const isTelephone = (s: string) =>
+  everyNumber(s, (one) =>
+    /^[\d\s()+.-]{7,20}(\s*(ext|extension|loc|local|x|#)\.?\s*\d{1,6})?$/i.test(one),
+  );
+
+/**
+ * Mobile numbers: 09XXXXXXXXX or +639XXXXXXXXX, or another country's with its code (applicants
+ * abroad).
+ */
+export const isMobile = (s: string) =>
+  everyNumber(s, (one) =>
+    /^(09\d{9}|\+639\d{9}|\+(?!63)[1-9]\d{7,14})$/.test(one.replace(/[\s().-]/g, '')),
+  );
 
 export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
 
