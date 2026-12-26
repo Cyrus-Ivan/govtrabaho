@@ -2,13 +2,14 @@ import { SALARY_GRADE_STEP, hasSalaryColumns, workStarted } from '@/forms/work';
 import { todayIso } from '@/lib/dates';
 import type { Profile } from '@/model/profile';
 import { abbreviationWarnings } from './abbreviations';
-import { filled, isNA, issueCollector } from './rules';
+import { filled, isNA, issueCollector, pastDateIssues } from './rules';
 import type { Issue } from './types';
 
 export type WorkIssueCode =
   | 'workFrom'
   | 'workTo'
   | 'workDateOrder'
+  | 'workBeforeBirth'
   | 'positionTitle'
   | 'workAgency'
   | 'salaryPositive'
@@ -30,7 +31,9 @@ export function validateWork(p: Profile, today: string = todayIso()): Issue[] {
     const to = w.present ? '' : w.to;
 
     if (!w.from) error(at('from'), 'workFrom');
-    else if (w.from > today) error(at('from'), 'dateFuture');
+    else pastDateIssues(w.from, today, at('from'), error);
+    if (w.from && p.personal.birthDate && w.from <= p.personal.birthDate)
+      warning(at('from'), 'workBeforeBirth');
     if (!w.present && !w.to) warning(at('to'), 'workTo');
     if (to && to > today) error(at('to'), 'dateFuture');
     else if (to && w.from && to < w.from) error(at('to'), 'workDateOrder');

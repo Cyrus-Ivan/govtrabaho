@@ -51,6 +51,19 @@ describe('validatePersonal', () => {
     ]);
   });
 
+  it('questions values that are probably slips', () => {
+    expect(check((x) => void (x.birthDate = '1026-03-07'))).toEqual([
+      'personal.birthDate:dateTooOld',
+    ]);
+    expect(check((x) => void (x.birthDate = '2020-03-07'))).toEqual(['personal.birthDate:ageLow']);
+    expect(check((x) => void (x.name.firstName = 'Juan'))).toEqual([
+      'personal.name.surname:surnameMissing',
+    ]);
+    expect(check((x) => void (x.name.surname = 'Cruz'))).toEqual([
+      'personal.name.firstName:firstNameMissing',
+    ]);
+  });
+
   it('flags formats and ranges', () => {
     expect(
       check((x) => {

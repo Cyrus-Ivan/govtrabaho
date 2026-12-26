@@ -72,6 +72,11 @@ const personal: DeepStrings<typeof en> = {
     email: 'E-mail address (kung mayroon)',
   },
   issues: {
+    surnameMissing:
+      'Walang laman ang apelyido. Kung iisa lang ang pangalan mo, isulat ang N/A dito.',
+    firstNameMissing:
+      'Walang laman ang pangalan. Kung iisa lang ang pangalan mo, isulat ang N/A dito.',
+    ageLow: 'Suriin ang taon: wala ka pang 15 taong gulang ayon dito.',
     heightRange: 'Ang taas ay dapat nasa metro, mula 0.5 hanggang 2.5 (hal. 1.65).',
     weightRange: 'Ang timbang ay dapat nasa kilo, mula 2 hanggang 300.',
     mobileFormat:

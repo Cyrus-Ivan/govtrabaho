@@ -47,6 +47,20 @@ export function issueCollector(section: string) {
   return { issues, error: add('error'), warning: add('warning') };
 }
 
+/** Nobody applying today has a date before this; an earlier one is a typing slip ("1026"). */
+const EARLIEST = '1900-01-01';
+
+/** A date in the past: neither in the future nor impossibly long ago. */
+export function pastDateIssues(
+  iso: string,
+  today: string,
+  path: string,
+  error: (path: string, code: IssueCode) => void,
+) {
+  if (iso && iso > today) error(path, 'dateFuture');
+  else if (iso && iso < EARLIEST) error(path, 'dateTooOld');
+}
+
 /**
  * Inclusive dates ("from"/"to", ISO or '') of a list entry: neither in the future, and "to" not
  * before "from". `at` turns a field name into the entry's issue path.
@@ -57,7 +71,7 @@ export function dateRangeIssues(
   at: (field: string) => string,
   error: (path: string, code: IssueCode) => void,
 ) {
-  if (e.from && e.from > today) error(at('from'), 'dateFuture');
+  pastDateIssues(e.from, today, at('from'), error);
   if (e.to && e.to > today) error(at('to'), 'dateFuture');
   else if (e.from && e.to && e.to < e.from) error(at('to'), 'dateOrder');
 }

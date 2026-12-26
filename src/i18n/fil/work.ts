@@ -33,6 +33,7 @@ const work: DeepStrings<typeof en> = {
     no: 'Hindi',
   },
   issues: {
+    workBeforeBirth: 'Suriin ang taon: bago ka pa ipinanganak ito.',
     workFrom: 'Idagdag ang petsa ng pagsisimula.',
     workTo: 'Idagdag ang petsa ng pag-alis, o i-tsek ang “Kasalukuyan akong nagtatrabaho rito”.',
     workDateOrder: 'Mas maaga ang petsang ito kaysa sa petsa ng pagsisimula.',

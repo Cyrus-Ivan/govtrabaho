@@ -70,6 +70,9 @@ const personal = {
     email: 'E-mail address (if any)',
   },
   issues: {
+    surnameMissing: 'The surname is empty. If you have only one name, write N/A here.',
+    firstNameMissing: 'The first name is empty. If you have only one name, write N/A here.',
+    ageLow: 'Check the year: this makes you younger than 15.',
     heightRange: 'Height should be in meters, between 0.5 and 2.5 (e.g. 1.65).',
     weightRange: 'Weight should be in kilograms, between 2 and 300.',
     mobileFormat:

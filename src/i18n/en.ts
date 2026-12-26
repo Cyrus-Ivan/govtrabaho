@@ -585,6 +585,7 @@ const en = {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
     dateOrder: 'This date is before the start date.',
+    dateTooOld: 'Check the year: this date is before 1900.',
     hoursPositive: 'Enter a number of hours greater than 0.',
     numberInvalid: 'Enter a number, e.g. {{example}}.',
     telephoneFormat:

@@ -591,6 +591,7 @@ const fil: Messages = {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
     dateFuture: 'Nasa hinaharap ang petsang ito.',
     dateOrder: 'Mas maaga ang petsang ito kaysa sa petsa ng simula.',
+    dateTooOld: 'Suriin ang taon: mas maaga sa 1900 ang petsang ito.',
     hoursPositive: 'Maglagay ng bilang ng oras na higit sa 0.',
     numberInvalid: 'Maglagay ng numero, hal. {{example}}.',
     telephoneFormat:

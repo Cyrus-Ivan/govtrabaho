@@ -1,7 +1,7 @@
 import { eligibilityStarted } from '@/forms/eligibility';
 import { todayIso } from '@/lib/dates';
 import type { Profile } from '@/model/profile';
-import { filled, issueCollector } from './rules';
+import { filled, issueCollector, pastDateIssues } from './rules';
 import type { Issue } from './types';
 
 export type EligibilityIssueCode =
@@ -16,7 +16,7 @@ export function validateEligibility(p: Profile, today: string = todayIso()): Iss
     if (!eligibilityStarted(e)) continue;
     const at = (field: string) => `${e.id}.${field}`;
     if (!filled(e.name)) error(at('name'), 'eligibilityName');
-    if (e.examDate && e.examDate > today) error(at('examDate'), 'dateFuture');
+    pastDateIssues(e.examDate, today, at('examDate'), error);
     if (e.examDate && e.validUntil && e.validUntil < e.examDate)
       error(at('validUntil'), 'validUntilOrder');
     if (filled(e.licenseNumber) && !e.validUntil) warning(at('validUntil'), 'licenseValidity');

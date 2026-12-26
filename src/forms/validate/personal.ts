@@ -1,9 +1,21 @@
 import type { Profile } from '@/model/profile';
-import { todayIso } from '@/lib/dates';
-import { digitsOnly, filled, isEmail, isMobile, isNA, isTelephone, issueCollector } from './rules';
+import { todayIso, yearsBetween } from '@/lib/dates';
+import {
+  digitsOnly,
+  filled,
+  isEmail,
+  isMobile,
+  isNA,
+  isTelephone,
+  issueCollector,
+  pastDateIssues,
+} from './rules';
 import type { Issue } from './types';
 
 export type PersonalIssueCode =
+  | 'surnameMissing'
+  | 'firstNameMissing'
+  | 'ageLow'
   | 'heightRange'
   | 'weightRange'
   | 'mobileFormat'
@@ -16,6 +28,9 @@ export type PersonalIssueCode =
   | 'dualBy'
   | 'dualCountry';
 
+/** The youngest age the Labor Code lets anyone work. */
+const WORKING_AGE = 15;
+
 /**
  * Section I checks (plan §5.7 layers 1–2): formats and cross-field rules. Empty fields are not
  * reported here; completeness is shown by section progress and, later, the Review screen.
@@ -24,7 +39,15 @@ export function validatePersonal(p: Profile, today: string = todayIso()): Issue[
   const x = p.personal;
   const { issues, error, warning } = issueCollector('personal');
 
-  if (x.birthDate && x.birthDate > today) error('birthDate', 'dateFuture');
+  // One without the other is a slip more often than a person with a single name.
+  if (filled(x.name.firstName) && !filled(x.name.surname))
+    warning('name.surname', 'surnameMissing');
+  if (filled(x.name.surname) && !filled(x.name.firstName))
+    warning('name.firstName', 'firstNameMissing');
+
+  pastDateIssues(x.birthDate, today, 'birthDate', error);
+  if (x.birthDate && x.birthDate <= today && yearsBetween(x.birthDate, today) < WORKING_AGE)
+    warning('birthDate', 'ageLow');
   if (x.heightM !== null && (x.heightM < 0.5 || x.heightM > 2.5)) error('heightM', 'heightRange');
   if (x.weightKg !== null && (x.weightKg < 2 || x.weightKg > 300)) error('weightKg', 'weightRange');
 

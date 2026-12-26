@@ -29,6 +29,7 @@ export type CommonIssueCode =
   | 'dateInvalid'
   | 'dateFuture'
   | 'dateOrder'
+  | 'dateTooOld'
   | 'hoursPositive'
   | 'telephoneFormat'
   | 'yearFuture'

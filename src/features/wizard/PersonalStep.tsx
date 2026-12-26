@@ -79,6 +79,7 @@ export function PersonalStep() {
           label={t('personal.surname')}
           value={x.name.surname}
           onChange={(v) => set((d) => void (d.name.surname = v))}
+          {...bind('name.surname')}
           autoComplete="family-name"
         />
         <TextField
@@ -86,6 +87,7 @@ export function PersonalStep() {
           label={t('personal.firstName')}
           value={x.name.firstName}
           onChange={(v) => set((d) => void (d.name.firstName = v))}
+          {...bind('name.firstName')}
           autoComplete="given-name"
         />
         <TextField
