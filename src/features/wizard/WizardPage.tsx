@@ -11,6 +11,7 @@ import { usePreviewUi } from '@/stores/previewUi';
 import { startSession, useSession } from '@/stores/session';
 import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
 import { TabConflictBanner } from '@/features/session/TabConflictBanner';
+import '@/i18n/form';
 import { SECTION_COMPONENTS } from './sections';
 import { SectionNav } from './SectionNav';
 import { overallProgress } from './progress';

@@ -1,18 +1,7 @@
+import type form from './en/form';
 import type { DeepStrings } from './types';
-import personal from './en/personal';
-import family from './en/family';
-import education from './en/education';
-import eligibility from './en/eligibility';
-import work from './en/work';
-import voluntary from './en/voluntary';
-import learning from './en/learning';
-import other from './en/other';
-import questions from './en/questions';
-import references from './en/references';
-import signature from './en/signature';
-import wes from './en/wes';
-import review from './en/review';
 
+/** Everything outside the form's sections, which are in `./en/form` and load with the editor. */
 const en = {
   app: {
     name: 'GovTrabaho',
@@ -585,47 +574,8 @@ const en = {
     body: 'The page you are looking for does not exist.',
     home: 'Go to home',
   },
-  personal: personal.personal,
-  family: family.family,
-  education: education.education,
-  eligibility: eligibility.eligibility,
-  work: work.work,
-  voluntary: voluntary.voluntary,
-  learning: learning.learning,
-  other: other.other,
-  questions: questions.questions,
-  references: references.references,
-  signature: signature.signature,
-  wes: wes.wes,
-  review: review.review,
-  issues: {
-    dateInvalid: 'This is not a valid date. Use {{format}}.',
-    dateFuture: 'This date is in the future.',
-    dateOrder: 'This date is before the start date.',
-    dateTooOld: 'Check the year: this date is before 1900.',
-    hoursPositive: 'Enter a number of hours greater than 0.',
-    numberInvalid: 'Enter a number, e.g. {{example}}.',
-    telephoneFormat:
-      'Use numbers with the area code, e.g. (02) 8123 4567 or (02) 8123 4567 loc. 123.',
-    yearInvalid: 'Use a 4-digit year, e.g. 2010.',
-    yearFuture: 'This year is in the future.',
-    yearOrder: 'This year is before the year you started.',
-    abbreviation: 'Do not abbreviate. Write in full: {{list}}.',
-    ...personal.issues,
-    ...family.issues,
-    ...education.issues,
-    ...eligibility.issues,
-    ...work.issues,
-    ...voluntary.issues,
-    ...learning.issues,
-    ...other.issues,
-    ...questions.issues,
-    ...references.issues,
-    ...signature.issues,
-    ...wes.issues,
-  },
 };
 
 export default en;
 
-export type Messages = DeepStrings<typeof en>;
+export type Messages = DeepStrings<typeof en & typeof form>;
