@@ -31,6 +31,10 @@ test.beforeEach(async ({ page }) => {
 const saveButton = (page: Page) =>
   page.getByRole('banner').getByRole('button', { name: 'Back up', exact: true });
 
+/** On some systems the tests' Safari engine writes the spaces of a downloaded file's name as underscores. */
+const withSpaces = (page: Page, name: string) =>
+  page.context().browser()?.browserType().name() === 'webkit' ? name.replaceAll('_', ' ') : name;
+
 async function setSurname(page: Page, surname: string) {
   await page.getByLabel('Surname').fill(surname);
   await expect(page.getByRole('status').first()).toContainText('Saved on this device');
@@ -231,7 +235,7 @@ test('the document name is the file name, for .govtrabaho files and PDFs', async
   await expect(page.getByRole('status').first()).toContainText('Saved on this device');
 
   const saved = await saveFile(page);
-  expect(saved.name).toBe('PDS for DOH.govtrabaho');
+  expect(withSpaces(page, saved.name)).toBe('PDS for DOH.govtrabaho');
   expect(JSON.parse(saved.content).profile.meta.label).toBe('PDS for DOH');
   await expect(page.getByTestId('file-status')).toHaveAccessibleName('Backed up');
   await expect(page.getByTestId('file-status')).toHaveAccessibleDescription(
@@ -250,7 +254,7 @@ test('the document name is the file name, for .govtrabaho files and PDFs', async
     page.waitForEvent('download'),
     dialog.getByRole('button', { name: 'Download file' }).click(),
   ]);
-  expect(download.suggestedFilename()).toBe('PDS for DOH v2.govtrabaho');
+  expect(withSpaces(page, download.suggestedFilename())).toBe('PDS for DOH v2.govtrabaho');
   await expect(title).toHaveValue('PDS for DOH v2');
   await expect(page.getByTestId('file-status')).toHaveAccessibleName('Backed up');
   await expect(page.getByTestId('file-status')).toHaveAccessibleDescription(
@@ -265,7 +269,7 @@ test('the document name is the file name, for .govtrabaho files and PDFs', async
   await page.getByRole('menuitem', { name: 'PDS - PDF document (.pdf)' }).click();
   const pdf = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export anyway' }).click();
-  expect((await pdf).suggestedFilename()).toBe('PDS for DOH v2.pdf');
+  expect(withSpaces(page, (await pdf).suggestedFilename())).toBe('PDS for DOH v2.pdf');
 });
 
 test('opening a file names the document after it', async ({ page, browser }) => {

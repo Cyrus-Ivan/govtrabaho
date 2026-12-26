@@ -13,6 +13,8 @@ async function headerLink(page: Page, name: string) {
 
 /** The section sits right under the sticky header. */
 async function expectSectionAtTop(page: Page, id: string) {
+  // Coming from another page, the landing page is not there yet.
+  await expect(page.locator(`#${id}`)).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate((id) => {
