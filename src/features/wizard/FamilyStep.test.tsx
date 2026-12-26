@@ -57,6 +57,24 @@ describe('FamilyStep', () => {
     ]);
   });
 
+  it('puts a removed child back where it was', async () => {
+    const { user, family } = setup((p) => {
+      p.family.children.items = [
+        { id: 'a', fullName: 'First', birthDate: '2012-01-01' },
+        { id: 'b', fullName: 'Second', birthDate: '2015-01-01' },
+      ];
+    });
+    await user.click(screen.getByRole('button', { name: 'Remove Child 1' }));
+    expect(family().children.items.map((c) => c.fullName)).toEqual(['Second']);
+    await user.click(screen.getByRole('button', { name: 'Undo: put Child 1 back' }));
+    expect(family().children.items).toEqual([
+      { id: 'a', fullName: 'First', birthDate: '2012-01-01' },
+      { id: 'b', fullName: 'Second', birthDate: '2015-01-01' },
+    ]);
+    expect(screen.getByRole('heading', { level: 3, name: 'Child 1' })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: /^Undo/ })).not.toBeInTheDocument();
+  });
+
   it('moves, sorts and removes children, keeping keyboard focus in place', async () => {
     const { user, family } = setup((p) => {
       p.family.children.items = [
