@@ -7,9 +7,12 @@ import { reportDetails, reportUrl } from '@/lib/report';
 /** "Report a problem": shows exactly what would be sent, then opens it as a GitHub issue. */
 export function ReportProblem() {
   const { t } = useTranslation();
-  const [details] = useState(reportDetails);
+  const [details, setDetails] = useState('');
   return (
-    <details className="border-line bg-surface w-full rounded-xl border text-left">
+    <details
+      onToggle={(e) => e.currentTarget.open && setDetails(reportDetails())}
+      className="border-line bg-surface w-full rounded-xl border text-left"
+    >
       <summary className="hover:bg-hover min-h-11 cursor-pointer content-center rounded-xl px-4 font-semibold">
         {t('report.title')}
       </summary>

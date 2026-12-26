@@ -31,7 +31,14 @@ async function show() {
   if (isFilipinoPath(location.pathname)) usePrefs.getState().set({ language: 'fil' });
   // Filipino text is a separate download; wait for it, so the page does not change language on screen.
   await showLanguage(loadPrefs().language);
-  createRoot(document.getElementById('root')!).render(
+  // Have the page's code ready, so the ready-made page is replaced by the same page, not by a blank.
+  await router.load();
+  const root = document.getElementById('root')!;
+  if (document.documentElement.classList.contains('app-loading')) {
+    root.replaceChildren();
+    document.documentElement.classList.remove('app-loading');
+  }
+  createRoot(root).render(
     <StrictMode>
       <RouterProvider router={router} />
     </StrictMode>,

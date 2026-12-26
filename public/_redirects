@@ -1,9 +1,5 @@
-# Client-side routes → the app shell. Production also has not_found_handling = "single-page-application"
-# in wrangler.toml, but Cloudflare Worker Previews (staging) ignore that setting, so the app's routes are
-# listed here explicitly. Add new top-level routes here. (A catch-all `/* /index.html 200` is rejected by
-# Cloudflare as an infinite loop.)
-/pds / 200
-/privacy / 200
-/about / 200
-/help / 200
-/pds/* / 200
+# The editor's addresses → the empty app page (dist/app.html, made by tools/prerender). The public pages are
+# files of their own (help.html serves /help), so they need no line here. Production also has
+# not_found_handling = "single-page-application" in wrangler.toml, but Cloudflare Worker Previews (staging)
+# ignore that setting. (A catch-all `/* /index.html 200` is rejected by Cloudflare as an infinite loop.)
+/pds/* /app 200
