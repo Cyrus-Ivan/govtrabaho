@@ -326,7 +326,7 @@ test('saving from Export also updates the file state', async ({ page }) => {
   await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click();
   const preview = page.getByRole('dialog', { name: /Form preview/ });
   await preview.getByRole('button', { name: 'Export' }).click();
-  await page.getByRole('menuitem', { name: 'GovTrabaho file (.govtrabaho)' }).click();
+  await page.getByRole('menuitem', { name: 'Backup file (.govtrabaho)' }).click();
   const dialog = page.getByRole('dialog', { name: 'Back up your PDS' });
   await expect(dialog.getByLabel('Protect with a passphrase')).toBeVisible();
   const [download] = await Promise.all([

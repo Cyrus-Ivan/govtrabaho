@@ -107,7 +107,7 @@ describe('PreviewModal', () => {
     expect(screen.getByText(/WES 2025/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Export' }));
     expect(await screen.findByRole('menuitem', { name: /Word document/ })).toBeInTheDocument();
-    expect(screen.queryByRole('menuitem', { name: /Excel/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /Excel.*For submission/ })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: 'PDS' }));
     expect(await page(1)).toHaveAccessibleName(/CS Form No\. 212/);

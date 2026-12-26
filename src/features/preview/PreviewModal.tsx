@@ -34,6 +34,7 @@ import {
   MenuRadioGroup,
   MenuRadioItem,
   MenuRoot,
+  MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/Menu';
 import { Modal } from '@/components/ui/Modal';
@@ -312,24 +313,28 @@ export function PreviewModal({
                 <span className="hidden sm:inline">{t('preview.export')}</span>
               </MenuTrigger>
               <MenuContent align="end">
+                <MenuLabel>{t('preview.docPds')}</MenuLabel>
+                <MenuItem
+                  icon={<FileSpreadsheet />}
+                  hint={profile.meta.pdsVersion === 'pds-2026' ? t('preview.toSubmit') : undefined}
+                  onSelect={() => request('xlsx')}
+                >
+                  {t('preview.exportExcel')}
+                </MenuItem>
                 <MenuItem icon={<FileDown />} onSelect={() => request('pdsPdf')}>
                   {t('preview.exportPdsPdf')}
+                </MenuItem>
+                <MenuLabel>{t('preview.docWes')}</MenuLabel>
+                <MenuItem icon={<FileText />} onSelect={() => request('docx')}>
+                  {t('preview.exportWord')}
                 </MenuItem>
                 <MenuItem icon={<FileDown />} onSelect={() => request('wesPdf')}>
                   {t('preview.exportWesPdf')}
                 </MenuItem>
+                <MenuSeparator />
                 <MenuItem icon={<Files />} onSelect={() => request('both')}>
                   {t('preview.exportBoth')}
                 </MenuItem>
-                {doc === 'pds' ? (
-                  <MenuItem icon={<FileSpreadsheet />} onSelect={() => request('xlsx')}>
-                    {t('preview.exportExcel')}
-                  </MenuItem>
-                ) : (
-                  <MenuItem icon={<FileText />} onSelect={() => request('docx')}>
-                    {t('preview.exportWord')}
-                  </MenuItem>
-                )}
                 <MenuItem icon={<Save />} onSelect={() => requestSave()}>
                   {t('preview.exportFile')}
                 </MenuItem>
