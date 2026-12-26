@@ -31,12 +31,13 @@ interface SessionState {
   /** Make a stored profile the active one. */
   load: (profile: Profile, file: FileState | null) => void;
   switchProfile: (id: string) => Promise<boolean>;
-  update: (recipe: (draft: Profile) => void) => void;
+  /** `updatedAt` is only for a change that was already written elsewhere with that time. */
+  update: (recipe: (draft: Profile) => void, updatedAt?: string) => void;
   setPdsVersion: (version: PdsVersionId) => void;
   /** Paper size the document prints and exports on. Also the default for new documents. */
   setPaperSize: (size: PaperSize) => void;
   /** Rename the active document (empty means: named after the applicant). */
-  setLabel: (label: string) => void;
+  setLabel: (label: string, updatedAt?: string) => void;
   markFileSaved: (file: FileState) => void;
   flush: () => Promise<void>;
   reset: () => void;
@@ -176,12 +177,12 @@ export const useSession = create<SessionState>((set, get) => {
       return true;
     },
 
-    update(recipe) {
+    update(recipe, updatedAt = new Date().toISOString()) {
       const current = get().profile;
       if (!current) return;
       const draft = structuredClone(current);
       recipe(draft);
-      draft.meta.updatedAt = new Date().toISOString();
+      draft.meta.updatedAt = updatedAt;
       set((s) => ({
         profile: draft,
         fileDirty: true,
@@ -206,12 +207,12 @@ export const useSession = create<SessionState>((set, get) => {
       updatePrefs({ paper: { ...prefs.paper, size: structuredClone(size) } });
     },
 
-    setLabel(label) {
+    setLabel(label, updatedAt) {
       const next = clampLabel(label);
       if (next === get().profile?.meta.label) return;
       get().update((p) => {
         p.meta.label = next;
-      });
+      }, updatedAt);
     },
 
     markFileSaved(file) {

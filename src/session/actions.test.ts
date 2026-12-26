@@ -5,9 +5,11 @@ import { createEmptyProfile, type Profile } from '@/model/profile';
 import { useFileUi } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
 import { withNodeBlob } from '@/test/nodeBlob';
-import { openBlob } from './actions';
+import { openBlob, saveAs } from './actions';
 import { encodeFile } from './codec';
+import * as fileSystem from './fileSystem';
 
+vi.mock('./fileSystem', { spy: true });
 vi.mock('@/app/router', () => ({ router: { navigate: vi.fn(() => Promise.resolve()) } }));
 
 const session = () => useSession.getState();
@@ -90,5 +92,37 @@ describe('opening a file', () => {
     await openBlob(file, 'PDS.govtrabaho');
     expect(dialog()).toBeNull();
     expect((await getProfile(id))?.personal.name.surname).toBe('Reyes');
+  });
+});
+
+describe('saving to a file', () => {
+  const save = () => saveAs({ name: 'For DepEd.govtrabaho', method: 'share' });
+
+  function onPhone(share: () => Promise<void>) {
+    vi.stubGlobal(
+      'File',
+      class {
+        name = 'For DepEd.govtrabaho';
+      },
+    );
+    Object.assign(navigator, { share });
+    return vi.spyOn(fileSystem, 'downloadFile').mockImplementation(() => undefined);
+  }
+
+  it('does not rename the document when sharing is cancelled', async () => {
+    await session().startNew();
+    onPhone(() => Promise.reject(new DOMException('', 'AbortError')));
+    expect(await save()).toBe(false);
+    expect(session().profile?.meta.label).toBe('');
+    expect(session().file).toBeNull();
+  });
+
+  it('downloads the file when the phone refuses to share it, and names the document', async () => {
+    await session().startNew();
+    const download = onPhone(() => Promise.reject(new DOMException('', 'NotAllowedError')));
+    expect(await save()).toBe(true);
+    expect(download).toHaveBeenCalledOnce();
+    expect(session().profile?.meta.label).toBe('For DepEd');
+    expect(session().fileDirty).toBe(false);
   });
 });

@@ -103,14 +103,18 @@ export function canShareFile(file: File): boolean {
   }
 }
 
-/** Returns false if the user dismissed the share sheet. */
-export async function shareFile(file: File): Promise<boolean> {
+export type ShareResult = 'shared' | 'cancelled' | 'refused';
+
+/**
+ * Open the share sheet. Chrome on Android accepts only some file types and says so only here, not
+ * in `canShare`, so callers need another way to hand over a refused file.
+ */
+export async function shareFile(file: File): Promise<ShareResult> {
   try {
     await navigator.share({ files: [file], title: file.name });
-    return true;
+    return 'shared';
   } catch (e) {
-    if (isAbort(e)) return false;
-    throw e;
+    return isAbort(e) ? 'cancelled' : 'refused';
   }
 }
 

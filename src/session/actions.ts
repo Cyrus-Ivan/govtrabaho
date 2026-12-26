@@ -69,12 +69,8 @@ export async function saveAs(options: {
     handle = picked;
     name = picked.name;
   }
-  // The document name is the file name: saving under a new name renames the document.
-  nameAfterFile(name);
-
-  const session = useSession.getState();
-  await session.flush();
-  const profile = useSession.getState().profile!;
+  await useSession.getState().flush();
+  const profile = namedAfterFile(useSession.getState().profile!, name);
   const blob = await encodeFile(profile, await assetsForFile(profile.id), {
     passphrase: options.passphrase,
   });
@@ -83,11 +79,17 @@ export async function saveAs(options: {
   if (handle) {
     await writeToHandle(handle, blob);
   } else if (options.method === 'share') {
-    if (!(await shareFile(asDownloadFile(blob, name)))) return false;
+    const file = asDownloadFile(blob, name);
+    const shared = await shareFile(file);
+    if (shared === 'cancelled') return false;
+    // Some phones offer sharing but refuse this file type.
+    if (shared === 'refused') downloadFile(file);
   } else {
     downloadFile(asDownloadFile(blob, name));
   }
 
+  // Only now, so a cancelled or failed save does not rename the document.
+  useSession.getState().setLabel(profile.meta.label, profile.meta.updatedAt);
   await recordSaved(profile, name, encrypted);
   return true;
 }
@@ -98,14 +100,13 @@ function isNamedAfter(profile: Profile, fileBase: string): boolean {
 }
 
 /**
- * Name the active document after the file it was saved to. From then on the document name and the
+ * The document as it goes into the file: named after it. From then on the document name and the
  * file name are the same, so renaming one renames the other.
  */
-function nameAfterFile(fileName: string): void {
-  const session = useSession.getState();
-  const profile = session.profile;
-  const base = clampLabel(stripExtension(fileName));
-  if (profile && base && !isNamedAfter(profile, base)) session.setLabel(base);
+function namedAfterFile(profile: Profile, fileName: string): Profile {
+  const label = clampLabel(stripExtension(fileName));
+  if (!label || isNamedAfter(profile, label)) return profile;
+  return { ...profile, meta: { ...profile.meta, label, updatedAt: new Date().toISOString() } };
 }
 
 // ── Open ─────────────────────────────────────────────────────────────────────
