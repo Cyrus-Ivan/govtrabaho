@@ -18,8 +18,8 @@ const FEATURES = [
 /** The most asked questions; the help page has all of them. */
 const FAQ = ['version', 'saving', 'device', 'clear', 'passphrase'] as const;
 
-/** Each section fills the screen below the header and snaps into place (see app.css). */
-const section = 'snap-section flex flex-col justify-center';
+/** Each section fills at least the screen below the header (see app.css). */
+const section = 'screen-section flex flex-col justify-center';
 const inner = 'container-page py-6 sm:py-10';
 /** Compact on phones so both hero buttons fit on one row. */
 const heroButton = 'px-3 text-sm sm:min-h-12 sm:px-6 sm:text-lg';
@@ -33,11 +33,11 @@ export function LandingPage() {
   const { t } = useTranslation();
   const profile = useSession((s) => s.profile);
 
-  // Snap scrolling applies to this page only.
+  // Smooth scrolling to sections applies to this page only.
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.add('snap-page');
-    return () => root.classList.remove('snap-page');
+    root.classList.add('landing-page');
+    return () => root.classList.remove('landing-page');
   }, []);
 
   return (
@@ -45,7 +45,7 @@ export function LandingPage() {
       <section
         id="home"
         aria-labelledby="home-title"
-        className="snap-section-first from-kapwa-brand-900 to-kapwa-brand-700 dark:from-kapwa-brand-950 dark:to-kapwa-gray-950 flex flex-col justify-center bg-gradient-to-b text-white"
+        className="screen-section-first from-kapwa-brand-900 to-kapwa-brand-700 dark:from-kapwa-brand-950 dark:to-kapwa-gray-950 flex flex-col justify-center bg-gradient-to-b text-white"
       >
         <div className={`${inner} grid grid-cols-[minmax(0,1fr)] gap-5`}>
           <h1
@@ -188,7 +188,7 @@ export function LandingPage() {
       </section>
 
       {/* The last screen also holds the footer, so it never shows half a section. */}
-      <div id="about" className="snap-section flex flex-col">
+      <div id="about" className="screen-section flex flex-col">
         <section aria-labelledby="about-title" className="flex flex-1 flex-col justify-center">
           <div className={`${inner} max-w-3xl`}>
             <h2 id="about-title" className="mb-3 text-2xl font-bold sm:text-3xl">

@@ -124,7 +124,7 @@
   }
 }
 
-/* Landing page: full-height sections that snap under the sticky site header. */
+/* Landing page: sections at least as tall as the screen, below the sticky site header. */
 :root {
   --strip-h: 2rem;
   --header-h: calc(3.5rem + 1px);
@@ -133,21 +133,18 @@
   }
 }
 
-html.snap-page {
-  scroll-snap-type: y mandatory;
+html.landing-page {
   scroll-behavior: smooth;
 }
 
-@utility snap-section {
+@utility screen-section {
   min-height: calc(100dvh - var(--header-h));
-  scroll-snap-align: start;
   scroll-margin-top: var(--header-h);
 }
 
-/* The first section also sits below the info strip, so snapping to it shows the strip. */
-@utility snap-section-first {
+/* The first section also sits below the info strip, so going to it shows the strip. */
+@utility screen-section-first {
   min-height: calc(100dvh - var(--header-h) - var(--strip-h));
-  scroll-snap-align: start;
   scroll-margin-top: calc(var(--header-h) + var(--strip-h));
 }
 

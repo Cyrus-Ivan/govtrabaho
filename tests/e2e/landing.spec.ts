@@ -46,6 +46,16 @@ test('the first section fills the screen, and header links scroll to their secti
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
+test('the page stops where the reader scrolls to', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Phones have no mouse wheel');
+  await page.goto('/');
+  await page.mouse.move(200, 300);
+  await page.mouse.wheel(0, 150);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(150);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.scrollY)).toBe(150);
+});
+
 test('help page lists all topics and leads back to the help section', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'See all help topics' }).click();
