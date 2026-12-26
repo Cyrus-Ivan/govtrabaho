@@ -18,6 +18,8 @@ export interface NumberFieldProps {
   unit?: string;
   placeholder?: string;
   className?: string;
+  /** Shown under the input, e.g. a button that corrects the value. */
+  action?: ReactNode;
 }
 
 /** A decimal number (height, weight). Keeps the typed text; stores a number or null. */
@@ -29,6 +31,7 @@ export function NumberField({
   placeholder,
   invalidMessage,
   error,
+  action,
   ...field
 }: NumberFieldProps) {
   const draft = useDraftValue<number | null>({
@@ -45,32 +48,35 @@ export function NumberField({
   return (
     <Field {...field} error={draft.invalid ? invalidMessage : error}>
       {({ id, describedBy, invalid }) => (
-        <div className="relative">
-          <input
-            id={id}
-            value={draft.text}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder={placeholder}
-            maxLength={8}
-            aria-describedby={describedBy}
-            aria-invalid={invalid || undefined}
-            onChange={(e) => draft.change(e.target.value)}
-            onBlur={() => {
-              draft.blur();
-              onBlur?.();
-            }}
-            className={`${inputClass} ${unit ? 'pr-12' : ''}`}
-          />
-          {unit && (
-            <span
-              className="text-support pointer-events-none absolute inset-y-0 right-3 grid place-items-center text-sm"
-              aria-hidden
-            >
-              {unit}
-            </span>
-          )}
-        </div>
+        <>
+          <div className="relative">
+            <input
+              id={id}
+              value={draft.text}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder={placeholder}
+              maxLength={8}
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+              onChange={(e) => draft.change(e.target.value)}
+              onBlur={() => {
+                draft.blur();
+                onBlur?.();
+              }}
+              className={`${inputClass} ${unit ? 'pr-12' : ''}`}
+            />
+            {unit && (
+              <span
+                className="text-support pointer-events-none absolute inset-y-0 right-3 grid place-items-center text-sm"
+                aria-hidden
+              >
+                {unit}
+              </span>
+            )}
+          </div>
+          {action}
+        </>
       )}
     </Field>
   );

@@ -30,6 +30,14 @@ function isIOS(): boolean {
   return /iPad|iPhone|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1);
 }
 
+/**
+ * The browser built into Facebook, Messenger, Instagram, TikTok or Line, where a link from a chat or
+ * post opens. These often ignore downloads without any error.
+ */
+export function isInAppBrowser(ua: string = navigator.userAgent): boolean {
+  return /\bFBA[NV]\b|FB_IAB|Instagram|musical_ly|BytedanceWebview|\bLine\//i.test(ua);
+}
+
 export interface PickedFile {
   file: File;
   handle?: FileSystemFileHandle;
@@ -103,14 +111,18 @@ export function canShareFile(file: File): boolean {
   }
 }
 
-/** Returns false if the user dismissed the share sheet. */
-export async function shareFile(file: File): Promise<boolean> {
+export type ShareResult = 'shared' | 'cancelled' | 'refused';
+
+/**
+ * Open the share sheet. Chrome on Android accepts only some file types and says so only here, not
+ * in `canShare`, so callers need another way to hand over a refused file.
+ */
+export async function shareFile(file: File): Promise<ShareResult> {
   try {
     await navigator.share({ files: [file], title: file.name });
-    return true;
+    return 'shared';
   } catch (e) {
-    if (isAbort(e)) return false;
-    throw e;
+    return isAbort(e) ? 'cancelled' : 'refused';
   }
 }
 

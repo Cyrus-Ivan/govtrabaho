@@ -1,27 +1,98 @@
-import { getDb, type FileRow } from './db';
+import { migrateProfile } from '@/session/migrations';
+import { getDb, type FileRow, type ProfileRow } from './db';
+import { tellOtherTabs } from './tabs';
 import { profileSchema, type Profile } from '@/model/schema';
-import { newId } from '@/model/profile';
+import { clampLabel, newId } from '@/model/profile';
 
 /** Profile repository on top of IndexedDB (plan §5.6). */
 
+/** A stored row in the current data model, or null when it cannot be read. */
+function readRow(row: ProfileRow): Profile | null {
+  try {
+    const stored: unknown = row.profile;
+    const version = (stored as { schemaVersion?: unknown }).schemaVersion;
+    const parsed = profileSchema.safeParse(
+      migrateProfile(stored, typeof version === 'number' ? version : 1),
+    );
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function listProfiles(): Promise<Profile[]> {
   const rows = await getDb().profiles.orderBy('updatedAt').reverse().toArray();
-  return rows.flatMap((r) => {
-    const parsed = profileSchema.safeParse(r.profile);
-    return parsed.success ? [parsed.data] : [];
-  });
+  return rows.flatMap((row) => readRow(row) ?? []);
 }
 
 export async function getProfile(id: string): Promise<Profile | null> {
   const row = await getDb().profiles.get(id);
-  if (!row) return null;
-  const parsed = profileSchema.safeParse(row.profile);
-  return parsed.success ? parsed.data : null;
+  return row ? readRow(row) : null;
 }
 
-export async function saveProfile(profile: Profile): Promise<void> {
+/** A stored document this version cannot open, e.g. written by a newer one. */
+export interface UnreadableDocument {
+  id: string;
+  updatedAt: string;
+  /** Everything that is stored, so the user can keep it. */
+  data: unknown;
+}
+
+export async function listUnreadable(): Promise<UnreadableDocument[]> {
+  const rows = await getDb().profiles.toArray();
+  return rows
+    .filter((row) => !readRow(row))
+    .map((row) => ({ id: row.id, updatedAt: row.updatedAt, data: row.profile }));
+}
+
+/** Another tab changed or removed the document since this one read it. Nothing was written. */
+export class StaleProfileError extends Error {
+  readonly reason: 'changed' | 'deleted';
+  constructor(reason: 'changed' | 'deleted') {
+    super(`The stored document was ${reason} elsewhere`);
+    this.name = 'StaleProfileError';
+    this.reason = reason;
+  }
+}
+
+/**
+ * Store a document. With `basedOn` (the `updatedAt` last read or written), it is written only if
+ * the stored copy is still that one.
+ */
+export async function saveProfile(profile: Profile, basedOn?: string): Promise<void> {
   const valid = profileSchema.parse(profile);
-  await getDb().profiles.put({ id: valid.id, updatedAt: valid.meta.updatedAt, profile: valid });
+  const db = getDb();
+  const row = { id: valid.id, updatedAt: valid.meta.updatedAt, profile: valid };
+  if (basedOn === undefined) {
+    await db.profiles.put(row);
+  } else {
+    await db.transaction('rw', db.profiles, async () => {
+      const stored = await db.profiles.get(valid.id);
+      if (!stored) throw new StaleProfileError('deleted');
+      if (stored.updatedAt !== basedOn) throw new StaleProfileError('changed');
+      await db.profiles.put(row);
+    });
+  }
+  tellOtherTabs({ type: 'changed', id: valid.id });
+}
+
+/**
+ * Store a document opened from a file with its images and file record: all of it or, when the
+ * browser runs out of space, none of it.
+ */
+export async function storeDocument(
+  profile: Profile,
+  assets: Record<string, Blob>,
+  file: FileRow | null,
+): Promise<void> {
+  const valid = profileSchema.parse(profile);
+  const db = getDb();
+  await db.transaction('rw', db.profiles, db.assets, db.files, async () => {
+    await db.profiles.put({ id: valid.id, updatedAt: valid.meta.updatedAt, profile: valid });
+    await replaceAssets(valid.id, assets);
+    if (file) await db.files.put(file);
+  });
+  tellOtherTabs({ type: 'changed', id: valid.id });
 }
 
 export async function deleteProfile(id: string): Promise<void> {
@@ -31,6 +102,7 @@ export async function deleteProfile(id: string): Promise<void> {
     await db.assets.where('profileId').equals(id).delete();
     await db.files.delete(id);
   });
+  tellOtherTabs({ type: 'deleted', id });
 }
 
 /** A stored document with the `.govtrabaho` file it is linked to, for the documents page. */
@@ -49,7 +121,7 @@ export async function listDocuments(): Promise<DocumentSummary[]> {
 export async function renameProfile(id: string, label: string): Promise<Profile | null> {
   const profile = await getProfile(id);
   if (!profile) return null;
-  profile.meta.label = label.trim();
+  profile.meta.label = clampLabel(label);
   profile.meta.updatedAt = new Date().toISOString();
   await saveProfile(profile);
   return profile;
@@ -62,12 +134,10 @@ export async function duplicateProfile(id: string, label: string): Promise<Profi
   const now = new Date().toISOString();
   const copy = structuredClone(source);
   copy.id = newId();
-  copy.meta.label = label;
+  copy.meta.label = clampLabel(label);
   copy.meta.createdAt = now;
   copy.meta.updatedAt = now;
-  const assets = await getAssets(id);
-  await saveProfile(copy);
-  await replaceAssets(copy.id, assets);
+  await storeDocument(copy, await getAssets(id), null);
   return copy;
 }
 
@@ -138,6 +208,7 @@ export async function deleteAllData(): Promise<void> {
     await db.assets.clear();
     await db.files.clear();
   });
+  tellOtherTabs({ type: 'cleared' });
 }
 
 /** Ask the browser not to evict our storage. Best effort; returns whether it is persisted. */

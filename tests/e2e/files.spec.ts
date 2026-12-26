@@ -152,20 +152,20 @@ test('opening an older file asks what to do with newer changes in this browser',
 
   // Keep this browser's version.
   await openFile(page, file);
-  let dialog = page.getByRole('dialog', { name: 'This browser has newer changes' });
+  let dialog = page.getByRole('dialog', { name: 'This browser has other changes' });
   await dialog.getByRole('button', { name: /Keep this browser’s version/ }).click();
   await expect(page.getByLabel('Surname')).toHaveValue('Garcia-Lim');
   await expect(page.getByTestId('file-status')).toHaveAccessibleName('Changed');
 
   // Open as a separate copy.
   await openFile(page, file);
-  dialog = page.getByRole('dialog', { name: 'This browser has newer changes' });
+  dialog = page.getByRole('dialog', { name: 'This browser has other changes' });
   await dialog.getByRole('button', { name: /Open as a separate copy/ }).click();
   await expect(page.getByLabel('Surname')).toHaveValue('Garcia');
 
   // The original is still here; switching back and using the file replaces it.
   await openFile(page, file);
-  dialog = page.getByRole('dialog', { name: 'This browser has newer changes' });
+  dialog = page.getByRole('dialog', { name: 'This browser has other changes' });
   await dialog.getByRole('button', { name: /Use the file/ }).click();
   await expect(page.getByLabel('Surname')).toHaveValue('Garcia');
   await expect(page.getByTestId('file-status')).toHaveAccessibleName('Saved');
@@ -382,4 +382,27 @@ test('the backup dialog makes downloading the main action', async ({ page }) => 
   await dialog.getByLabel('File name').press('Enter');
   expect((await file).suggestedFilename()).toMatch(/\.govtrabaho$/);
   await expect(dialog).toBeHidden();
+});
+
+test('opening its file from the "not found" page brings the document back', async ({
+  page,
+  browser,
+}) => {
+  await startPds(page, 'Santos');
+  const url = page.url();
+  const saved = await saveFile(page);
+  const device = await otherDevice(browser);
+  await device.page.goto(url);
+  await expect(device.page.getByRole('heading', { name: /not found/i })).toBeVisible();
+  const chooser = device.page.waitForEvent('filechooser');
+  await device.page.keyboard.press('ControlOrMeta+o');
+  await (
+    await chooser
+  ).setFiles({
+    name: saved.name,
+    mimeType: 'application/octet-stream',
+    buffer: Buffer.from(saved.content),
+  });
+  await expect(device.page.getByLabel('Surname')).toHaveValue('Santos');
+  await device.context.close();
 });

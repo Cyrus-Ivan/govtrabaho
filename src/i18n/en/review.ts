@@ -26,6 +26,8 @@ const review = {
     openPds: 'Open the PDS',
     openWes: 'Open the Work Experience Sheet',
     saveFile: 'Save a .govtrabaho file',
+    eraseTitle: 'Using a shared computer?',
+    eraseBody: 'Save your files first, then erase this document so the next person cannot see it.',
     saveHint: 'A .govtrabaho file is your backup, and how you continue on another device.',
   },
 };

@@ -1,5 +1,11 @@
 import { createEmptyProfile } from '@/model/profile';
-import { ensureExtension, fileBaseName, stripExtension, suggestFileName } from './fileSystem';
+import {
+  ensureExtension,
+  fileBaseName,
+  isInAppBrowser,
+  stripExtension,
+  suggestFileName,
+} from './fileSystem';
 
 describe('file names', () => {
   it('names an unnamed document after the applicant', () => {
@@ -22,5 +28,15 @@ describe('file names', () => {
     expect(stripExtension('My PDS v2.govtrabaho')).toBe('My PDS v2');
     expect(stripExtension('My PDS.GOVTRABAHO')).toBe('My PDS');
     expect(stripExtension('Version 2.1')).toBe('Version 2.1');
+  });
+});
+
+describe('isInAppBrowser', () => {
+  it('recognises the browsers inside chat and social apps, not normal ones', () => {
+    const android =
+      'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36';
+    expect(isInAppBrowser(`${android} [FB_IAB/FB4A;FBAV/480.0.0.0;]`)).toBe(true);
+    expect(isInAppBrowser(`${android} Instagram 350.0.0`)).toBe(true);
+    expect(isInAppBrowser(android)).toBe(false);
   });
 });

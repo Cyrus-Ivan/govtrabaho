@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LABEL_MAX } from '@/model/constants';
 import { profileDisplayName } from '@/model/profile';
 import { useSession } from '@/stores/session';
 
@@ -31,7 +32,7 @@ export function DocTitle() {
       placeholder={placeholder}
       aria-label={t('doc.title')}
       title={t('doc.rename')}
-      maxLength={120}
+      maxLength={LABEL_MAX}
       spellCheck={false}
       onChange={(e) => setDraft(e.target.value)}
       onFocus={(e) => e.currentTarget.select()}

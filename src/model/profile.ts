@@ -1,5 +1,5 @@
 import { DEFAULT_PDS_VERSION } from '@/forms/versions';
-import { PROFILE_SCHEMA_VERSION, QUESTION_IDS } from './constants';
+import { LABEL_MAX, PROFILE_SCHEMA_VERSION, QUESTION_IDS } from './constants';
 import { DEFAULT_PAPER } from './paper';
 import type { Address, PersonName, Profile } from './schema';
 
@@ -23,6 +23,17 @@ const emptyAddress = (): Address => ({
   province: '',
   zipCode: '',
 });
+
+/** A document name that fits in storage. File names can be longer than a document name may be. */
+export function clampLabel(label: string): string {
+  const trimmed = label.trim();
+  if (trimmed.length <= LABEL_MAX) return trimmed;
+  // Do not cut an emoji or other surrogate pair in half.
+  return trimmed
+    .slice(0, LABEL_MAX)
+    .replace(/[\uD800-\uDBFF]$/, '')
+    .trim();
+}
 
 export function newId(): string {
   return crypto.randomUUID();

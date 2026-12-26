@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDownAZ,
@@ -13,6 +13,8 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { InAppBrowserNote } from '@/components/ui/InAppBrowserNote';
+import { StorageProblem } from '@/components/ui/StorageProblem';
 import { overallProgress } from '@/features/wizard/progress';
 import { VERSION_INFO } from '@/forms/versions';
 import type { DocumentSummary } from '@/lib/profiles';
@@ -21,9 +23,10 @@ import { cn } from '@/lib/cn';
 import { profileDisplayName } from '@/model/profile';
 import { requestOpen, requestSave } from '@/stores/fileUi';
 import { usePrefs } from '@/stores/prefs';
-import { useSession } from '@/stores/session';
+import { isFileDirty, useSession } from '@/stores/session';
 import { DOCS_CONTAINER, DocumentsHeader } from './DocumentsHeader';
 import { DocumentItem, type DocumentRowData } from './DocumentItem';
+import { UnreadableDocuments } from './UnreadableDocuments';
 import { useOpenDocument } from './navigation';
 
 const repo = () => import('@/lib/profiles');
@@ -40,20 +43,31 @@ async function loadDocuments(): Promise<DocumentSummary[]> {
  */
 export function DocumentsPage() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const { q = '' } = useSearch({ from: '/pds' });
+  // Kept out of the URL: people search for names, and URLs end up in history and server logs.
+  const [q, setQuery] = useState('');
   const openDocument = useOpenDocument();
   const startNew = useSession((s) => s.startNew);
   const view = usePrefs((s) => s.docsView);
   const sort = usePrefs((s) => s.docsSort);
   const setPrefs = usePrefs((s) => s.set);
   const [docs, setDocs] = useState<DocumentSummary[] | null>(null);
+  const [blocked, setBlocked] = useState(false);
 
-  const refresh = useCallback(() => loadDocuments().then(setDocs), []);
+  const refresh = useCallback(async () => {
+    try {
+      setDocs(await loadDocuments());
+      setBlocked(false);
+    } catch {
+      setBlocked(true);
+    }
+  }, []);
 
   useEffect(() => {
     let alive = true;
-    void loadDocuments().then((list) => alive && setDocs(list));
+    loadDocuments().then(
+      (list) => alive && setDocs(list),
+      () => alive && setBlocked(true),
+    );
     return () => {
       alive = false;
     };
@@ -63,13 +77,10 @@ export function DocumentsPage() {
   useEffect(
     () =>
       useSession.subscribe((state, prev) => {
-        if (state.file !== prev.file) void loadDocuments().then(setDocs);
+        if (state.file !== prev.file) void refresh();
       }),
-    [],
+    [refresh],
   );
-
-  const setQuery = (next: string) =>
-    void navigate({ to: '/pds', search: next ? { q: next } : {}, replace: true });
 
   const create = async () => {
     const profile = await startNew();
@@ -87,7 +98,7 @@ export function DocumentsPage() {
       version: VERSION_INFO[profile.meta.pdsVersion].shortLabel,
       progress: Math.round(overallProgress(profile) * 100),
       fileName: file?.name ?? null,
-      fileDirty: !file || profile.meta.updatedAt > file.profileUpdatedAt,
+      fileDirty: isFileDirty(profile, file),
     }));
     const filtered = needle
       ? list.filter(
@@ -216,7 +227,13 @@ export function DocumentsPage() {
             </div>
           </div>
 
-          {docs === null ? (
+          <div className="mb-4 empty:hidden">
+            <InAppBrowserNote />
+          </div>
+
+          {blocked ? (
+            <StorageProblem onRetry={() => void refresh()} />
+          ) : docs === null ? (
             <div aria-busy="true" className="h-40" />
           ) : rows.length === 0 ? (
             <div className="border-line text-support grid justify-items-center gap-2 rounded-xl border border-dashed p-10 text-center">
@@ -240,6 +257,8 @@ export function DocumentsPage() {
               ))}
             </ul>
           )}
+
+          <UnreadableDocuments refreshKey={docs} />
 
           <p className="text-support mt-8 text-xs">
             {t('docs.storageNote')}{' '}

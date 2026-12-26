@@ -1,6 +1,7 @@
 import { TEXT_MAX } from '@/model/constants';
 import { createEmptyProfile } from '@/model/profile';
 import { sha256Checksum } from './checksum';
+import { base64ToBytes, bytesToBase64 } from './crypto';
 import { decodeFile, encodeFile, FileError, type FileErrorCode } from './codec';
 import { MAX_FILE_BYTES } from './format';
 import { migrateProfile } from './migrations';
@@ -389,5 +390,32 @@ describe('profile migrations', () => {
 
   it('is a no-op at the current version', () => {
     expect(migrateProfile({ x: 1 }, 1)).toEqual({ x: 1 });
+  });
+
+  it('refuses a picture that declares enormous dimensions', async () => {
+    const bytes = base64ToBytes(PNG.slice(PNG.indexOf(',') + 1));
+    new DataView(bytes.buffer).setUint32(16, 60_000);
+    new DataView(bytes.buffer).setUint32(20, 60_000);
+    const data = `data:image/png;base64,${bytesToBase64(bytes)}`;
+    const blob = await encodeFile(sample(), { 'photo-1': { type: 'image/png', data } });
+    await expectCode(decodeFile(blob, noPassphrase), 'invalid');
+  });
+
+  it('refuses an encrypted file that asks for too many key rounds', async () => {
+    const blob = await encodeFile(sample(), {}, { passphrase: 'secret-pass', iterations: 1000 });
+    const slow = await tamper(blob, (j) => {
+      (j.kdf as { iterations: number }).iterations = 10_000_000;
+    });
+    await expectCode(decodeFile(slow, noPassphrase), 'corrupt');
+  });
+
+  it('names the kind of document, opens files without one, and refuses kinds it does not know', async () => {
+    const profile = sample();
+    const blob = await encodeFile(profile);
+    expect(JSON.parse(await blob.text()).kind).toBe('pds');
+    const older = await tamper(blob, (j) => void delete j.kind);
+    expect((await decodeFile(older, noPassphrase)).profile).toEqual(profile);
+    const other = await tamper(blob, (j) => void (j.kind = 'cover-letter'));
+    await expectCode(decodeFile(other, noPassphrase), 'newer-version');
   });
 });

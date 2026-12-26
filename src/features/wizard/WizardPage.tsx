@@ -5,10 +5,12 @@ import { ArrowLeft, ArrowRight, FileQuestion, ListOrdered } from 'lucide-react';
 import { EditorHeader } from '@/components/layout/EditorHeader';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
+import { StorageProblem } from '@/components/ui/StorageProblem';
 import { Sheet } from '@/components/ui/Sheet';
 import { usePreviewUi } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
 import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
+import { TabConflictBanner } from '@/features/session/TabConflictBanner';
 import { SECTION_COMPONENTS } from './sections';
 import { SectionNav } from './SectionNav';
 import { overallProgress } from './progress';
@@ -43,9 +45,12 @@ export function WizardPage() {
     if (status !== 'ready') return;
     if (useSession.getState().profile?.id === docId) return;
     let alive = true;
-    void switchProfile(docId).then((ok) => {
-      if (alive && !ok) setMissing(docId);
-    });
+    switchProfile(docId).then(
+      (ok) => {
+        if (alive && !ok) setMissing(docId);
+      },
+      () => useSession.setState({ status: 'error' }),
+    );
     return () => {
       alive = false;
     };
@@ -57,7 +62,8 @@ export function WizardPage() {
   // Close the preview when leaving the editor, so it does not reopen on the next visit.
   useEffect(() => () => setPreviewOpen(false), [setPreviewOpen]);
 
-  if (missing === docId) {
+  // Opening the document's own file from the not-found page makes it the active one.
+  if (missing === docId && profile?.id !== docId) {
     return (
       <>
         <EditorHeader bare />
@@ -74,6 +80,16 @@ export function WizardPage() {
       </>
     );
   }
+
+  if (status === 'error')
+    return (
+      <>
+        <EditorHeader bare />
+        <main className="container-page grid flex-1 place-items-center py-16">
+          <StorageProblem onRetry={() => void useSession.getState().init()} />
+        </main>
+      </>
+    );
 
   if (status === 'loading' || !profile || profile.id !== docId) {
     return <div className="container-page text-support py-10" aria-busy="true" />;
@@ -162,6 +178,7 @@ export function WizardPage() {
 
           <main className="flex-1 pb-28 lg:pb-12">
             <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:py-10">
+              <TabConflictBanner step={step} />
               <SaveNudgeBanner />
               <header className="mb-6">
                 <div>

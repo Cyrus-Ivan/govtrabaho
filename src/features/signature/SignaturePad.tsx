@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eraser, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -34,20 +42,26 @@ function drawStrokes(ctx: CanvasRenderingContext2D, strokes: Point[][], lineWidt
 
 /**
  * Draw a signature with mouse, touch or pen (pointer events). Strokes are smoothed; Undo removes
- * the last one. `onSave` gets a transparent PNG trimmed to the ink.
+ * the last one. `onSave` gets a transparent PNG trimmed to the ink and resolves to whether it was
+ * stored. A drawing that was not saved yet is saved when the user leaves the section or the page,
+ * unless `discard` says it was cancelled.
  */
 export function SignaturePad({
   onSave,
   onEmpty,
+  discard,
 }: {
-  onSave: (blob: Blob) => Promise<void>;
+  onSave: (blob: Blob) => Promise<boolean>;
   onEmpty: () => void;
+  discard: RefObject<boolean>;
 }) {
   const { t } = useTranslation();
   const hintId = useId();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<Point[][]>([]);
   const drawing = useRef<number | null>(null);
+  /** The drawing has strokes that are not saved. */
+  const pending = useRef(false);
   const [count, setCount] = useState(0);
   const [width, setWidth] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -94,6 +108,7 @@ export function SignaturePad({
     e.currentTarget.setPointerCapture?.(e.pointerId);
     drawing.current = e.pointerId;
     strokes.current.push([point(e)]);
+    pending.current = true;
     redraw();
   };
   const onPointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -111,11 +126,13 @@ export function SignaturePad({
 
   const undo = () => {
     strokes.current.pop();
+    pending.current = strokes.current.length > 0;
     setCount(strokes.current.length);
     redraw();
   };
   const clear = () => {
     strokes.current = [];
+    pending.current = false;
     setCount(0);
     redraw();
   };
@@ -129,15 +146,34 @@ export function SignaturePad({
     if (!ctx) return;
     ctx.scale(EXPORT_SCALE, EXPORT_SCALE);
     drawStrokes(ctx, strokes.current, LINE_WIDTH);
+    pending.current = false;
     setBusy(true);
     try {
       const blob = await trimToPng(out);
       if (!blob) return onEmpty();
-      await onSave(blob);
+      if (!(await onSave(blob))) pending.current = true;
     } finally {
       setBusy(false);
     }
   };
+
+  const saveLatest = useRef(save);
+  useEffect(() => {
+    saveLatest.current = save;
+  });
+  useEffect(() => {
+    const saveIfPending = () => {
+      if (pending.current && !discard.current) void saveLatest.current();
+    };
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') saveIfPending();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      saveIfPending();
+    };
+  }, [discard]);
 
   return (
     <div className="grid gap-3">

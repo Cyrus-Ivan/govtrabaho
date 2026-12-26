@@ -120,3 +120,32 @@ test('the signature pad is labelled and offers upload as the keyboard alternativ
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 });
+
+test('a drawn signature is kept when leaving the section without pressing Save signature', async ({
+  page,
+}) => {
+  await startAt(page, 10);
+  const draw = async () => {
+    const pad = page.getByTestId('signature-pad');
+    await pad.scrollIntoViewIfNeeded();
+    const box = (await pad.boundingBox())!;
+    await page.mouse.move(box.x + 40, box.y + 90);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 160, box.y + 50, { steps: 8 });
+    await page.mouse.up();
+  };
+  const next = page.getByRole('button', { name: /Save & continue|Go to review/ });
+  const image = page.getByRole('img', { name: 'Your signature' });
+
+  await draw();
+  await next.click();
+  await page.goBack();
+  await expectLoaded(image);
+  const first = await image.getAttribute('src');
+
+  // Cancel really cancels: the first signature stays.
+  await page.getByRole('button', { name: 'Replace signature' }).click();
+  await draw();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(image).toHaveAttribute('src', first!);
+});

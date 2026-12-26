@@ -28,6 +28,9 @@ const review: DeepStrings<typeof en> = {
     openPds: 'Buksan ang PDS',
     openWes: 'Buksan ang Work Experience Sheet',
     saveFile: 'Mag-save ng .govtrabaho file',
+    eraseTitle: 'Hindi sa iyo ang computer na ito?',
+    eraseBody:
+      'I-save muna ang iyong mga file, saka burahin ang dokumentong ito para hindi makita ng susunod na gagamit.',
     saveHint: 'Ang .govtrabaho file ang iyong backup, at paraan para maituloy sa ibang device.',
   },
 };

@@ -3,6 +3,7 @@ import { PDS_VERSIONS, WES_VERSIONS } from '@/forms/versions';
 import { CUSTOM_PAPER_MAX_MM, CUSTOM_PAPER_MIN_MM } from './paper';
 import {
   EDUCATION_LEVELS,
+  LABEL_MAX,
   LONG_TEXT_MAX,
   PROFILE_SCHEMA_VERSION,
   QUESTION_IDS,
@@ -149,7 +150,7 @@ export const profileSchema = z.object({
   id,
   schemaVersion: z.literal(PROFILE_SCHEMA_VERSION),
   meta: z.object({
-    label: z.string().max(120),
+    label: z.string().max(LABEL_MAX),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
     pdsVersion: z.enum(PDS_VERSIONS),
@@ -163,8 +164,9 @@ export const profileSchema = z.object({
     sexAtBirth: z.enum(['female', 'male']).nullable(),
     civilStatus: z.enum(['single', 'married', 'widowed', 'separated', 'other']).nullable(),
     civilStatusOther: text,
-    heightM: z.number().positive().max(3).nullable(),
-    weightKg: z.number().positive().max(500).nullable(),
+    /** Any amount is storable; the usual range is checked in `forms/validate/personal.ts`. */
+    heightM: z.number().nonnegative().nullable(),
+    weightKg: z.number().nonnegative().nullable(),
     bloodType: z.string().max(5),
     ids: z.object({
       umid: z.string().max(40),

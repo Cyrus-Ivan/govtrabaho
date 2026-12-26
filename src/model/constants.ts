@@ -9,6 +9,8 @@ export const PROFILE_SCHEMA_VERSION = 1 as const;
  */
 export const TEXT_MAX = 500;
 export const LONG_TEXT_MAX = 4000;
+/** Document name. Names from files can be longer; see `clampLabel`. */
+export const LABEL_MAX = 120;
 
 export const EDUCATION_LEVELS = [
   'elementary',

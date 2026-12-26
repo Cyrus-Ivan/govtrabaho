@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-router';
 import { RootLayout } from '@/components/layout/RootLayout';
 import { LandingPage } from '@/features/landing/LandingPage';
+import { ErrorPage } from '@/features/pages/ErrorPage';
 import { NotFoundPage } from '@/features/pages/NotFoundPage';
 import { isStepId } from '@/features/wizard/steps';
 import { loadPrefs } from '@/lib/prefs';
@@ -24,8 +25,6 @@ const indexRoute = createRoute({
 const pdsIndexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/pds',
-  validateSearch: (search: Record<string, unknown>): { q?: string } =>
-    typeof search.q === 'string' && search.q ? { q: search.q } : {},
   component: lazyRouteComponent(
     () => import('@/features/documents/DocumentsPage'),
     'DocumentsPage',
@@ -99,7 +98,12 @@ export const routeTree = rootRoute.addChildren([
 ]);
 
 export function createAppRouter() {
-  return createRouter({ routeTree, defaultPreload: 'intent', scrollRestoration: true });
+  return createRouter({
+    routeTree,
+    defaultPreload: 'intent',
+    scrollRestoration: true,
+    defaultErrorComponent: ErrorPage,
+  });
 }
 
 export const router = createAppRouter();

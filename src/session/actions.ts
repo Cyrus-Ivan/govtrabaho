@@ -1,6 +1,6 @@
 import { router } from '@/app/router';
-import { newId, profileDisplayName, type Profile } from '@/model/profile';
-import { getProfile, putFileRecord, replaceAssets, saveProfile } from '@/lib/profiles';
+import { clampLabel, newId, profileDisplayName, type Profile } from '@/model/profile';
+import { getFileRecord, getProfile, putFileRecord, storeDocument } from '@/lib/profiles';
 import {
   askConflict,
   askPassphrase,
@@ -9,7 +9,7 @@ import {
   useFileUi,
 } from '@/stores/fileUi';
 import { usePrefs } from '@/stores/prefs';
-import { useSession, type FileState } from '@/stores/session';
+import { isFileDirty, useSession, type FileState } from '@/stores/session';
 import { canonicalJson } from './checksum';
 import { decodeFile, encodeFile, FileError, type DecodedFile } from './codec';
 import { assetsForFile, assetsToBlobs } from './assets';
@@ -17,6 +17,7 @@ import {
   asDownloadFile,
   downloadFile,
   fileBaseName,
+  isInAppBrowser,
   pickFileToOpen,
   pickSaveLocation,
   shareFile,
@@ -63,12 +64,8 @@ export async function saveAs(options: {
     handle = picked;
     name = picked.name;
   }
-  // The document name is the file name: saving under a new name renames the document.
-  nameAfterFile(name);
-
-  const session = useSession.getState();
-  await session.flush();
-  const profile = useSession.getState().profile!;
+  await useSession.getState().flush();
+  const profile = namedAfterFile(useSession.getState().profile!, name);
   const blob = await encodeFile(profile, await assetsForFile(profile.id), {
     passphrase: options.passphrase,
   });
@@ -77,11 +74,19 @@ export async function saveAs(options: {
   if (handle) {
     await writeToHandle(handle, blob);
   } else if (options.method === 'share') {
-    if (!(await shareFile(asDownloadFile(blob, name)))) return false;
+    const file = asDownloadFile(blob, name);
+    const shared = await shareFile(file);
+    if (shared === 'cancelled') return false;
+    // Some phones offer sharing but refuse this file type.
+    if (shared === 'refused') downloadFile(file);
   } else {
     downloadFile(asDownloadFile(blob, name));
   }
 
+  // Only now, so a cancelled or failed save does not rename the document.
+  useSession.getState().setLabel(profile.meta.label, profile.meta.updatedAt);
+  // A download started in an in-app browser may never arrive, so the document stays "not in a file".
+  if (options.method !== 'picker' && isInAppBrowser()) return true;
   await recordSaved(profile, name, encrypted);
   return true;
 }
@@ -92,14 +97,13 @@ function isNamedAfter(profile: Profile, fileBase: string): boolean {
 }
 
 /**
- * Name the active document after the file it was saved to. From then on the document name and the
+ * The document as it goes into the file: named after it. From then on the document name and the
  * file name are the same, so renaming one renames the other.
  */
-function nameAfterFile(fileName: string): void {
-  const session = useSession.getState();
-  const profile = session.profile;
-  const base = stripExtension(fileName).trim();
-  if (profile && base && !isNamedAfter(profile, base)) session.setLabel(base);
+function namedAfterFile(profile: Profile, fileName: string): Profile {
+  const label = clampLabel(stripExtension(fileName));
+  if (!label || isNamedAfter(profile, label)) return profile;
+  return { ...profile, meta: { ...profile.meta, label, updatedAt: new Date().toISOString() } };
 }
 
 // ── Open ─────────────────────────────────────────────────────────────────────
@@ -145,7 +149,9 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
     if (
       local &&
       canonicalJson(local) !== canonicalJson(incoming) &&
-      local.meta.updatedAt > incoming.meta.updatedAt
+      // Edits here that are in no file would be lost, even when the file is the newer one.
+      (local.meta.updatedAt > incoming.meta.updatedAt ||
+        isFileDirty(local, await getFileRecord(local.id)))
     ) {
       ui.setBusy(false);
       const answer = await askConflict(name, local.meta.updatedAt, incoming.meta.updatedAt);
@@ -155,7 +161,7 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
     }
 
     // The document takes the file's name (kept as a name, not as an edit: updatedAt stays).
-    const fileBase = stripExtension(name).trim();
+    const fileBase = clampLabel(stripExtension(name));
     if (fileBase && !isNamedAfter(incoming, fileBase)) incoming.meta.label = fileBase;
 
     const fileState: FileState = {
@@ -174,23 +180,20 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
     let openedId = incoming.id;
 
     if (choice === 'file') {
-      await saveProfile(incoming);
-      await replaceAssets(incoming.id, blobs);
-      await putFileRecord(fileRecord);
+      await storeDocument(incoming, blobs, fileRecord);
       useSession.getState().load(incoming, fileState);
     } else if (choice === 'browser' && local) {
-      // Keep this browser's newer version, linked to the file (so it shows as "not saved to the file").
+      // Keep this browser's version, linked to the file (so it shows as "not saved to the file").
       await putFileRecord(fileRecord);
       useSession.getState().load(local, fileState);
     } else {
       const now = new Date().toISOString();
       const copy = structuredClone(incoming);
       copy.id = newId();
-      copy.meta.label = `${profileDisplayName(incoming)} (copy)`;
+      copy.meta.label = clampLabel(`${profileDisplayName(incoming)} (copy)`);
       copy.meta.createdAt = now;
       copy.meta.updatedAt = now;
-      await saveProfile(copy);
-      await replaceAssets(copy.id, blobs);
+      await storeDocument(copy, blobs, null);
       useSession.getState().load(copy, null);
       openedId = copy.id;
     }
@@ -198,6 +201,9 @@ export async function openBlob(file: Blob, name: string): Promise<void> {
       to: '/pds/d/$docId/$step',
       params: { docId: openedId, step: 'personal' },
     });
+  } catch {
+    // The file is fine, but this browser could not store it (full or blocked storage).
+    showFileProblem('storage-failed');
   } finally {
     useFileUi.getState().setBusy(false);
   }

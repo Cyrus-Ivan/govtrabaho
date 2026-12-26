@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { PdsVersionId } from '@/forms/versions';
 import { createEmptyProfile } from '@/model/profile';
+import { profileSchema } from '@/model/schema';
 import { useSession } from '@/stores/session';
 import '@/i18n';
 import { PersonalStep } from './PersonalStep';
@@ -23,6 +24,19 @@ describe('PersonalStep', () => {
     const inputs = screen.getAllByRole('textbox');
     expect(inputs.length).toBeGreaterThan(20);
     for (const input of inputs) expect(input).toHaveAttribute('maxLength');
+  });
+
+  it('keeps a height typed in centimeters storable, and offers to convert it', async () => {
+    const { user, personal } = setup();
+    const height = screen.getByRole('textbox', { name: /height/i });
+    await user.type(height, '165');
+    await user.type(screen.getByRole('textbox', { name: /weight/i }), '650');
+    // Out of range is a warning to the user, never a reason to stop saving.
+    expect(profileSchema.safeParse(useSession.getState().profile).success).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Use 1.65 m' }));
+    expect(personal().heightM).toBe(1.65);
+    expect(height).toHaveValue('1.65');
+    expect(screen.queryByRole('button', { name: /^use /i })).not.toBeInTheDocument();
   });
 
   it('shows the 2026 labels and IDs', () => {

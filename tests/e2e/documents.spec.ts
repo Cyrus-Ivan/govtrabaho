@@ -37,7 +37,8 @@ test('documents page lists, searches, renames, copies and removes documents', as
   // Search.
   const search = page.getByRole('searchbox', { name: 'Search documents' });
   await search.fill('santos');
-  await expect(page).toHaveURL(/\?q=santos/);
+  // The name searched for stays out of the URL.
+  await expect(page).toHaveURL(/\/pds$/);
   await expect(recent(page).getByRole('link')).toHaveCount(1);
   await search.fill('');
   await expect(recent(page).getByRole('link')).toHaveCount(2);
@@ -119,4 +120,24 @@ test('old links and unknown documents', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Document not found' })).toBeVisible();
   await page.getByRole('link', { name: 'All documents' }).last().click();
   await expect(page).toHaveURL(/\/pds$/);
+});
+
+test('on a shared computer, the document can be erased from the review step', async ({ page }) => {
+  await startBlankPds(page);
+  await page.getByLabel('Surname').fill('Santos');
+  await expect(page.getByRole('status').first()).toContainText('Saved in this browser');
+  await page.goto(page.url().replace(/personal$/, 'review'));
+
+  // Nothing is in a file yet, so the question says the work would be lost.
+  let question = '';
+  page.once('dialog', (d) => {
+    question = d.message();
+    void d.accept();
+  });
+  await page.getByRole('button', { name: 'Finish and erase from this computer' }).click();
+  await expect(page).toHaveURL(/\/pds$/);
+  expect(question).toContain('they are lost');
+  await expect(page.getByText('No documents in this browser yet')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('No documents in this browser yet')).toBeVisible();
 });

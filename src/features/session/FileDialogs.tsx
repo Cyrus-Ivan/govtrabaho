@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Copy, Download, FileCheck2, HardDrive, Lock, Share2, ShieldAlert } from 'lucide-react';
 import { Field, inputClass } from '@/components/form/Field';
 import { Button } from '@/components/ui/Button';
+import { InAppBrowserNote } from '@/components/ui/InAppBrowserNote';
 import { Modal } from '@/components/ui/Modal';
+import { LABEL_MAX } from '@/model/constants';
 import { useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
 import { saveAs, type SaveMethod } from '@/session/actions';
@@ -114,6 +116,7 @@ function SaveDialog() {
               <input
                 id={id}
                 value={name}
+                maxLength={LABEL_MAX}
                 onChange={(e) => setName(stripExtension(e.target.value))}
                 className="text-strong placeholder:text-disabled w-0 min-w-0 flex-1 bg-transparent py-2 pl-3 outline-none"
                 autoComplete="off"
@@ -173,6 +176,7 @@ function SaveDialog() {
           </div>
         )}
 
+        <InAppBrowserNote />
         <p className="bg-warning-weak text-strong flex gap-2 rounded-lg p-3 text-sm">
           <ShieldAlert className="text-warning-text mt-0.5 size-4 shrink-0" aria-hidden />
           {t('file.save_warning')}

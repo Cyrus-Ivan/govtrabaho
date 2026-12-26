@@ -75,6 +75,8 @@ const fil: Messages = {
     save_picker: 'Pumili kung saan ise-save',
     save_download: 'I-download ang file',
     save_share: 'Ibahagi / I-save sa…',
+    inAppBrowser:
+      'Maaaring i-block ng browser sa loob ng app na ito ang mga download. Buksan ang menu nito, piliin ang “Open in browser”, at magpatuloy sa Chrome o Safari. Hindi kasamang lilipat ang mga sagot mo, kaya gawin ito bago magsimula.',
     save_failed: 'Hindi ma-save ang file. Subukang muli o pumili ng ibang lugar.',
     save_unsavable:
       'Hindi ma-save ang file dahil masyadong mahaba ang ilan sa iyong mga sagot. Paikliin ang mga ito at subukang muli.',
@@ -82,16 +84,16 @@ const fil: Messages = {
     pass_lead: 'Ilagay ang passphrase para sa {{name}}.',
     pass_wrong: 'Mali ang passphrase. Subukang muli.',
     pass_open: 'Buksan',
-    conflict_title: 'May mas bagong pagbabago sa browser na ito',
+    conflict_title: 'May ibang pagbabago sa browser na ito',
     conflict_lead:
-      'Mas luma ang {{name}} kaysa sa kopya ng PDS na ito sa browser na ito. Ano ang gusto mong gawin?',
+      'May mga pagbabago sa kopya ng PDS na ito sa browser na ito na wala sa {{name}}. Ano ang gusto mong gawin?',
     conflict_browser: 'Browser na ito: huling binago {{date}}',
     conflict_file: 'File: huling binago {{date}}',
     conflict_useFile: 'Gamitin ang file',
     conflict_useFileHint: 'Palitan ang kopya sa browser na ito ng laman ng file.',
     conflict_keepBrowser: 'Panatilihin ang bersyon sa browser na ito',
     conflict_keepBrowserHint:
-      'Huwag pansinin ang lumang file. Mag-save ng bagong file para may backup ang bersyong ito.',
+      'Huwag pansinin ang file. Mag-save ng bagong file para may backup ang bersyong ito.',
     conflict_copy: 'Buksan bilang hiwalay na kopya',
     conflict_copyHint: 'Panatilihin pareho. Bubukas ang file bilang bagong PDS.',
     error_title: 'Hindi mabuksan ang file na ito',
@@ -109,12 +111,28 @@ const fil: Messages = {
     error_unsavable:
       'Masyadong mahaba ang ilan sa iyong mga sagot para ma-save. Paikliin ang mga ito at subukang muli.',
     'error_save-failed': 'Hindi ma-save ang file. Subukang muli o pumili ng ibang lugar.',
+    'error_storage-failed':
+      'Hindi maitago ng browser na ito ang dokumento. Maaaring puno o naka-block ang storage nito. Isara ang private browsing o magbakante ng espasyo, saka buksan muli ang file.',
     error_refresh: 'I-refresh ang pahina',
     nudge_title: 'Magtabi ng kopya ng iyong PDS',
     nudge_body:
       'Sa browser na ito lang naka-save ang iyong trabaho. Mag-save ng .govtrabaho file para maituloy sa ibang device o magkaroon ng backup.',
     nudge_action: 'I-save sa file',
     nudge_dismiss: 'Isara',
+  },
+  storage: {
+    title: 'Hindi mabasa ang iyong mga dokumento',
+    body: 'Naka-block o may problema ang storage ng browser na ito. Walang nabura. Umalis sa private browsing o payagan ang site data para sa pahinang ito, saka subukang muli.',
+    retry: 'Subukang muli',
+  },
+  tabs: {
+    changed_title: 'Binago rin ang dokumentong ito sa ibang tab',
+    changed_body:
+      'Para maprotektahan ang dalawang bersyon, hindi pa nase-save ang mga huling binago mo rito. Piliin kung ano ang gagawin sa mga ito.',
+    deleted_title: 'Inalis ang dokumentong ito sa ibang tab',
+    deleted_body: 'Wala na ito sa browser na ito. Maaari mo pa ring itabi ang nasa pahinang ito.',
+    keep: 'Itabi ang akin bilang hiwalay na dokumento',
+    load: 'Gamitin ang bersyon ng kabilang tab',
   },
   status: {
     savedBrowser: 'Naka-save sa browser na ito',
@@ -196,6 +214,11 @@ const fil: Messages = {
     allDocuments: 'Lahat ng dokumento',
     makeCopy: 'Gumawa ng kopya',
     copyOf: '{{name}} (kopya)',
+    erase: 'Tapusin at burahin sa computer na ito',
+    eraseConfirm:
+      'Alisin ang dokumentong ito, kasama ang larawan at pirma, sa browser na ito? Mananatili sa Downloads folder ang mga file na na-download mo. Kung hindi sa iyo ang computer, burahin din ang mga iyon.',
+    eraseConfirmUnsaved:
+      'Wala sa .govtrabaho file ang mga huli mong binago. Mawawala ang mga ito kung itutuloy mo. Alisin ang dokumentong ito, kasama ang larawan at pirma, sa browser na ito?',
     notFoundTitle: 'Hindi makita ang dokumento',
     notFoundBody:
       'Wala sa browser na ito ang dokumentong ito. Maaaring tinanggal ito, o ginawa sa ibang browser. Buksan ang .govtrabaho file nito para ituloy.',
@@ -217,6 +240,13 @@ const fil: Messages = {
     emptyBody:
       'Magsimula ng blangkong PDS sa itaas, o magbukas ng .govtrabaho file. Sa browser na ito lang nakaimbak ang mga dokumento.',
     noResults: 'Walang dokumentong tugma sa hinanap mo',
+    unreadableTitle: 'May mga dokumentong hindi mabuksan',
+    unreadableBody:
+      'Maaaring ginawa ang mga ito ng mas bagong bersyon ng GovTrabaho. I-refresh muna ang pahina. Kung hindi pa rin mabuksan, i-download ang datos bago alisin ang mga ito.',
+    unreadableItem: 'Dokumentong huling binago {{date}}',
+    unreadableDownload: 'I-download ang datos',
+    unreadableRemoveConfirm:
+      'Alisin ang dokumentong ito sa browser na ito? Hindi na ito maibabalik.',
     storageNote:
       'Sa browser na ito lang nakaimbak ang mga dokumento. Mag-save ng .govtrabaho file para magtabi ng kopya o ituloy sa ibang device.',
     actionsFor: 'Iba pang aksyon para sa {{name}}',
@@ -529,6 +559,11 @@ const fil: Messages = {
     independentBody:
       'Hindi kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno ang GovTrabaho. Inilalathala ng CSC ang mga opisyal na form.',
     officialLink: 'Opisyal na CSC forms',
+  },
+  crash: {
+    title: 'Hindi maipakita ang pahinang ito',
+    body: 'Maaaring may bagong bersyon ang GovTrabaho o naputol ang koneksyon. Nasa browser na ito pa rin ang iyong mga dokumento. I-reload ang pahina para magpatuloy.',
+    reload: 'I-reload ang pahina',
   },
   notFound: {
     title: 'Hindi makita ang pahina',

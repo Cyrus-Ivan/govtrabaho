@@ -75,6 +75,8 @@ const en = {
     save_picker: 'Choose where to save',
     save_download: 'Download file',
     save_share: 'Share / Save to…',
+    inAppBrowser:
+      'This app’s built-in browser may block downloads. Open its menu, choose “Open in browser”, and continue in Chrome or Safari. Your answers do not move with you, so do this before you start.',
     save_failed: 'Could not save the file. Try again or choose another location.',
     save_unsavable:
       'Could not save the file because some of your answers are too long. Shorten them and try again.',
@@ -82,15 +84,15 @@ const en = {
     pass_lead: 'Enter the passphrase for {{name}}.',
     pass_wrong: 'Wrong passphrase. Try again.',
     pass_open: 'Open',
-    conflict_title: 'This browser has newer changes',
+    conflict_title: 'This browser has other changes',
     conflict_lead:
-      '{{name}} is older than the copy of this PDS in this browser. What would you like to do?',
+      'The copy of this PDS in this browser has changes that are not in {{name}}. What would you like to do?',
     conflict_browser: 'This browser: last changed {{date}}',
     conflict_file: 'File: last changed {{date}}',
     conflict_useFile: 'Use the file',
     conflict_useFileHint: 'Replace this browser’s copy with the file.',
     conflict_keepBrowser: 'Keep this browser’s version',
-    conflict_keepBrowserHint: 'Ignore the older file. Save a new file to back up this version.',
+    conflict_keepBrowserHint: 'Ignore the file. Save a new file to back up this version.',
     conflict_copy: 'Open as a separate copy',
     conflict_copyHint: 'Keep both. The file opens as a new PDS.',
     error_title: 'Could not open this file',
@@ -106,12 +108,29 @@ const en = {
     error_cancelled: 'Opening was cancelled.',
     error_unsavable: 'Some of your answers are too long to save. Shorten them and try again.',
     'error_save-failed': 'Could not save the file. Try again or choose another location.',
+    'error_storage-failed':
+      'This browser could not store the document. Its storage may be full or blocked. Close private browsing or free some space, then open the file again.',
     error_refresh: 'Refresh page',
     nudge_title: 'Keep a copy of your PDS',
     nudge_body:
       'Your work is saved in this browser only. Save a .govtrabaho file to continue on another device or keep a backup.',
     nudge_action: 'Save to file',
     nudge_dismiss: 'Dismiss',
+  },
+  storage: {
+    title: 'Your documents could not be read',
+    body: 'This browser is blocking storage or has a problem with it. Nothing was deleted. Leave private browsing or allow site data for this page, then try again.',
+    retry: 'Try again',
+  },
+  tabs: {
+    changed_title: 'This document was also changed in another tab',
+    changed_body:
+      'To protect both versions, your latest changes here are not saved yet. Choose what to do with them.',
+    deleted_title: 'This document was removed in another tab',
+    deleted_body:
+      'It is no longer stored in this browser. You can still keep what is on this page.',
+    keep: 'Keep mine as a separate document',
+    load: 'Use the other tab’s version',
   },
   status: {
     savedBrowser: 'Saved in this browser',
@@ -193,6 +212,11 @@ const en = {
     allDocuments: 'All documents',
     makeCopy: 'Make a copy',
     copyOf: '{{name}} (copy)',
+    erase: 'Finish and erase from this computer',
+    eraseConfirm:
+      'Remove this document, with its photo and signature, from this browser? Files you downloaded stay in the Downloads folder. On a shared computer, delete them there too.',
+    eraseConfirmUnsaved:
+      'Your latest changes are not in a .govtrabaho file. If you continue, they are lost. Remove this document, with its photo and signature, from this browser?',
     notFoundTitle: 'Document not found',
     notFoundBody:
       'This document is not in this browser. It may have been removed, or it was made in another browser. Open its .govtrabaho file to continue.',
@@ -214,6 +238,12 @@ const en = {
     emptyBody:
       'Start a blank PDS above, or open a .govtrabaho file. Documents are kept in this browser only.',
     noResults: 'No documents match your search',
+    unreadableTitle: 'Some documents could not be opened',
+    unreadableBody:
+      'They may have been made by a newer version of GovTrabaho. Refresh the page first. If they still do not open, download their data before you remove them.',
+    unreadableItem: 'Document last changed {{date}}',
+    unreadableDownload: 'Download its data',
+    unreadableRemoveConfirm: 'Remove this document from this browser? This cannot be undone.',
     storageNote:
       'Documents are kept in this browser only. Save a .govtrabaho file to keep a copy or continue on another device.',
     actionsFor: 'More actions for {{name}}',
@@ -523,6 +553,11 @@ const en = {
     independentBody:
       'GovTrabaho is not affiliated with or endorsed by the Civil Service Commission or any government agency. The official forms are published by the CSC.',
     officialLink: 'Official CSC forms',
+  },
+  crash: {
+    title: 'This page could not be shown',
+    body: 'GovTrabaho may have been updated, or the connection was lost. Your documents are still in this browser. Reload the page to continue.',
+    reload: 'Reload the page',
   },
   notFound: {
     title: 'Page not found',
