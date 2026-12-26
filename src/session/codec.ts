@@ -8,6 +8,7 @@ import {
   FILE_MIME,
   FORMAT_ID,
   FORMAT_VERSION,
+  KIND_PDS,
   MAX_ASSET_BYTES,
   MAX_ASSET_PIXELS,
   MAX_FILE_BYTES,
@@ -70,6 +71,7 @@ export async function encodeFile(
   const plain: PlainFile = {
     format: FORMAT_ID,
     formatVersion: FORMAT_VERSION,
+    kind: KIND_PDS,
     schemaVersion: PROFILE_SCHEMA_VERSION,
     app: { version: __APP_VERSION__, url: LINKS.app },
     savedAt: (options.now ?? new Date()).toISOString(),
@@ -141,6 +143,8 @@ export async function decodeFile(
   const plain = plainFileSchema.safeParse(plainJson);
   if (!plain.success) throw new FileError('invalid', plain.error.issues[0]?.message);
   const { schemaVersion, profile: rawProfile, assets, checksum, savedAt } = plain.data;
+  // A document of a tool this version does not have.
+  if (plain.data.kind !== KIND_PDS) throw new FileError('newer-version');
   if (schemaVersion > PROFILE_SCHEMA_VERSION) throw new FileError('newer-version');
 
   if ((await sha256Checksum({ profile: rawProfile, assets })) !== checksum) {

@@ -9,6 +9,7 @@ export const FILE_EXTENSION = '.govtrabaho';
 export const FILE_MIME = 'application/vnd.govtrabaho+json';
 export const FORMAT_ID = 'govtrabaho';
 export const FORMAT_VERSION = 1;
+export const KIND_PDS = 'pds';
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_ASSET_BYTES = 5 * 1024 * 1024;
@@ -50,6 +51,8 @@ export const plainFileSchema = z.object({
   format: z.literal(FORMAT_ID),
   formatVersion: z.literal(FORMAT_VERSION),
   encrypted: z.literal(false).optional(),
+  /** The tool the document belongs to. Files from before this field are PDS documents. */
+  kind: z.string().max(40).default(KIND_PDS),
   schemaVersion: z.number().int().positive(),
   app: z.object({ version: z.string().max(40), url: z.string().max(200) }),
   savedAt: z.iso.datetime(),

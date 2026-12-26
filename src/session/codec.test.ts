@@ -408,4 +408,14 @@ describe('profile migrations', () => {
     });
     await expectCode(decodeFile(slow, noPassphrase), 'corrupt');
   });
+
+  it('names the kind of document, opens files without one, and refuses kinds it does not know', async () => {
+    const profile = sample();
+    const blob = await encodeFile(profile);
+    expect(JSON.parse(await blob.text()).kind).toBe('pds');
+    const older = await tamper(blob, (j) => void delete j.kind);
+    expect((await decodeFile(older, noPassphrase)).profile).toEqual(profile);
+    const other = await tamper(blob, (j) => void (j.kind = 'cover-letter'));
+    await expectCode(decodeFile(other, noPassphrase), 'newer-version');
+  });
 });
