@@ -158,3 +158,15 @@ test('privacy page explains data handling', async ({ page }) => {
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 });
+
+test('the browser tab names the page, never the applicant', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle('GovTrabaho: Apply for government jobs with less hassle');
+  await page.goto('/help');
+  await expect(page).toHaveTitle('Help · GovTrabaho');
+  await startBlankPds(page);
+  await page.getByLabel('Surname').fill('Dela Cruz');
+  await expect(page).toHaveTitle('Personal information · GovTrabaho');
+  await page.getByRole('button', { name: 'Save & continue' }).click();
+  await expect(page).toHaveTitle('Family background · GovTrabaho');
+});
