@@ -22,7 +22,7 @@ const SiteNavMenu = lazy(
 export function SiteHeader() {
   const { t } = useTranslation();
   return (
-    <header className="border-line bg-surface sticky top-0 z-30 border-b">
+    <header className="border-line bg-surface sticky top-0 z-30 border-b shadow-sm">
       <div className="container-page flex h-14 items-center gap-2 sm:h-16 sm:gap-3">
         <SectionLink className="flex shrink-0 items-center gap-2 rounded-lg pr-1">
           <LogoMark className="size-8 sm:size-9" />

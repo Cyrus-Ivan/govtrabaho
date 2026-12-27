@@ -104,7 +104,11 @@ export function LandingPage() {
             </div>
             <Link
               to="/pds"
-              className={buttonClasses('primary', 'md', 'shrink-0 self-start sm:self-auto')}
+              className={buttonClasses(
+                'primary',
+                'md',
+                `${lift} shadow-raised shrink-0 self-start sm:self-auto`,
+              )}
             >
               {t('landing.openBuilder')}
               <ArrowRight className="size-4" aria-hidden />
@@ -114,9 +118,11 @@ export function LandingPage() {
             {FEATURES.map(({ icon: Icon, key }) => (
               <li
                 key={key}
-                className="border-line bg-surface rounded-xl border p-3 shadow-xs sm:p-4"
+                className={`${lift} border-line/60 bg-surface shadow-raised rounded-xl border p-3 sm:p-4`}
               >
-                <Icon className="text-brand-text mb-1.5 size-5 sm:mb-2 sm:size-6" aria-hidden />
+                <span className="bg-brand-weak text-brand-text mb-2 grid size-9 place-items-center rounded-lg sm:mb-3 sm:size-11">
+                  <Icon className="size-5 sm:size-6" aria-hidden />
+                </span>
                 <h3 className="mb-1 font-semibold">{t(`landing.${key}`)}</h3>
                 <p className="text-support text-sm">{t(`landing.${key}Body`)}</p>
               </li>
@@ -128,7 +134,7 @@ export function LandingPage() {
       <section
         id="how"
         aria-labelledby="how-title"
-        className={`${section} bg-surface border-line border-y`}
+        className={`${section} bg-surface section-inset`}
       >
         <div className={inner}>
           <p className="text-brand-text mb-1 text-sm font-semibold">{t('landing.featuresTitle')}</p>
@@ -137,9 +143,12 @@ export function LandingPage() {
           </h2>
           <ol className="grid gap-8 md:grid-cols-3">
             {(['how1', 'how2', 'how3'] as const).map((key, i) => (
-              <li key={key} className="flex gap-4">
+              <li
+                key={key}
+                className="md:before:bg-line-strong relative flex gap-4 md:flex-col md:before:absolute md:before:top-5 md:before:-right-4 md:before:left-14 md:before:h-px md:last:before:hidden"
+              >
                 <span
-                  className="bg-brand grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold text-white"
+                  className="bg-brand shadow-raised grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold text-white"
                   aria-hidden
                 >
                   {i + 1}
@@ -160,7 +169,7 @@ export function LandingPage() {
             {t('landing.helpTitle')}
           </h2>
           <p className="text-support mb-6 sm:text-lg">{t('landing.helpLead')}</p>
-          <div className={`${faqList} mb-6`}>
+          <div className={`${faqList} shadow-raised mb-6`}>
             {FAQ.map((key) => (
               <FaqItem
                 key={key}
@@ -178,10 +187,12 @@ export function LandingPage() {
       <section
         id="privacy"
         aria-labelledby="privacy-title"
-        className={`${section} bg-surface border-line border-y`}
+        className={`${section} bg-surface section-inset`}
       >
         <div className={`${inner} max-w-3xl`}>
-          <ShieldCheck className="text-brand-text mb-4 size-12" aria-hidden />
+          <span className="bg-brand shadow-raised mb-5 grid size-16 place-items-center rounded-2xl text-white">
+            <ShieldCheck className="size-9" aria-hidden />
+          </span>
           <h2 id="privacy-title" className="mb-3 text-2xl font-bold sm:text-3xl">
             {t('landing.privacyTitle')}
           </h2>
