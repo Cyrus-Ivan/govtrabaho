@@ -124,6 +124,32 @@ test('settings in the site header; the notice strip only on the landing page', a
   await expect(notice).toHaveCount(0);
 });
 
+test('a menu tapped before the app has started opens when it is ready', async ({ page }) => {
+  for (const [path, menu, item] of [
+    ['/', 'settings', 'English'],
+    ['/fil/help', 'settings', 'English'],
+    ...(isNarrow(page) ? [['/fil/about', 'site', 'Privacy']] : []),
+  ]) {
+    // Hold the app back until the tap.
+    let start = () => {};
+    const tapped = new Promise<void>((resolve) => (start = resolve));
+    await page.route('**/assets/index-*.js', async (route) => {
+      await tapped;
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect(page.getByRole('banner').getByRole('button')).toHaveCount(0);
+    await page.locator(`[data-menu=${menu}]`).click();
+    start();
+    await expect(page.getByRole('menu').getByText(item, { exact: true })).toBeVisible();
+    await page.unroute('**/assets/index-*.js');
+  }
+
+  // Only that once: a menu closed by the visitor stays closed.
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
 test.describe('on a device in dark mode', () => {
   test.use({ colorScheme: 'dark' });
 
