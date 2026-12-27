@@ -26,7 +26,7 @@ export function SiteHeader() {
       <div className="container-page flex h-14 items-center gap-2 sm:h-16 sm:gap-3">
         <SectionLink className="flex shrink-0 items-center gap-2 rounded-lg pr-1">
           <LogoMark className="size-8 sm:size-9" />
-          <span className="text-kapwa-brand-900 text-base font-bold tracking-tight dark:text-white">
+          <span className="text-brand-text text-base font-bold tracking-tight dark:text-white">
             {t('app.name')}
           </span>
         </SectionLink>
