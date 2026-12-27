@@ -34,6 +34,7 @@ src/
 tools/
   prerender/      last build step: ready-made pages, sitemap and robots.txt for search engines
   licenses/       third-party license list
+  logo/           the logo as SVG files: golden sun or one colour, for light and dark backgrounds
   share/          source of the image for shared links
 tests/e2e/        Playwright tests (device matrix in playwright.config.ts)
 ```
