@@ -7,12 +7,12 @@ import { appBarIconButton, siteNavLink } from './appBarStyles';
 import { SectionLink } from './SectionLink';
 import { SITE_SECTIONS } from './siteSections';
 
-const SettingsIconMenu = lazy(
-  unlessLeaving(() => import('./AppBarMenus').then((m) => ({ default: m.SettingsIconMenu }))),
+/** Ready-made pages keep the plain icons: a real button there would do nothing until the app starts. */
+const loadMenus = unlessLeaving(() =>
+  import.meta.env.SSR ? new Promise<never>(() => {}) : import('./AppBarMenus'),
 );
-const SiteNavMenu = lazy(
-  unlessLeaving(() => import('./AppBarMenus').then((m) => ({ default: m.SiteNavMenu }))),
-);
+const SettingsIconMenu = lazy(() => loadMenus().then((m) => ({ default: m.SettingsIconMenu })));
+const SiteNavMenu = lazy(() => loadMenus().then((m) => ({ default: m.SiteNavMenu })));
 
 /**
  * Header of the public site (landing, help, privacy, about): the logo and name (top of the landing
@@ -40,16 +40,18 @@ export function SiteHeader() {
         </nav>
 
         <div className="-mr-2.5 ml-auto flex items-center lg:ml-0">
-          <Suspense
-            fallback={
-              <span className={appBarIconButton} aria-hidden>
-                <Settings2 className="size-5" />
-              </span>
-            }
-          >
-            <SettingsIconMenu />
-          </Suspense>
-          <div className="lg:hidden">
+          <div data-menu="settings">
+            <Suspense
+              fallback={
+                <span className={appBarIconButton} aria-hidden>
+                  <Settings2 className="size-5" />
+                </span>
+              }
+            >
+              <SettingsIconMenu />
+            </Suspense>
+          </div>
+          <div data-menu="site" className="lg:hidden">
             <Suspense
               fallback={
                 <span className={appBarIconButton} aria-hidden>
