@@ -15,7 +15,7 @@ describe('preferences (localStorage)', () => {
     const p = loadPrefs();
     expect(p.language).toBe('fil');
     expect(p.paper.size).toEqual({ preset: 'a4' });
-    expect(p.theme).toBe('system');
+    expect(p.docsView).toBe('grid');
   });
 
   it('ignores corrupt data', () => {
@@ -32,9 +32,14 @@ describe('preferences (localStorage)', () => {
     expect(loadPrefs()).toEqual(DEFAULT_PREFS);
   });
 
+  it('ignores the theme saved by older versions, and keeps the rest', () => {
+    localStorage.setItem('govtrabaho:prefs:v1', JSON.stringify({ theme: 'dark', language: 'fil' }));
+    expect(loadPrefs()).toEqual({ ...DEFAULT_PREFS, language: 'fil' });
+  });
+
   it('clears', () => {
-    updatePrefs({ theme: 'dark' });
+    updatePrefs({ language: 'fil' });
     clearPrefs();
-    expect(loadPrefs().theme).toBe('system');
+    expect(loadPrefs().language).toBe('en');
   });
 });

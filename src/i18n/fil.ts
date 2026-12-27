@@ -147,10 +147,6 @@ const fil: Messages = {
   settings: {
     menu: 'Settings',
     language: 'Wika',
-    theme: 'Tema',
-    themeSystem: 'Sistema',
-    themeLight: 'Maliwanag',
-    themeDark: 'Madilim',
     formVersion: 'Bersyon ng form',
   },
   version: {
@@ -423,7 +419,7 @@ const fil: Messages = {
       'Lahat ng tina-type mo, kasama ang litrato at pirma, ay nakaimbak lamang sa browser na ito (IndexedDB) at sa mga file na pinili mong i-save. Walang account at walang database. Walang ipinapadala sa anumang server.',
     prefsTitle: 'Mga kagustuhan',
     prefsBody:
-      'Tinatandaan ang iyong wika, tema at laki ng papel sa local storage ng browser na ito. Hindi kami gumagamit ng cookies.',
+      'Tinatandaan ang iyong wika at laki ng papel sa local storage ng browser na ito. Hindi kami gumagamit ng cookies.',
     analyticsTitle: 'Bilang ng bisita',
     analyticsBody:
       'Gumagamit kami ng Cloudflare Web Analytics, na walang cookies at hindi ka kinikilala, para bilangin ang mga pagbisita at page view. Hindi nito nakikita ang tina-type mo. Kung nagpapadala ang browser mo ng Do Not Track o Global Privacy Control, hindi ito nilo-load.',

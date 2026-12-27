@@ -22,7 +22,7 @@ The **PDS & WES Builder** works from start to finish: every section of the PDS, 
 
 | Feature                                                            | Status  |
 | ------------------------------------------------------------------ | ------- |
-| Responsive app shell (phone → desktop), EN/FIL, light/dark         | ✅      |
+| Responsive app shell (phone → desktop), EN/FIL                     | ✅      |
 | Wizard navigation, version switch (2026/2025/2017)                 | ✅      |
 | Autosave in this browser (IndexedDB)                               | ✅      |
 | `.govtrabaho` save files (open/save anywhere, optional passphrase) | ✅      |
@@ -50,7 +50,7 @@ If this browser has newer changes than the file you open, GovTrabaho asks whethe
 ## Privacy
 
 - Everything you type stays in your browser (IndexedDB) and in files you choose to save. Nothing is sent to a server.
-- No cookies. Preferences (language, theme, paper size) live in `localStorage`.
+- No cookies. Preferences (language, paper size) live in `localStorage`.
 - Visit counts only, through cookieless [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/). It is disabled when your browser sends Do Not Track or Global Privacy Control.
 
 ## Tech stack

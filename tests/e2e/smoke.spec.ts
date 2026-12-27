@@ -132,8 +132,8 @@ test('the header: logo and document name, then file status, Export and the menu'
   await expect(page.getByRole('menuitem', { name: 'Back up to a file…' })).toBeVisible();
   await page.getByRole('menuitemradio', { name: 'Settings', exact: true }).click();
   await expect(page.getByRole('menuitem', { name: 'Back up to a file…' })).toHaveCount(0);
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
-  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeChecked();
+  await page.getByRole('menuitemradio', { name: 'English' }).click();
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 });

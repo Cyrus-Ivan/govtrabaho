@@ -16,7 +16,7 @@ const SiteNavMenu = lazy(
 
 /**
  * Header of the public site (landing, help, privacy, about): the logo and name (top of the landing
- * page), links that scroll to the landing page's sections, and settings (language and theme).
+ * page), links that scroll to the landing page's sections, and settings (language).
  * Below 1024px the section links collapse into one menu.
  */
 export function SiteHeader() {
@@ -26,7 +26,7 @@ export function SiteHeader() {
       <div className="container-page flex h-14 items-center gap-2 sm:h-16 sm:gap-3">
         <SectionLink className="flex shrink-0 items-center gap-2 rounded-lg pr-1">
           <LogoMark className="size-8 sm:size-9" />
-          <span className="text-brand-text text-base font-bold tracking-tight dark:text-white">
+          <span className="text-brand-text text-base font-bold tracking-tight">
             {t('app.name')}
           </span>
         </SectionLink>
