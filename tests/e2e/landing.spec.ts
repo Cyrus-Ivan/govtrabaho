@@ -48,6 +48,25 @@ test('the first section fills the screen, and header links scroll to their secti
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
+test('the hero shows its artwork on wide screens only, and phones do not download it', async ({
+  page,
+}) => {
+  const images: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().endsWith('.webp')) images.push(r.url());
+  });
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const form = page.locator('#home picture').first();
+  if (isNarrow(page)) {
+    await expect(form).toBeHidden();
+    expect(images).toEqual([]);
+  } else {
+    await expect(form).toBeVisible();
+    expect(new Set(images).size).toBe(2);
+  }
+  await expectNoHorizontalScroll(page);
+});
+
 test('the page stops where the reader scrolls to', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Phones have no mouse wheel');
   await page.goto('/');

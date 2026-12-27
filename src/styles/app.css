@@ -157,6 +157,47 @@ html.landing-page {
   scroll-margin-top: calc(var(--header-h) + var(--strip-h));
 }
 
+/*
+ * The hero's background: the brand blue, lit behind the artwork and darker towards the bottom, with the
+ * ruled lines of a form that fade out before they reach the text.
+ */
+@utility hero-backdrop {
+  --light: transparent;
+  --rule: rgb(255 255 255 / 0.05);
+  background-image:
+    linear-gradient(to top, rgb(6 35 101 / 0.4), transparent 35%),
+    radial-gradient(38rem 36rem at 84% 25%, var(--light), transparent),
+    linear-gradient(110deg, var(--color-kapwa-brand-800), var(--color-kapwa-brand-600) 70%);
+  @media (width >= 64rem) {
+    --light: rgb(255 255 255 / 0.22);
+    --rule: rgb(255 255 255 / 0.16);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size:
+      100% 2.5rem,
+      10rem 100%;
+    mask-image: linear-gradient(100deg, transparent 50%, black 90%);
+  }
+}
+
+@utility hero-art-in {
+  animation: hero-art-in 0.7s ease-out both;
+}
+
+@keyframes hero-art-in {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
 /* Printing the PDS (PrintPages): only the form pages, one per sheet, at the chosen paper size. */
 #print-root {
   display: none;

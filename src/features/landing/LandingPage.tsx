@@ -7,6 +7,7 @@ import { buttonClasses } from '@/components/ui/buttonStyles';
 import { FaqItem, faqList } from '@/features/pages/FaqItem';
 import { profileDisplayName } from '@/model/profile';
 import { useSession } from '@/stores/session';
+import { HeroArt } from './HeroArt';
 
 /** The few that matter most, so the section fits on one screen. */
 const FEATURES = [
@@ -23,6 +24,8 @@ const section = 'screen-section flex flex-col justify-center';
 const inner = 'container-page py-6 sm:py-10';
 /** Compact on phones so both hero buttons fit on one row. */
 const heroButton = 'px-3 text-sm sm:min-h-12 sm:px-6 sm:text-lg';
+/** Rises a little under the pointer. */
+const lift = 'transition duration-200 hover:-translate-y-0.5';
 const link = 'text-link font-medium underline underline-offset-4';
 
 /**
@@ -45,23 +48,24 @@ export function LandingPage() {
       <section
         id="home"
         aria-labelledby="home-title"
-        className="screen-section-first from-kapwa-brand-900 to-kapwa-brand-700 flex flex-col justify-center bg-gradient-to-b text-white"
+        className="screen-section-first bg-brand hero-backdrop relative isolate flex flex-col justify-center overflow-clip text-white"
       >
-        <div className={`${inner} grid grid-cols-[minmax(0,1fr)] gap-5`}>
+        <HeroArt />
+        <div className={`${inner} relative grid grid-cols-[minmax(0,1fr)] gap-5`}>
           <h1
             id="home-title"
-            className="max-w-3xl text-[clamp(1.875rem,5vw,3.5rem)] leading-tight font-bold tracking-tight"
+            className="max-w-3xl text-[clamp(1.875rem,5vw,3.5rem)] leading-tight font-bold tracking-tight lg:max-xl:max-w-lg"
           >
             {t('landing.title')}
           </h1>
-          <p className="max-w-2xl text-white/85 sm:text-lg">{t('landing.lead')}</p>
-          <div className="flex items-center gap-2 pt-2 sm:gap-3">
+          <p className="max-w-2xl sm:text-lg lg:max-xl:max-w-lg">{t('landing.lead')}</p>
+          <div className="flex max-w-2xl items-center gap-2 pt-2 sm:gap-3 lg:max-xl:max-w-lg">
             <Link
               to="/pds"
               className={buttonClasses(
                 'primary',
                 'md',
-                `${heroButton} !text-kapwa-brand-900 hover:!bg-kapwa-brand-50 shrink-0 bg-white`,
+                `${heroButton} ${lift} !text-brand-text hover:!bg-kapwa-brand-50 shadow-raised shrink-0 bg-white`,
               )}
             >
               {t('landing.openBuilder')}
@@ -85,7 +89,7 @@ export function LandingPage() {
               </Link>
             )}
           </div>
-          <p className="text-sm text-white/85">{t('strip.disclaimer')}</p>
+          <p className="text-sm">{t('strip.disclaimer')}</p>
         </div>
       </section>
 
