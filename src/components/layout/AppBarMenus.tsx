@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Menu as MenuIcon, Settings2 } from 'lucide-react';
 import { MenuContent, MenuLinkItem, MenuRoot, MenuTrigger } from '@/components/ui/Menu';
 import { VersionItems } from '@/features/wizard/VersionMenu';
+import { useHeaderMenu } from '@/lib/earlyTap';
 import { FileMenuItems } from './FileMenuItems';
 import { SettingsItems } from './SettingsItems';
 import { appBarIconButton } from './appBarStyles';
@@ -65,8 +66,9 @@ export function EditorMenu() {
 /** Site and documents pages: a gear button with the language. */
 export function SettingsIconMenu() {
   const { t } = useTranslation();
+  const menu = useHeaderMenu('settings');
   return (
-    <MenuRoot>
+    <MenuRoot {...menu}>
       <MenuTrigger className={appBarIconButton} aria-label={t('settings.menu')}>
         <Settings2 className="size-5" aria-hidden />
       </MenuTrigger>
@@ -80,8 +82,9 @@ export function SettingsIconMenu() {
 /** Site pages on phones and tablets: the landing page sections. */
 export function SiteNavMenu() {
   const { t } = useTranslation();
+  const menu = useHeaderMenu('site');
   return (
-    <MenuRoot>
+    <MenuRoot {...menu}>
       <MenuTrigger className={appBarIconButton} aria-label={t('nav.menu')}>
         <MenuIcon className="size-5" aria-hidden />
       </MenuTrigger>
