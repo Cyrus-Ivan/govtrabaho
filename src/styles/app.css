@@ -44,6 +44,14 @@
   --color-line-strong: var(--color-kapwa-border-strong);
   --color-line-brand: var(--color-kapwa-border-brand);
   --color-line-focus: var(--color-kapwa-border-focus);
+
+  /* Height above the page, lit from above: raised (cards, buttons) and floating (the hero's paper). */
+  --shadow-raised:
+    0 1px 2px rgb(6 35 101 / 0.08), 0 4px 8px -2px rgb(6 35 101 / 0.08),
+    0 14px 28px -10px rgb(6 35 101 / 0.16);
+  --shadow-floating:
+    0 2px 4px rgb(6 35 101 / 0.16), 0 12px 24px -6px rgb(6 35 101 / 0.3),
+    0 36px 64px -16px rgb(6 35 101 / 0.5);
 }
 
 /*
