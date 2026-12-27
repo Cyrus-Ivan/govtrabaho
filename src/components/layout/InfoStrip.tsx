@@ -3,7 +3,7 @@ import { ShieldCheck } from 'lucide-react';
 
 /**
  * Notice under the site header on the landing page. Its background (the hover surface) is a step
- * darker than the header in light mode and a step lighter in dark mode, so it reads as separate
+ * darker than the header so it reads as separate
  * from both the header and the first section.
  */
 export function InfoStrip() {

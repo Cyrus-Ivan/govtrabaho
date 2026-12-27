@@ -32,7 +32,6 @@ test('a Filipino address shows Filipino, keeps it, and leaves for English', asyn
 
   await page.goto('/fil/help');
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('menuitem', { name: 'Wika' }).click();
   await page.getByRole('menuitemradio', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/help$/);
   await expect(page).not.toHaveURL(/\/fil\//);
@@ -42,14 +41,12 @@ test('a Filipino address shows Filipino, keeps it, and leaves for English', asyn
 test('nothing wrong shows before the app has started', async ({ page }) => {
   // A returning visitor, before anything is in the browser's cache.
   await page.addInitScript(() =>
-    localStorage.setItem('govtrabaho:prefs:v1', JSON.stringify({ theme: 'dark', language: 'fil' })),
+    localStorage.setItem('govtrabaho:prefs:v1', JSON.stringify({ language: 'fil' })),
   );
   // Hold the app back, to see what the visitor sees in the meantime.
   await page.route('**/assets/index-*.js', (route) => route.abort());
   await page.goto('/help');
-  await expect(page.locator('html')).toHaveClass(/dark/);
   await expect(page.locator('#root')).toBeHidden();
   await page.goto('/pds/d/some-document/personal');
-  await expect(page.locator('html')).toHaveClass(/dark/);
   await expect(page.getByRole('heading', { level: 1 })).toBeHidden();
 });

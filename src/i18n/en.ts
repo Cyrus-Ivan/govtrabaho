@@ -134,10 +134,6 @@ const en = {
   settings: {
     menu: 'Settings',
     language: 'Language',
-    theme: 'Theme',
-    themeSystem: 'System',
-    themeLight: 'Light',
-    themeDark: 'Dark',
     formVersion: 'Form version',
   },
   version: {
@@ -405,7 +401,7 @@ const en = {
       'Everything you type, including your photo and signature, is stored only in this browser (IndexedDB) and in files you choose to save. There is no account and no database. Nothing you enter is sent to any server.',
     prefsTitle: 'Preferences',
     prefsBody:
-      'Your language, theme and paper size are remembered in this browser’s local storage. We do not use cookies.',
+      'Your language and paper size are remembered in this browser’s local storage. We do not use cookies.',
     analyticsTitle: 'Visitor counts',
     analyticsBody:
       'We use Cloudflare Web Analytics, which does not use cookies or identify you, to count visits and page views. It never sees what you type. If your browser sends Do Not Track or Global Privacy Control, analytics are not loaded.',

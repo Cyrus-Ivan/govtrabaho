@@ -27,13 +27,14 @@ src/
   features/       landing, wizard, pages
   forms/          form version metadata (one entry per CSC version)
   i18n/           English and Filipino strings (fil.ts must match en.ts)
-  lib/            storage (IndexedDB, localStorage), theme, analytics
+  lib/            storage (IndexedDB, localStorage), analytics
   model/          profile model, Zod schemas, paper sizes
   session/        .govtrabaho save files: format, codec, encryption, migrations, browser file access
   stores/         Zustand stores (session autosave, preferences)
 tools/
   prerender/      last build step: ready-made pages, sitemap and robots.txt for search engines
   licenses/       third-party license list
+  logo/           the logo as SVG files: golden sun or one colour, for light and dark backgrounds
   share/          source of the image for shared links
 tests/e2e/        Playwright tests (device matrix in playwright.config.ts)
 ```
@@ -41,7 +42,7 @@ tests/e2e/        Playwright tests (device matrix in playwright.config.ts)
 ### Conventions
 
 - TypeScript strict. No `any`.
-- Style with the semantic Tailwind utilities in `src/styles/app.css` (`bg-surface`, `text-support`, `border-line`…), not raw hex colours. They map to Kapwa tokens and handle dark mode.
+- Style with the semantic Tailwind utilities in `src/styles/app.css` (`bg-surface`, `text-support`, `border-line`…), not raw hex colours. They map to Kapwa tokens.
 - Every user-facing string goes in `src/i18n/en.ts` **and** `src/i18n/fil.ts`. The form sections' text
   is in `src/i18n/en/`, which only the editor downloads: public pages cannot use it.
 - A new public page needs a route and a `/fil` route in `src/app/router.tsx`, and an entry in

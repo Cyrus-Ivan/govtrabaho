@@ -7,6 +7,7 @@ import { buttonClasses } from '@/components/ui/buttonStyles';
 import { FaqItem, faqList } from '@/features/pages/FaqItem';
 import { profileDisplayName } from '@/model/profile';
 import { useSession } from '@/stores/session';
+import { HeroArt } from './HeroArt';
 
 /** The few that matter most, so the section fits on one screen. */
 const FEATURES = [
@@ -23,6 +24,8 @@ const section = 'screen-section flex flex-col justify-center';
 const inner = 'container-page py-6 sm:py-10';
 /** Compact on phones so both hero buttons fit on one row. */
 const heroButton = 'px-3 text-sm sm:min-h-12 sm:px-6 sm:text-lg';
+/** Rises a little under the pointer. */
+const lift = 'transition duration-200 hover:-translate-y-0.5';
 const link = 'text-link font-medium underline underline-offset-4';
 
 /**
@@ -45,23 +48,24 @@ export function LandingPage() {
       <section
         id="home"
         aria-labelledby="home-title"
-        className="screen-section-first from-kapwa-brand-900 to-kapwa-brand-700 dark:from-kapwa-brand-950 dark:to-kapwa-gray-950 flex flex-col justify-center bg-gradient-to-b text-white"
+        className="screen-section-first bg-brand hero-backdrop relative isolate flex flex-col justify-center overflow-clip text-white"
       >
-        <div className={`${inner} grid grid-cols-[minmax(0,1fr)] gap-5`}>
+        <HeroArt />
+        <div className={`${inner} relative grid grid-cols-[minmax(0,1fr)] gap-5`}>
           <h1
             id="home-title"
-            className="max-w-3xl text-[clamp(1.875rem,5vw,3.5rem)] leading-tight font-bold tracking-tight"
+            className="max-w-3xl text-[clamp(1.875rem,5vw,3.5rem)] leading-tight font-bold tracking-tight lg:max-xl:max-w-lg"
           >
             {t('landing.title')}
           </h1>
-          <p className="max-w-2xl text-white/85 sm:text-lg">{t('landing.lead')}</p>
-          <div className="flex items-center gap-2 pt-2 sm:gap-3">
+          <p className="max-w-2xl sm:text-lg lg:max-xl:max-w-lg">{t('landing.lead')}</p>
+          <div className="flex max-w-2xl items-center gap-2 pt-2 sm:gap-3 lg:max-xl:max-w-lg">
             <Link
               to="/pds"
               className={buttonClasses(
                 'primary',
                 'md',
-                `${heroButton} !text-kapwa-brand-900 hover:!bg-kapwa-brand-50 shrink-0 bg-white`,
+                `${heroButton} ${lift} !text-brand-text hover:!bg-kapwa-brand-50 shadow-raised shrink-0 bg-white`,
               )}
             >
               {t('landing.openBuilder')}
@@ -85,7 +89,7 @@ export function LandingPage() {
               </Link>
             )}
           </div>
-          <p className="text-sm text-white/85">{t('strip.disclaimer')}</p>
+          <p className="text-sm">{t('strip.disclaimer')}</p>
         </div>
       </section>
 
@@ -100,7 +104,11 @@ export function LandingPage() {
             </div>
             <Link
               to="/pds"
-              className={buttonClasses('primary', 'md', 'shrink-0 self-start sm:self-auto')}
+              className={buttonClasses(
+                'primary',
+                'md',
+                `${lift} shadow-raised shrink-0 self-start sm:self-auto`,
+              )}
             >
               {t('landing.openBuilder')}
               <ArrowRight className="size-4" aria-hidden />
@@ -110,9 +118,11 @@ export function LandingPage() {
             {FEATURES.map(({ icon: Icon, key }) => (
               <li
                 key={key}
-                className="border-line bg-surface rounded-xl border p-3 shadow-xs sm:p-4"
+                className={`${lift} border-line/60 bg-surface shadow-raised rounded-xl border p-3 sm:p-4`}
               >
-                <Icon className="text-brand-text mb-1.5 size-5 sm:mb-2 sm:size-6" aria-hidden />
+                <span className="bg-brand-weak text-brand-text mb-2 grid size-9 place-items-center rounded-lg sm:mb-3 sm:size-11">
+                  <Icon className="size-5 sm:size-6" aria-hidden />
+                </span>
                 <h3 className="mb-1 font-semibold">{t(`landing.${key}`)}</h3>
                 <p className="text-support text-sm">{t(`landing.${key}Body`)}</p>
               </li>
@@ -124,7 +134,7 @@ export function LandingPage() {
       <section
         id="how"
         aria-labelledby="how-title"
-        className={`${section} bg-surface border-line border-y`}
+        className={`${section} bg-surface section-inset`}
       >
         <div className={inner}>
           <p className="text-brand-text mb-1 text-sm font-semibold">{t('landing.featuresTitle')}</p>
@@ -133,9 +143,12 @@ export function LandingPage() {
           </h2>
           <ol className="grid gap-8 md:grid-cols-3">
             {(['how1', 'how2', 'how3'] as const).map((key, i) => (
-              <li key={key} className="flex gap-4">
+              <li
+                key={key}
+                className="md:before:bg-line-strong relative flex gap-4 md:flex-col md:before:absolute md:before:top-5 md:before:-right-4 md:before:left-14 md:before:h-px md:last:before:hidden"
+              >
                 <span
-                  className="bg-brand grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold text-white"
+                  className="bg-brand shadow-raised grid size-10 shrink-0 place-items-center rounded-full text-lg font-bold text-white"
                   aria-hidden
                 >
                   {i + 1}
@@ -156,7 +169,7 @@ export function LandingPage() {
             {t('landing.helpTitle')}
           </h2>
           <p className="text-support mb-6 sm:text-lg">{t('landing.helpLead')}</p>
-          <div className={`${faqList} mb-6`}>
+          <div className={`${faqList} shadow-raised mb-6`}>
             {FAQ.map((key) => (
               <FaqItem
                 key={key}
@@ -174,10 +187,12 @@ export function LandingPage() {
       <section
         id="privacy"
         aria-labelledby="privacy-title"
-        className={`${section} bg-surface border-line border-y`}
+        className={`${section} bg-surface section-inset`}
       >
         <div className={`${inner} max-w-3xl`}>
-          <ShieldCheck className="text-brand-text mb-4 size-12" aria-hidden />
+          <span className="bg-brand shadow-raised mb-5 grid size-16 place-items-center rounded-2xl text-white">
+            <ShieldCheck className="size-9" aria-hidden />
+          </span>
           <h2 id="privacy-title" className="mb-3 text-2xl font-bold sm:text-3xl">
             {t('landing.privacyTitle')}
           </h2>
