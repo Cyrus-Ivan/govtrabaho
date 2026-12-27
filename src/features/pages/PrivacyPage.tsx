@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { deleteAllData } from '@/lib/profiles';
 import { clearPrefs } from '@/lib/prefs';
 import { useSession } from '@/stores/session';
+import { BackHome } from './BackHome';
 
 export function PrivacyPage() {
   const { t } = useTranslation();
@@ -27,7 +28,8 @@ export function PrivacyPage() {
   };
 
   return (
-    <main className="container-page max-w-3xl py-10 sm:py-14">
+    <main className="container-page max-w-3xl py-8 sm:py-12">
+      <BackHome section="privacy" />
       <h1 className="mb-2 text-3xl font-bold">{t('privacy.title')}</h1>
       <p className="text-support mb-8 text-lg">{t('privacy.lead')}</p>
       <div className="grid gap-6">

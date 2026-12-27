@@ -10,7 +10,7 @@ import { useSession } from '@/stores/session';
 export const NUDGE_DELAY_MS = 3 * 60 * 1000;
 
 /**
- * Gentle reminder to keep a .govtrabaho copy (user decision: no "leave page" pop-ups).
+ * Gentle reminder to keep a .govtrabaho copy. By design there are no "leave page" pop-ups.
  * Dismissing hides it until the next file save for this PDS.
  */
 export function SaveNudgeBanner() {
@@ -42,7 +42,7 @@ export function SaveNudgeBanner() {
         <p className="text-support text-sm">{t('file.nudge_body')}</p>
       </div>
       <div className="flex gap-2">
-        <Button size="sm" onClick={() => requestSave('save')}>
+        <Button size="sm" onClick={() => requestSave()}>
           {t('file.nudge_action')}
         </Button>
         <Button

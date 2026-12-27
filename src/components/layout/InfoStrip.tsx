@@ -1,16 +1,21 @@
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck } from 'lucide-react';
 
+/**
+ * Notice under the site header on the landing page. Its background (the hover surface) is a step
+ * darker than the header in light mode and a step lighter in dark mode, so it reads as separate
+ * from both the header and the first section.
+ */
 export function InfoStrip() {
   const { t } = useTranslation();
   return (
-    <div className="bg-kapwa-brand-950 text-xs text-white/90">
-      <div className="container-page flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-0.5 py-1">
-        <p className="flex items-center gap-1.5">
+    <div className="bg-hover text-strong text-xs">
+      <div className="container-page flex h-(--strip-h) items-center justify-between gap-x-4 overflow-hidden whitespace-nowrap">
+        <p className="flex min-w-0 items-center gap-1.5">
           <ShieldCheck className="size-3.5 shrink-0" aria-hidden />
-          {t('strip.text')}
+          <span className="truncate">{t('strip.text')}</span>
         </p>
-        <p className="hidden text-white/70 sm:block">{t('strip.disclaimer')}</p>
+        <p className="text-support hidden sm:block">{t('strip.disclaimer')}</p>
       </div>
     </div>
   );

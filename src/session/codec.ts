@@ -2,12 +2,15 @@ import { PROFILE_SCHEMA_VERSION } from '@/model/constants';
 import { profileSchema, type Profile } from '@/model/schema';
 import { LINKS } from '@/lib/links';
 import { sha256Checksum } from './checksum';
-import { decryptText, encryptText } from './crypto';
+import { base64ToBytes, decryptText, encryptText } from './crypto';
+import { imageSize } from './imageSize';
 import {
   FILE_MIME,
   FORMAT_ID,
   FORMAT_VERSION,
+  KIND_PDS,
   MAX_ASSET_BYTES,
+  MAX_ASSET_PIXELS,
   MAX_FILE_BYTES,
   PBKDF2_ITERATIONS,
   encryptedFileSchema,
@@ -26,7 +29,8 @@ export type FileErrorCode =
   | 'newer-version'
   | 'wrong-passphrase'
   | 'cancelled'
-  | 'invalid';
+  | 'invalid'
+  | 'unsavable';
 
 /** A file could not be opened. `code` drives the plain-language message shown to the user. */
 export class FileError extends Error {
@@ -52,15 +56,22 @@ export interface EncodeOptions {
   now?: Date;
 }
 
-/** Build a `.govtrabaho` file. Encrypts the whole plain file when a passphrase is given. */
+/**
+ * Build a `.govtrabaho` file. Encrypts the whole plain file when a passphrase is given.
+ * Throws FileError('unsavable') if the profile would not pass validation when opened again,
+ * so a backup that cannot be reopened is never written.
+ */
 export async function encodeFile(
   profile: Profile,
   assets: Record<string, FileAsset> = {},
   options: EncodeOptions = {},
 ): Promise<Blob> {
+  const check = profileSchema.safeParse(profile);
+  if (!check.success) throw new FileError('unsavable', check.error.issues[0]?.message);
   const plain: PlainFile = {
     format: FORMAT_ID,
     formatVersion: FORMAT_VERSION,
+    kind: KIND_PDS,
     schemaVersion: PROFILE_SCHEMA_VERSION,
     app: { version: __APP_VERSION__, url: LINKS.app },
     savedAt: (options.now ?? new Date()).toISOString(),
@@ -132,6 +143,8 @@ export async function decodeFile(
   const plain = plainFileSchema.safeParse(plainJson);
   if (!plain.success) throw new FileError('invalid', plain.error.issues[0]?.message);
   const { schemaVersion, profile: rawProfile, assets, checksum, savedAt } = plain.data;
+  // A document of a tool this version does not have.
+  if (plain.data.kind !== KIND_PDS) throw new FileError('newer-version');
   if (schemaVersion > PROFILE_SCHEMA_VERSION) throw new FileError('newer-version');
 
   if ((await sha256Checksum({ profile: rawProfile, assets })) !== checksum) {
@@ -141,6 +154,9 @@ export async function decodeFile(
   for (const asset of Object.values(assets)) {
     if (estimateBase64Bytes(asset.data) > MAX_ASSET_BYTES)
       throw new FileError('too-large', 'asset');
+    const size = imageSize(base64ToBytes(asset.data.slice(asset.data.indexOf(',') + 1)));
+    if (size && size.width * size.height > MAX_ASSET_PIXELS)
+      throw new FileError('invalid', 'asset dimensions');
   }
 
   let migrated: unknown;

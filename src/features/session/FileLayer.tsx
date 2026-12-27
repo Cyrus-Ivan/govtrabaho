@@ -1,10 +1,10 @@
+import { unlessLeaving } from '@/lib/leaving';
 import { lazy, Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileUp, Loader2 } from 'lucide-react';
 import { requestOpen, requestOpenFile, requestSave, useFileUi } from '@/stores/fileUi';
-import { useSession } from '@/stores/session';
 
-const FileDialogs = lazy(() => import('./FileDialogs'));
+const FileDialogs = lazy(unlessLeaving(() => import('./FileDialogs')));
 
 function hasFiles(e: DragEvent): boolean {
   return Array.from(e.dataTransfer?.types ?? []).includes('Files');
@@ -26,7 +26,8 @@ export function FileLayer() {
       const key = e.key.toLowerCase();
       if (key === 's') {
         e.preventDefault();
-        if (useSession.getState().profile) requestSave(e.shiftKey ? 'saveAs' : 'save');
+        // Ctrl/⌘+S and Ctrl/⌘+Shift+S both save a new file.
+        requestSave();
       } else if (key === 'o' && !e.shiftKey) {
         e.preventDefault();
         requestOpen();

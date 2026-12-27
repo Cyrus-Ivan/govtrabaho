@@ -1,6 +1,6 @@
 name: CI (staging)
 
-# Quick tier: runs on pull requests into `staging` (see BRANCHING.md).
+# Quick tier: runs on pull requests into `staging` (see CONTRIBUTING.md).
 # Feature-branch pushes do not run CI; run `npm run verify` locally instead.
 
 on:

@@ -1,12 +1,14 @@
 import { cn } from '@/lib/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant =
+  'primary' | 'secondary' | 'outline' | 'transparent' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-white hover:bg-brand-hover active:bg-brand-active',
   secondary: 'bg-brand-weak text-brand-text hover:bg-surface-brand',
   outline: 'border border-line-strong bg-surface text-strong hover:bg-hover',
+  transparent: 'border border-line-strong text-strong hover:bg-hover',
   ghost: 'text-strong hover:bg-hover',
   danger: 'bg-danger text-white hover:opacity-90',
 };
@@ -24,7 +26,7 @@ export function buttonClasses(
   extra?: string,
 ) {
   return cn(
-    'inline-flex items-center justify-center rounded-lg font-semibold whitespace-nowrap transition-colors select-none',
+    'inline-flex max-w-full min-w-0 items-center justify-center rounded-lg py-1 text-left leading-tight font-semibold wrap-anywhere transition-colors select-none',
     'disabled:pointer-events-none disabled:opacity-50',
     variants[variant],
     sizes[size],

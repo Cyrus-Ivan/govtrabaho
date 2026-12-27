@@ -12,6 +12,9 @@ export interface Prefs {
   lastProfileId: string | null;
   paper: PaperSettings;
   dismissedTips: string[];
+  /** Documents page: grid of cards or a list, and the order of recent documents. */
+  docsView: 'grid' | 'list';
+  docsSort: 'updated' | 'name';
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -20,6 +23,8 @@ export const DEFAULT_PREFS: Prefs = {
   lastProfileId: null,
   paper: DEFAULT_PAPER,
   dismissedTips: [],
+  docsView: 'grid',
+  docsSort: 'updated',
 };
 
 /** Keep only valid fields from untrusted stored data. Invalid data means defaults. */
@@ -47,6 +52,14 @@ export function sanitizePrefs(raw: unknown): Prefs | null {
     if (!Array.isArray(r.dismissedTips) || !r.dismissedTips.every((x) => typeof x === 'string'))
       return null;
     out.dismissedTips = r.dismissedTips.slice(0, 100);
+  }
+  if ('docsView' in r) {
+    if (r.docsView !== 'grid' && r.docsView !== 'list') return null;
+    out.docsView = r.docsView;
+  }
+  if ('docsSort' in r) {
+    if (r.docsSort !== 'updated' && r.docsSort !== 'name') return null;
+    out.docsSort = r.docsSort;
   }
   return out;
 }

@@ -1,3 +1,4 @@
+import type { Profile } from '@/model/profile';
 import { FILE_EXTENSION, FILE_MIME } from './format';
 
 /**
@@ -27,6 +28,14 @@ export function isAbort(error: unknown): boolean {
 function isIOS(): boolean {
   const ua = navigator.userAgent;
   return /iPad|iPhone|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1);
+}
+
+/**
+ * The browser built into Facebook, Messenger, Instagram, TikTok or Line, where a link from a chat or
+ * post opens. These often ignore downloads without any error.
+ */
+export function isInAppBrowser(ua: string = navigator.userAgent): boolean {
+  return /\bFBA[NV]\b|FB_IAB|Instagram|musical_ly|BytedanceWebview|\bLine\//i.test(ua);
 }
 
 export interface PickedFile {
@@ -102,14 +111,18 @@ export function canShareFile(file: File): boolean {
   }
 }
 
-/** Returns false if the user dismissed the share sheet. */
-export async function shareFile(file: File): Promise<boolean> {
+export type ShareResult = 'shared' | 'cancelled' | 'refused';
+
+/**
+ * Open the share sheet. Chrome on Android accepts only some file types and says so only here, not
+ * in `canShare`, so callers need another way to hand over a refused file.
+ */
+export async function shareFile(file: File): Promise<ShareResult> {
   try {
     await navigator.share({ files: [file], title: file.name });
-    return true;
+    return 'shared';
   } catch (e) {
-    if (isAbort(e)) return false;
-    throw e;
+    return isAbort(e) ? 'cancelled' : 'refused';
   }
 }
 
@@ -141,4 +154,25 @@ export function suggestFileName(surname: string, firstName: string): string {
 export function ensureExtension(name: string): string {
   const trimmed = name.trim().replace(/[\\/:*?"<>|]+/g, '-') || 'PDS';
   return trimmed.toLowerCase().endsWith(FILE_EXTENSION) ? trimmed : `${trimmed}${FILE_EXTENSION}`;
+}
+
+/** A file name without the `.govtrabaho` extension ("My PDS.govtrabaho" → "My PDS"). */
+export function stripExtension(name: string): string {
+  return name.toLowerCase().endsWith(FILE_EXTENSION) ? name.slice(0, -FILE_EXTENSION.length) : name;
+}
+
+/**
+ * File name (without extension) for a document: its name when it has one, so the document name is
+ * the file name; otherwise the applicant's name ("PDS_DELA-CRUZ_Juan").
+ */
+export function fileBaseName(profile: Pick<Profile, 'meta' | 'personal'>): string {
+  const label = profile.meta.label
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/\s+/g, ' ')
+    .replace(/[. ]+$/, '');
+  if (label) return label;
+  return stripExtension(
+    suggestFileName(profile.personal.name.surname, profile.personal.name.firstName),
+  );
 }

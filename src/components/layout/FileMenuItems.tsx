@@ -1,21 +1,32 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from '@tanstack/react-router';
-import { Download, FilePlus2, FileText, FolderOpen, Save, SaveAll } from 'lucide-react';
-import { MenuItem, MenuLabel, MenuSeparator } from '@/components/ui/Menu';
+import { Link } from '@tanstack/react-router';
+import {
+  Copy,
+  Download,
+  Eraser,
+  FilePlus2,
+  FileText,
+  FolderOpen,
+  LayoutGrid,
+  Save,
+} from 'lucide-react';
+import { MenuItem, MenuLabel, MenuLinkItem, MenuSeparator } from '@/components/ui/Menu';
 import { profileDisplayName, type Profile } from '@/model/profile';
-import { requestOpen, requestSave } from '@/stores/fileUi';
+import { useEraseDocument, useOpenDocument } from '@/features/documents/navigation';
+import { requestNew, requestOpen, requestSave } from '@/stores/fileUi';
+import { openPreview } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
 
 const mod =
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 
-/** File menu entries (plan FR-7.1). Export arrives in Phases 4–5. */
+/** File menu entries (plan FR-7.1). */
 export function FileMenuItems() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
-  const startNew = useSession((s) => s.startNew);
-  const switchProfile = useSession((s) => s.switchProfile);
+  const openDocument = useOpenDocument();
+  const erase = useEraseDocument();
+  const flush = useSession((s) => s.flush);
   const current = useSession((s) => s.profile);
   const [recent, setRecent] = useState<Profile[]>([]);
 
@@ -32,40 +43,37 @@ export function FileMenuItems() {
   const date = new Intl.DateTimeFormat(i18n.language === 'fil' ? 'fil-PH' : 'en-PH', {
     dateStyle: 'medium',
   });
-  const goToWizard = () => navigate({ to: '/pds/$step', params: { step: 'personal' } });
+
+  const makeCopy = async () => {
+    if (!current) return;
+    await flush();
+    const { duplicateProfile } = await import('@/lib/profiles');
+    const name = profileDisplayName(current, t('file.untitled'));
+    const copy = await duplicateProfile(current.id, t('doc.copyOf', { name }));
+    if (copy) await openDocument(copy.id);
+  };
 
   return (
     <>
-      <MenuItem
-        icon={<FilePlus2 />}
-        onSelect={async () => {
-          await startNew();
-          await goToWizard();
-        }}
-      >
+      <MenuItem icon={<FilePlus2 />} onSelect={() => requestNew()}>
         {t('file.new')}
       </MenuItem>
       <MenuItem icon={<FolderOpen />} hint={`${mod}O`} onSelect={() => requestOpen()}>
         {t('file.open')}
       </MenuItem>
-      <MenuItem
-        icon={<Save />}
-        hint={`${mod}S`}
-        disabled={!current}
-        onSelect={() => requestSave('save')}
-      >
-        {t('file.save')}
+      <MenuItem icon={<Copy />} disabled={!current} onSelect={() => void makeCopy()}>
+        {t('doc.makeCopy')}
       </MenuItem>
-      <MenuItem
-        icon={<SaveAll />}
-        hint={`${mod}⇧S`}
-        disabled={!current}
-        onSelect={() => requestSave('saveAs')}
-      >
-        {t('file.saveAs')}
+      <MenuSeparator />
+      <MenuItem icon={<Save />} hint={`${mod}S`} disabled={!current} onSelect={() => requestSave()}>
+        {t('file.saveToFile')}
       </MenuItem>
-      <MenuItem icon={<Download />} disabled hint={t('file.comingSoon')}>
+      {/* Print and export live in the full-screen preview. */}
+      <MenuItem icon={<Download />} disabled={!current} onSelect={() => openPreview()}>
         {t('file.export')}
+      </MenuItem>
+      <MenuItem icon={<Eraser />} disabled={!current} onSelect={() => void erase()}>
+        {t('doc.erase')}
       </MenuItem>
       {recent.length > 0 && (
         <>
@@ -77,8 +85,8 @@ export function FileMenuItems() {
               icon={<FileText />}
               hint={date.format(new Date(p.meta.updatedAt))}
               className={p.id === current?.id ? 'font-semibold' : undefined}
-              onSelect={async () => {
-                if (p.id !== current?.id && (await switchProfile(p.id))) await goToWizard();
+              onSelect={() => {
+                if (p.id !== current?.id) void openDocument(p.id);
               }}
             >
               <span className="block max-w-44 truncate">
@@ -88,6 +96,15 @@ export function FileMenuItems() {
           ))}
         </>
       )}
+      <MenuSeparator />
+      <MenuLinkItem>
+        <Link to="/pds">
+          <span className="text-support [&>svg]:size-4">
+            <LayoutGrid aria-hidden />
+          </span>
+          {t('doc.allDocuments')}
+        </Link>
+      </MenuLinkItem>
     </>
   );
 }

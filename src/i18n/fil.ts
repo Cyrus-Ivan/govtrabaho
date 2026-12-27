@@ -1,45 +1,67 @@
 import type { Messages } from './en';
+import personal from './fil/personal';
+import family from './fil/family';
+import education from './fil/education';
+import eligibility from './fil/eligibility';
+import work from './fil/work';
+import voluntary from './fil/voluntary';
+import learning from './fil/learning';
+import other from './fil/other';
+import questions from './fil/questions';
+import references from './fil/references';
+import signature from './fil/signature';
+import wes from './fil/wes';
+import review from './fil/review';
 
 const fil: Messages = {
   app: {
     name: 'GovTrabaho',
-    tagline: 'Libreng gawaan ng PDS at WES',
+    tagline: 'Pinadadali ang pag-apply sa trabaho sa gobyerno',
     skipToContent: 'Lumaktaw sa pangunahing nilalaman',
   },
   strip: {
-    text: 'Libre at open-source · Nasa device mo lang ang iyong datos',
+    text: 'Libre at open-source · Nasa browser mo lang ang iyong datos',
     disclaimer: 'Hindi kaugnay ng Civil Service Commission',
   },
   nav: {
     home: 'Home',
-    builder: 'Gawaan ng PDS',
+    site: 'Site',
+    builder: 'PDS & WES Builder',
+    backHome: 'Bumalik sa home',
+    help: 'Tulong',
     privacy: 'Privacy',
     about: 'Tungkol',
     menu: 'Menu',
     sections: 'Mga bahagi',
-    preview: 'Preview',
-    form: 'Form',
+    export: 'I-export',
   },
   file: {
     menu: 'File',
     new: 'Bagong PDS',
     open: 'Buksan ang file…',
-    save: 'I-save ang file',
-    saveAs: 'I-save bilang…',
+    saveToFile: 'I-backup sa file…',
+    saveShort: 'I-backup',
+    state_unsaved: 'Wala pang backup',
+    state_unsaved_hint:
+      'Naka-save ang mga sagot mo sa device na ito, sa browser na ito lang. I-backup sa .govtrabaho file para hindi mawala, o para mailipat sa ibang device.',
+    state_saved: 'May backup na',
+    state_saved_hint:
+      'May backup sa {{name}}. Dito ka patuloy na magtatrabaho; awtomatikong nase-save sa device na ito ang mga pagbabago.',
+    state_changed: 'Luma na ang backup',
+    state_changed_hint:
+      'Naka-save ang mga sagot mo sa device na ito, pero wala sa {{name}} ang mga huli mong binago. Mag-backup muli para maisama ang mga ito.',
     export: 'I-export…',
-    comingSoon: 'Malapit na',
-    recent: 'Mga kamakailan sa device na ito',
+    recent: 'Mga kamakailan sa browser na ito',
     untitled: 'PDS na walang pangalan',
-    notSaved: 'Hindi pa naka-save sa file',
-    unsavedIn: 'May hindi pa naka-save sa {{name}}',
-    savedIn: 'Naka-save sa {{name}}',
+    notSaved: 'Wala pang backup file',
+    unsavedIn: 'Binago mula noong {{name}}',
+    savedIn: 'May backup sa {{name}}',
     busy: 'Pinoproseso…',
     drop: 'Ihulog dito ang iyong .govtrabaho file para buksan',
     cancel: 'Kanselahin',
     close: 'Isara',
-    save_title: 'I-save ang iyong PDS sa file',
-    save_lead:
-      'Itago ang file na ito para maituloy sa kahit anong device. Buksan ito sa GovTrabaho anumang oras.',
+    save_title: 'I-backup ang iyong PDS',
+    save_lead: 'Backup na mabubuksan sa kahit anong device.',
     save_name: 'Pangalan ng file',
     save_protect: 'Protektahan gamit ang passphrase',
     save_passphrase: 'Passphrase',
@@ -53,20 +75,25 @@ const fil: Messages = {
     save_picker: 'Pumili kung saan ise-save',
     save_download: 'I-download ang file',
     save_share: 'Ibahagi / I-save sa…',
+    inAppBrowser:
+      'Maaaring i-block ng browser sa loob ng app na ito ang mga download. Buksan ang menu nito, piliin ang “Open in browser”, at magpatuloy sa Chrome o Safari. Hindi kasamang lilipat ang mga sagot mo, kaya gawin ito bago magsimula.',
     save_failed: 'Hindi ma-save ang file. Subukang muli o pumili ng ibang lugar.',
+    save_unsavable:
+      'Hindi ma-save ang file dahil masyadong mahaba ang ilan sa iyong mga sagot. Paikliin ang mga ito at subukang muli.',
     pass_title: 'Protektado ang file na ito',
     pass_lead: 'Ilagay ang passphrase para sa {{name}}.',
     pass_wrong: 'Mali ang passphrase. Subukang muli.',
     pass_open: 'Buksan',
-    conflict_title: 'May mas bagong pagbabago sa device na ito',
+    conflict_title: 'May ibang pagbabago sa browser na ito',
     conflict_lead:
-      'Mas luma ang {{name}} kaysa sa kopya ng PDS na ito sa device na ito. Ano ang gusto mong gawin?',
-    conflict_device: 'Device na ito: huling binago {{date}}',
+      'May mga pagbabago sa kopya ng PDS na ito sa browser na ito na wala sa {{name}}. Ano ang gusto mong gawin?',
+    conflict_browser: 'Browser na ito: huling binago {{date}}',
     conflict_file: 'File: huling binago {{date}}',
     conflict_useFile: 'Gamitin ang file',
-    conflict_useFileHint: 'Palitan ang kopya sa device na ito ng laman ng file.',
-    conflict_keepDevice: 'Panatilihin ang bersyon sa device na ito',
-    conflict_keepDeviceHint: 'Huwag pansinin ang lumang file. Mag-save muli para ma-update ito.',
+    conflict_useFileHint: 'Palitan ang kopya sa browser na ito ng laman ng file.',
+    conflict_keepBrowser: 'Panatilihin ang bersyon sa browser na ito',
+    conflict_keepBrowserHint:
+      'Huwag pansinin ang file. Mag-save ng bagong file para may backup ang bersyong ito.',
     conflict_copy: 'Buksan bilang hiwalay na kopya',
     conflict_copyHint: 'Panatilihin pareho. Bubukas ang file bilang bagong PDS.',
     error_title: 'Hindi mabuksan ang file na ito',
@@ -81,22 +108,44 @@ const fil: Messages = {
     'error_wrong-passphrase': 'Mali ang passphrase.',
     error_invalid: 'May datos sa file na hindi mabasa ng GovTrabaho. Maaaring sira ito.',
     error_cancelled: 'Kinansela ang pagbukas.',
+    error_unsavable:
+      'Masyadong mahaba ang ilan sa iyong mga sagot para ma-save. Paikliin ang mga ito at subukang muli.',
     'error_save-failed': 'Hindi ma-save ang file. Subukang muli o pumili ng ibang lugar.',
+    'error_storage-failed':
+      'Hindi maitago ng browser na ito ang dokumento. Maaaring puno o naka-block ang storage nito. Isara ang private browsing o magbakante ng espasyo, saka buksan muli ang file.',
     error_refresh: 'I-refresh ang pahina',
-    nudge_title: 'Magtabi ng kopya ng iyong PDS',
+    nudge_title: 'I-backup ang iyong PDS',
     nudge_body:
-      'Sa browser na ito lang naka-save ang iyong trabaho. Mag-save ng .govtrabaho file para maituloy sa ibang device o magkaroon ng backup.',
-    nudge_action: 'I-save ang file',
+      'Naka-save ang mga sagot mo sa device na ito, sa browser na ito lang. Sa backup file, hindi mawawala ang mga ito kapag nabura ang data ng browser, at mabubuksan sa ibang device.',
+    nudge_action: 'I-backup sa file',
     nudge_dismiss: 'Isara',
   },
+  storage: {
+    title: 'Hindi mabasa ang iyong mga dokumento',
+    body: 'Naka-block o may problema ang storage ng browser na ito. Walang nabura. Umalis sa private browsing o payagan ang site data para sa pahinang ito, saka subukang muli.',
+    retry: 'Subukang muli',
+  },
+  tabs: {
+    changed_title: 'Binago rin ang dokumentong ito sa ibang tab',
+    changed_body:
+      'Para maprotektahan ang dalawang bersyon, hindi pa nase-save ang mga huling binago mo rito. Piliin kung ano ang gagawin sa mga ito.',
+    deleted_title: 'Inalis ang dokumentong ito sa ibang tab',
+    deleted_body: 'Wala na ito sa browser na ito. Maaari mo pa ring itabi ang nasa pahinang ito.',
+    keep: 'Itabi ang akin bilang hiwalay na dokumento',
+    load: 'Gamitin ang bersyon ng kabilang tab',
+  },
   status: {
-    savedDevice: 'Naka-save sa device na ito',
+    savedBrowser: 'Naka-save sa device na ito',
     saving: 'Sine-save…',
     error: 'Hindi ma-save sa device na ito',
     notStarted: 'Hindi pa nagsisimula',
-    unsavedFile: 'Hindi pa naka-save sa file',
+    unsavedFile: 'Wala pang backup file',
+    errorShort: 'Hindi nase-save',
+    errorHint:
+      'Hindi ma-save sa device na ito ang mga binago mo. Mag-backup sa .govtrabaho file ngayon para hindi mawala ang mga ito.',
   },
   settings: {
+    menu: 'Settings',
     language: 'Wika',
     theme: 'Tema',
     themeSystem: 'Sistema',
@@ -108,33 +157,51 @@ const fil: Messages = {
     current: 'Kasalukuyan',
     transition: 'Transisyon',
     superseded: 'Luma',
+    menu: 'Bersyon',
+    newTitle: 'Aling bersyon ng form ang kailangan mo?',
+    newLead:
+      'Sundin ang job posting o ang iyong ahensya. Mapapalitan mo ito mamaya nang hindi nawawala ang mga sagot mo.',
+    hint_2026: 'Ang pinakabagong form. Ito ang piliin maliban kung iba ang hinihingi ng ahensya.',
+    hint_2025: 'Tinatanggap lang habang nasa transisyon sa Revised 2026.',
+    hint_2017: 'Napalitan na, pero may mga ahensyang humihingi pa rin nito.',
   },
   landing: {
-    title: 'Sagutan ang iyong PDS sa ilang minuto. Libre.',
-    lead: 'Sagutan ang Personal Data Sheet (CS Form No. 212) at Work Experience Sheet gamit ang gabay na form, at i-download ito sa opisyal na layout. Walang sign-up. Hindi umaalis sa iyong device ang iyong datos.',
-    start: 'Simulan ang aking PDS',
-    continue: 'Ituloy kung saan ka huminto',
+    tabTitle: 'Libreng gawaan ng PDS at Work Experience Sheet',
+    title: 'Mag-apply sa trabaho sa gobyerno nang mas madali',
+    lead: 'Libreng tools para sa mga Pilipinong aplikante. Magsimula sa Personal Data Sheet: sagutan ito nang isang beses, itabi, at i-update sa bawat aplikasyon. Walang sign-up, at nasa browser mo lang ang iyong datos.',
+    openBuilder: 'Buksan ang PDS Builder',
     continueNamed: 'Ituloy: {{name}}',
-    open: 'Magbukas ng naka-save na file',
-    valuesTitle: 'Bakit GovTrabaho',
+    featuresTitle: 'PDS & WES Builder',
+    featuresLead:
+      'Gawing madali ang iyong Personal Data Sheet at Work Experience Sheet, at i-export ang mga ito bilang PDF, Excel o Word.',
+    easy: 'Madaling sagutan',
+    easyBody:
+      'Hindi kailangan ng Excel. Sagutin ang mga simpleng tanong sa phone o computer, at ang GovTrabaho na ang magpupuno ng form.',
     free: 'Libre, palagi',
-    freeBody:
-      'Walang bayad, walang sign-up, walang watermark. Open source ang code sa ilalim ng MIT license.',
+    freeBody: 'Walang bayad, walang sign-up, walang ads. Open source sa ilalim ng MIT license.',
     private: 'Pribado mula umpisa',
-    privateBody:
-      'Sa browser mo nangyayari ang lahat. Wala kaming database, kaya hindi namin nakikita ang iyong PDS.',
-    versions: 'Anumang bersyon, anumang format',
-    versionsBody:
-      'Revised 2026, 2025 o 2017, i-export bilang PDF, Excel o Word sa opisyal na layout.',
-    mobile: 'Gumagana sa iyong phone',
-    mobileBody:
-      'Ginawa para sa phone, tablet at computer. Ituloy anumang oras gamit ang sarili mong save file.',
-    versionTitle: 'Aling bersyon ang dapat kong gamitin?',
-    versionBody:
-      'Ang Revised 2026 ang kasalukuyang form (CSC MC No. 05, s. 2026). May ilang ahensya na humihingi pa ng lumang bersyon. Laging sundin ang job posting.',
-    savingTitle: 'Paano gumagana ang pag-save',
-    savingBody:
-      'Awtomatikong naka-save ang iyong trabaho sa browser na ito. Para ituloy sa ibang device o magkaroon ng ligtas na kopya, gamitin ang File → I-save para magtabi ng .govtrabaho file, at buksan ito rito anumang oras, parang dokumento.',
+    privateBody: 'Walang account, walang database. Hindi umaalis sa browser mo ang iyong PDS.',
+    howTitle: 'Paano gamitin',
+    how1: 'Magsimula o magbukas ng dokumento',
+    how1Body:
+      'Buksan ang PDS Builder at magsimula ng blangkong PDS sa bersyong kailangan mo, o buksan ang .govtrabaho file na na-save mo dati.',
+    how2: 'Sagutan sa sarili mong oras',
+    how2Body:
+      'Puntahan ang mga bahagi sa anumang pagkakasunod. Awtomatikong naka-save ang trabaho mo sa browser na ito.',
+    how3: 'Magtabi ng kopya',
+    how3Body:
+      'Nase-save ang iyong trabaho sa browser na ito habang nagta-type ka. Pindutin ang I-backup para mag-save ng .govtrabaho file bilang backup, o para maituloy sa ibang device.',
+    helpTitle: 'Tulong',
+    helpLead: 'Mga sagot sa mga madalas itanong.',
+    moreHelp: 'Tingnan ang lahat ng paksa ng tulong',
+    privacyTitle: 'Sa iyo lang ang iyong datos',
+    privacyBody:
+      'Walang account at walang database ang GovTrabaho. Nananatili sa browser mo at sa mga file na pinili mong i-save ang tina-type mo. Binibilang namin ang pagbisita gamit ang analytics na walang cookies, na hindi nakikita ang tina-type mo.',
+    privacyLink: 'Basahin ang privacy statement',
+    aboutTitle: 'Tungkol sa GovTrabaho',
+    aboutBody:
+      'Ang GovTrabaho ay libre at open-source na proyekto na nagpapadali sa mga Pilipino na mag-apply sa trabaho sa gobyerno. Independyente ito at hindi kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno.',
+    aboutLink: 'Alamin pa ang tungkol sa GovTrabaho',
   },
   wizard: {
     stepOf: 'Hakbang {{current}} sa {{total}}',
@@ -144,11 +211,58 @@ const fil: Messages = {
     back: 'Bumalik',
     next: 'I-save at magpatuloy',
     finish: 'Pumunta sa review',
-    placeholder: 'Ginagawa pa ang bahaging ito. Malapit nang dumating ang mga field para rito.',
+    attachment: 'Kalakip',
     previewTitle: 'Preview ng form',
-    previewPlaceholder: 'Dito lalabas ang live preview ng opisyal na form.',
-    noProfileTitle: 'Magsimula ng bagong PDS',
-    noProfileBody: 'Wala pang PDS sa device na ito.',
+  },
+  doc: {
+    title: 'Pangalan ng dokumento',
+    rename: 'Palitan ang pangalan',
+    menus: 'Mga menu ng dokumento',
+    allDocuments: 'Lahat ng dokumento',
+    makeCopy: 'Gumawa ng kopya',
+    copyOf: '{{name}} (kopya)',
+    erase: 'Tapusin at burahin sa computer na ito',
+    eraseConfirm:
+      'Alisin ang dokumentong ito, kasama ang larawan at pirma, sa browser na ito? Mananatili sa Downloads folder ang mga file na na-download mo. Kung hindi sa iyo ang computer, burahin din ang mga iyon.',
+    eraseConfirmUnsaved:
+      'Wala sa .govtrabaho file ang mga huli mong binago. Mawawala ang mga ito kung itutuloy mo. Alisin ang dokumentong ito, kasama ang larawan at pirma, sa browser na ito?',
+    notFoundTitle: 'Hindi makita ang dokumento',
+    notFoundBody:
+      'Wala sa browser na ito ang dokumentong ito. Maaaring tinanggal ito, o ginawa sa ibang browser. Buksan ang .govtrabaho file nito para ituloy.',
+  },
+  docs: {
+    home: 'Home ng GovTrabaho',
+    toolName: 'PDS & WES Builder',
+    search: 'Maghanap ng dokumento',
+    clearSearch: 'I-clear ang paghahanap',
+    newPds: 'Bagong PDS',
+    openFile: 'Buksan ang .govtrabaho file',
+    recent: 'Mga kamakailang dokumento',
+    results: 'Mga resulta para sa “{{query}}”',
+    sortName: 'Pangalan',
+    sortUpdated: 'Huling binago',
+    viewList: 'Listahan',
+    viewGrid: 'Grid',
+    empty: 'Wala pang dokumento sa browser na ito',
+    emptyBody:
+      'Magsimula ng blangkong PDS sa itaas, o magbukas ng .govtrabaho file. Sa browser na ito lang nakaimbak ang mga dokumento.',
+    noResults: 'Walang dokumentong tugma sa hinanap mo',
+    unreadableTitle: 'May mga dokumentong hindi mabuksan',
+    unreadableBody:
+      'Maaaring ginawa ang mga ito ng mas bagong bersyon ng GovTrabaho. I-refresh muna ang pahina. Kung hindi pa rin mabuksan, i-download ang datos bago alisin ang mga ito.',
+    unreadableItem: 'Dokumentong huling binago {{date}}',
+    unreadableDownload: 'I-download ang datos',
+    unreadableRemoveConfirm:
+      'Alisin ang dokumentong ito sa browser na ito? Hindi na ito maibabalik.',
+    storageNote:
+      'Sa browser na ito lang nakaimbak ang mga dokumento. Mag-save ng .govtrabaho file para magtabi ng kopya o ituloy sa ibang device.',
+    actionsFor: 'Iba pang aksyon para sa {{name}}',
+    open: 'Buksan',
+    rename: 'Palitan ang pangalan',
+    download: 'I-backup sa file…',
+    remove: 'Alisin sa browser na ito',
+    removeConfirm:
+      'Alisin ang “{{name}}” sa browser na ito? Hindi apektado ang mga na-save na .govtrabaho file. Hindi na ito maibabalik.',
   },
   groups: {
     about: 'Tungkol sa iyo',
@@ -208,12 +322,84 @@ const fil: Messages = {
       description: 'Suriin ang mga isyu, pumili ng bersyon at format, at i-download.',
     },
   },
-  personal: {
-    surname: 'Apelyido',
-    firstName: 'Pangalan',
-    middleName: 'Gitnang pangalan',
-    nameExtension: 'Name extension (JR., SR., III)',
-    nameHint: 'Isulat nang buo ang pangalan, gaya ng nasa birth certificate. Huwag paikliin.',
+  list: {
+    moveUp: 'Iakyat ang {{title}}',
+    moveDown: 'Ibaba ang {{title}}',
+    remove: 'Alisin ang {{title}}',
+    added: 'Naidagdag ang {{title}}.',
+    removed: 'Naalis ang {{title}}.',
+    undo: 'Ibalik',
+    undoRemove: 'Ibalik ang {{title}}',
+    restored: 'Naibalik ang {{title}}.',
+    moved: 'Nailipat ang {{title}} sa posisyon {{position}}.',
+    sorted: 'Naayos ang listahan.',
+  },
+  form: {
+    openCalendar: 'Buksan ang kalendaryo',
+    yes: 'Oo',
+    no: 'Hindi',
+    useToday: 'Gamitin ang petsa ngayon',
+  },
+  preview: {
+    page: 'Pahina {{n}} ng {{total}}',
+    pageLabel: 'Pahina {{n}} ng {{total}} ng {{title}}, may laman na ng iyong mga sagot',
+    previousPage: 'Nakaraang pahina',
+    nextPage: 'Susunod na pahina',
+    zoomIn: 'Palakihin',
+    zoomOut: 'Paliitin',
+    fitWidth: 'Ikasya sa lapad',
+    paperSize: 'Laki ng papel',
+    customPaper: 'Custom ({{widthMm}} × {{heightMm}} mm)',
+    print: 'I-print',
+    export: 'I-export',
+    exportPdsPdf: 'PDS - PDF na dokumento (.pdf)',
+    exportWesPdf: 'WES - PDF na dokumento (.pdf)',
+    exportBoth: 'PDS at WES - PDF na dokumento (.pdf)',
+    exportExcel: 'PDS - Opisyal na Excel workbook (.xlsx)',
+    exportWord: 'WES - Word na dokumento (.docx)',
+    toSubmit: 'Para isumite',
+    documents: 'Form na ipapakita',
+    docPds: 'PDS',
+    docWes: 'Work Experience Sheet',
+    exportFile: 'Backup file (.govtrabaho)',
+    exporting: 'Ine-export…',
+    exportFailed: 'Hindi nagawa ang file. Pakisubukang muli.',
+    incomplete: '{{count}} sa {{total}} na bahagi ang hindi pa napupunan',
+    incompleteShow: 'Ipakita',
+    incompleteHide: 'Itago',
+    incompleteHint:
+      'Puwede mo pa ring i-print o i-export. Pumunta sa isang bahagi para tapusin ito:',
+    confirmTitle: 'May mga bahaging hindi pa napupunan',
+    confirmLead:
+      'May mga walang laman pa sa mga bahaging ito. Iiwang blangko ang mga puwang nila sa form.',
+    printAnyway: 'I-print pa rin',
+    exportAnyway: 'I-export pa rin',
+    goBack: 'Bumalik',
+    loading: 'Nilo-load ang form…',
+    failed:
+      'Hindi ma-load ang preview ng form. Tingnan ang iyong koneksyon at i-refresh ang pahina.',
+    clipped:
+      'Sa aktuwal na laki, hindi kasya ang pahinang ito sa napiling papel. Piliin ang “fit to page” para buo itong mai-print.',
+    childrenOverflow:
+      'Naglista ka ng {{count}} anak. {{rows}} lang ang kasya sa pahina 1; ang iba ay nasa karagdagang sheet (C5) pagkatapos ng pahina 4.',
+    educationOverflow:
+      '{{level}}: {{count}} paaralan. Isa lang ang kasya sa pahina 1; ang iba ay nasa karagdagang sheet (C6) pagkatapos ng pahina 4.',
+    eligibilityOverflow:
+      'Naglista ka ng {{count}} eligibility. {{rows}} lang ang kasya sa pahina 2; ang iba ay nasa karagdagang sheet (C7) pagkatapos ng pahina 4.',
+    workOverflow:
+      'Naglista ka ng {{count}} trabaho. {{rows}} lang ang kasya sa pahina 2; ang iba ay nasa karagdagang sheet (C8) pagkatapos ng pahina 4.',
+    voluntaryOverflow:
+      'Naglista ka ng {{count}} boluntaryong gawain. {{rows}} lang ang kasya sa pahina 3; ang iba ay nasa karagdagang sheet (C9) pagkatapos ng pahina 4.',
+    learningOverflow:
+      'Naglista ka ng {{count}} training. {{rows}} lang ang kasya sa pahina 3; ang iba ay nasa karagdagang sheet (C10) pagkatapos ng pahina 4.',
+    signByHand:
+      'Pirmang sulat-kamay ang hinihingi ng form na 2017: pagka-print, pirmahan ang pahina 1, 2 at 3. Nasa pahina 4 lang ang iyong e-signature.',
+    unprintable:
+      'Hindi maipi-print sa form ang mga karakter na ito at lalabas na “?”: {{characters}}. Pakipalitan ang mga ito sa iyong mga sagot.',
+    answerAttached:
+      '{{item}}: masyadong mahaba ang sagot na ito para sa puwang nito, kahit maliit ang letra. Simula lang nito ang nasa form, at buo ito sa kalakip na sheet pagkatapos ng form (blg. {{n}}).',
+    otherOverflow:
+      '{{list}}: {{count}} item. {{rows}} lang ang kasya sa pahina 3; ang iba ay nasa karagdagang sheet (C11) pagkatapos ng pahina 4.',
   },
   footer: {
     disclaimer:
@@ -221,7 +407,13 @@ const fil: Messages = {
     official: 'Opisyal na CSC forms',
     source: 'Source code',
     license: 'MIT License',
+    thirdParty: 'Mga lisensya ng iba',
     design: 'Disenyo batay sa BetterGov.ph Kapwa design system',
+  },
+  report: {
+    title: 'Mag-report ng problema',
+    lead: 'Magbubukas ito ng pampublikong report sa GitHub, kung saan kailangan mo ng account. Ang mga detalye lang sa ibaba ang nakalagay. Walang kasama mula sa iyong PDS. Huwag magdagdag ng personal na detalye.',
+    open: 'Magpatuloy sa GitHub',
   },
   privacy: {
     title: 'Privacy',
@@ -241,19 +433,204 @@ const fil: Messages = {
     deleteTitle: 'Burahin ang iyong datos',
     deleteBody:
       'Burahin ang lahat ng PDS at kagustuhan na naka-imbak sa browser na ito. Hindi apektado ang mga file na na-save mo.',
-    deleteButton: 'Burahin ang lahat ng datos sa device na ito',
-    deleteConfirm: 'Burahin ang lahat ng PDS sa device na ito? Hindi na ito maibabalik.',
-    deleted: 'Nabura na ang lahat ng datos sa device na ito.',
+    deleteButton: 'Burahin ang lahat ng datos sa browser na ito',
+    deleteConfirm: 'Burahin ang lahat ng PDS sa browser na ito? Hindi na ito maibabalik.',
+    deleted: 'Nabura na ang lahat ng datos sa browser na ito.',
+  },
+  help: {
+    title: 'Tulong',
+    lead: 'Mga sagot sa mga karaniwang tanong tungkol sa GovTrabaho at sa PDS & WES Builder.',
+    groups: {
+      start: 'Pagsisimula',
+      filling: 'Pagsagot ng iyong PDS',
+      saving: 'Pag-save at mga file',
+      privacy: 'Privacy',
+      other: 'Iba pang tanong',
+    },
+    faq: {
+      whatPds: {
+        q: 'Ano ang PDS?',
+        a: 'Ang Personal Data Sheet (CS Form No. 212) ay ang form na hinihingi ng Civil Service Commission sa bawat nag-a-apply sa trabaho sa gobyerno. Nakalagay rito ang iyong personal na impormasyon, pamilya, edukasyon, eligibility, karanasan sa trabaho, mga training at references.',
+      },
+      account: {
+        q: 'Kailangan ko ba ng account?',
+        a: 'Hindi. Walang sign-up at walang login. Buksan ang PDS & WES Builder at magsimula.',
+      },
+      free: {
+        q: 'Libre ba ang GovTrabaho?',
+        a: 'Oo, buong-buo. Walang bayad, walang ads at walang watermark. Open source ang code sa ilalim ng MIT license.',
+      },
+      phone: {
+        q: 'Magagamit ko ba ito sa phone?',
+        a: 'Oo. Gumagana ang GovTrabaho sa phone, tablet at computer. Para makita ang form kung paano ito ipi-print, at para i-print o i-export ito, pindutin ang I-export sa itaas.',
+      },
+      version: {
+        q: 'Aling bersyon ang dapat kong gamitin?',
+        a: 'Ang Revised 2026 ang kasalukuyang form (CSC MC No. 05, s. 2026). May ilang ahensya na humihingi pa ng lumang bersyon. Laging sundin ang job posting.',
+      },
+      order: {
+        q: 'Kailangan ko bang sagutan ang mga bahagi nang sunod-sunod?',
+        a: 'Hindi. Buksan ang listahan ng mga bahagi at pumunta sa kahit anong bahagi. Makikita sa bawat bahagi kung gaano na karami ang tapos.',
+      },
+      na: {
+        q: 'Paano kung hindi angkop sa akin ang isang tanong?',
+        a: 'Markahan ito bilang hindi angkop kung pinapayagan ng form. Ipi-print ng GovTrabaho ang “N/A” sa lugar nito, ayon sa tagubilin ng form.',
+      },
+      switchVersion: {
+        q: 'Ano ang mangyayari sa mga sagot ko kapag nagpalit ako ng bersyon?',
+        a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit nito sa Review at export, o mula sa menu (☰) sa itaas ng editor, sa ilalim ng Bersyon.',
+      },
+      wes: {
+        q: 'Ano ang Work Experience Sheet?',
+        a: 'Kalakip ng PDS na naglalarawan ng iyong mga tungkulin at nagawa sa mga trabahong may kaugnayan sa posisyon. Kinukuha ng GovTrabaho ang mga petsa, posisyon at ahensya mula sa iyong Karanasan sa trabaho, kaya mga detalye na lang ang idadagdag mo. Buksan ito mula sa Export sa editor, o sa hakbang na Review.',
+      },
+      overflow: {
+        q: 'Paano kung hindi kasya ang mga entry ko sa form?',
+        a: 'Ipi-print ang mga ito sa mga karagdagang sheet pagkatapos ng pahina 4, na may mga pangalang gaya ng sa gabay ng form (C5 hanggang C11). Wala kang kailangang gawin: kusa silang naidaragdag sa preview, print, PDF at Excel file.',
+      },
+      formats: {
+        q: 'Aling file ang dapat kong isumite?',
+        a: 'Magtanong muna sa iyong ahensya. Dapat sagutan ang Revised 2026 na PDS sa MS Excel format, kaya i-export ito bilang opisyal na Excel workbook. Mainam ang PDF para sa pag-print at pagsuri ng layout. Mae-export ang Work Experience Sheet bilang PDF o Word.',
+      },
+      photo: {
+        q: 'Anong litrato ang dapat kong gamitin?',
+        a: 'Isang bagong passport-size na ID photo, ayon sa hinihingi ng form. Kumuha gamit ang camera o mag-upload, at i-crop sa hugis na passport-size.',
+      },
+      saving: {
+        q: 'Saan naka-save ang trabaho ko?',
+        a: 'Sa browser na ito lang, at sa anumang .govtrabaho file na i-save mo. Walang ina-upload. Nakalista sa PDS & WES Builder ang bawat dokumentong nasa browser na ito.',
+      },
+      device: {
+        q: 'Paano ko itutuloy sa ibang device?',
+        a: 'Mag-save ng .govtrabaho file (I-backup, sa itaas ng editor), ilipat ito sa kabilang device (halimbawa sa Drive, Messenger, o USB drive), at buksan ito sa PDS & WES Builder o i-drag sa pahina.',
+      },
+      saveAs: {
+        q: 'Ang .govtrabaho file ba ang ginagamit ko habang nagtatrabaho?',
+        a: 'Hindi. Ang kopya sa browser na ito ang ginagamit mo, at kusa itong nase-save habang nagta-type ka. Backup ang .govtrabaho file: bawat save ay gumagawa ng bagong file na may lahat hanggang sa sandaling iyon. Makikita sa itaas kung Wala pang backup, May backup na (nasa huling file ang lahat), o Luma na ang backup (mag-backup muli para maisama ang pinakabagong mga binago).',
+      },
+      conflict: {
+        q: 'Bakit ako tinatanong kung aling bersyon ang itatabi kapag nagbukas ako ng file?',
+        a: 'May mas bagong pagbabago sa browser na ito kaysa sa file na binuksan mo. Gamitin ang file, panatilihin ang bersyon sa browser na ito, o buksan ang file bilang hiwalay na kopya para maitabi ang dalawa.',
+      },
+      multiple: {
+        q: 'Puwede ba akong magtabi ng higit sa isang PDS?',
+        a: 'Oo. Nakalista sa PDS & WES Builder ang bawat dokumento sa browser na ito. Gamitin ang Gumawa ng kopya para iangkop ang PDS sa ibang aplikasyon.',
+      },
+      remove: {
+        q: 'Paano ko buburahin ang isang PDS?',
+        a: 'Sa PDS & WES Builder, buksan ang menu ng dokumento (⋮) at piliin ang Alisin sa browser na ito. Para burahin ang lahat nang sabay, gamitin ang button sa pahina ng privacy statement. Hindi apektado ang mga file na na-save mo.',
+      },
+      clear: {
+        q: 'Ano ang mangyayari kapag binura ko ang data ng browser?',
+        a: 'Mabubura rin ang mga dokumentong nasa browser. Mag-save ng .govtrabaho file para may kopyang hindi nakadepende sa browser.',
+      },
+      passphrase: {
+        q: 'Paano kung makalimutan ko ang passphrase ng file?',
+        a: 'Hindi mabubuksan ang protektadong file nang walang passphrase, at walang paraan para i-reset ito. Itago ito sa ligtas na lugar.',
+      },
+      see: {
+        q: 'Nakikita ba ng GovTrabaho ang tina-type ko?',
+        a: 'Hindi. Walang server na tumatanggap ng iyong datos. Nananatili ang lahat sa browser mo at sa mga file na pinili mong i-save.',
+      },
+      analytics: {
+        q: 'Sinusubaybayan ba ninyo ako?',
+        a: 'Binibilang namin ang mga pagbisita gamit ang Cloudflare Web Analytics, na walang cookies at hindi ka kinikilala. Naka-off ito kapag nagpapadala ang browser mo ng Do Not Track o Global Privacy Control.',
+      },
+      official: {
+        q: 'Opisyal ba ang GovTrabaho?',
+        a: 'Hindi. Independyenteng proyekto ito, hindi kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno. Laging alamin kung ano ang hinihingi ng job posting.',
+      },
+      problem: {
+        q: 'May hindi gumagana. Ano ang dapat kong gawin?',
+        a: 'I-refresh muna ang pahina. Naiitabi ang trabaho mo sa browser na ito. Kung hindi pa rin maayos, gamitin ang Mag-report ng problema sa dulo ng pahinang ito.',
+      },
+    },
   },
   about: {
     title: 'Tungkol sa GovTrabaho',
-    body: 'Ang GovTrabaho ay libre at open-source na tool na tumutulong sa mga Pilipino na sagutan ang Personal Data Sheet (CS Form No. 212) at Work Experience Sheet na kailangan sa trabaho sa gobyerno. Sinusuportahan nito ang Revised 2026, 2025 at 2017.',
-    contribute: 'Malugod na tinatanggap ang mga kontribusyon sa GitHub.',
+    lead: 'Ang GovTrabaho ay libre at open-source na proyekto na nagpapadali sa mga Pilipino na mag-apply sa trabaho sa gobyerno.',
+    whyTitle: 'Bakit GovTrabaho',
+    whyBody:
+      'Ang pag-apply sa ahensya ng gobyerno ay nangangahulugan ng paulit-ulit na pagsagot sa mahahabang form, madalas sulat-kamay o sa spreadsheet na mahirap gamitin sa phone. Ginagawa itong may gabay at madaling gamitin sa phone ng GovTrabaho, itinatabi ang iyong mga sagot para magamit ulit, at hindi ka kailanman hinihingan ng personal na datos.',
+    todayTitle: 'Ang ginagawa nito ngayon',
+    todayBody:
+      'Ginagabayan ka ng PDS & WES Builder sa bawat bahagi ng Personal Data Sheet (CS Form No. 212) sa Revised 2026, 2025 at 2017, may live preview ng opisyal na layout, ID photo at e-signature, Work Experience Sheet, mga karagdagang sheet, pag-export sa PDF, Excel at Word, awtomatikong pag-save sa browser, at mga .govtrabaho save file na mabubuksan kahit saan.',
+    privacyTitle: 'Pribado mula umpisa',
+    privacyBody:
+      'Walang account at walang database ang GovTrabaho. Nananatili sa browser mo at sa mga file na pinili mong i-save ang tina-type mo.',
+    openTitle: 'Libre at open source',
+    openBody:
+      'Libreng gamitin ang GovTrabaho, walang bayad, ads o watermark. Pampubliko ang source code nito sa ilalim ng MIT license, kaya kahit sino ay puwedeng tumingin kung paano ito gumagana, gamitin ito, o pagandahin ito.',
+    sourceLink: 'Source code sa GitHub',
+    contributeTitle: 'Tumulong',
+    contributeBody:
+      'Malugod na tinatanggap ang lahat ng gustong tumulong: mag-report ng problema, magmungkahi ng pagpapabuti, pagandahin ang salin sa Filipino, o magpadala ng code. Sumusunod sa contributing guide ang mga kontribusyon ng code.',
+    issuesLink: 'Mag-report ng problema o magmungkahi ng ideya',
+    contributingLink: 'Basahin ang contributing guide',
+    securityTitle: 'Mag-report ng isyu sa seguridad',
+    securityBody:
+      'Kung may makita kang problema sa seguridad o privacy, i-report ito nang pribado sa halip na magbukas ng pampublikong isyu.',
+    securityLink: 'Paano mag-report ng isyu sa seguridad',
+    builtTitle: 'Paano ito ginawa',
+    builtBody:
+      'Ang GovTrabaho ay web app na buong tumatakbo sa iyong browser, ginawa gamit ang React at TypeScript. Batay ang disenyo nito sa Kapwa design system ng BetterGov.ph. Naka-host ito sa Cloudflare.',
+    designLink: 'Kapwa design system',
+    makerTitle: 'Sino ang gumagawa ng GovTrabaho',
+    makerBody:
+      'Ginawa at pinapanatili ang GovTrabaho ni Cyrus Ivan H. Cruz, sa tulong ng mga contributor.',
+    independentTitle: 'Independyenteng proyekto',
+    independentBody:
+      'Hindi kaugnay o inendorso ng Civil Service Commission o anumang ahensya ng gobyerno ang GovTrabaho. Inilalathala ng CSC ang mga opisyal na form.',
+    officialLink: 'Opisyal na CSC forms',
+  },
+  crash: {
+    title: 'Hindi maipakita ang pahinang ito',
+    body: 'Maaaring may bagong bersyon ang GovTrabaho o naputol ang koneksyon. Nasa browser na ito pa rin ang iyong mga dokumento. I-reload ang pahina para magpatuloy.',
+    reload: 'I-reload ang pahina',
   },
   notFound: {
     title: 'Hindi makita ang pahina',
     body: 'Walang pahinang ganito.',
     home: 'Pumunta sa home',
+  },
+  personal: personal.personal,
+  family: family.family,
+  education: education.education,
+  eligibility: eligibility.eligibility,
+  work: work.work,
+  voluntary: voluntary.voluntary,
+  learning: learning.learning,
+  other: other.other,
+  questions: questions.questions,
+  references: references.references,
+  signature: signature.signature,
+  wes: wes.wes,
+  review: review.review,
+  issues: {
+    dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
+    dateFuture: 'Nasa hinaharap ang petsang ito.',
+    dateOrder: 'Mas maaga ang petsang ito kaysa sa petsa ng simula.',
+    dateTooOld: 'Suriin ang taon: mas maaga sa 1900 ang petsang ito.',
+    hoursPositive: 'Maglagay ng bilang ng oras na higit sa 0.',
+    numberInvalid: 'Maglagay ng numero, hal. {{example}}.',
+    telephoneFormat:
+      'Gumamit ng mga numero kasama ang area code, hal. (02) 8123 4567 o (02) 8123 4567 loc. 123.',
+    yearInvalid: 'Gumamit ng 4 na digit na taon, hal. 2010.',
+    yearFuture: 'Nasa hinaharap ang taong ito.',
+    yearOrder: 'Mas maaga ang taong ito kaysa sa taon ng pagpasok.',
+    abbreviation: 'Huwag paikliin. Isulat nang buo: {{list}}.',
+    ...personal.issues,
+    ...family.issues,
+    ...education.issues,
+    ...eligibility.issues,
+    ...work.issues,
+    ...voluntary.issues,
+    ...learning.issues,
+    ...other.issues,
+    ...questions.issues,
+    ...references.issues,
+    ...signature.issues,
+    ...wes.issues,
   },
 };
 

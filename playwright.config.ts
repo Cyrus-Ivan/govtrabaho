@@ -10,8 +10,16 @@ const viewports = [
   { name: 'desktop-1920', viewport: { width: 1920, height: 1080 } },
 ] as const;
 
+/** Safari's and Firefox's engines, run on their own with `npm run test:e2e:engines`. */
+const engines = [
+  { name: 'iphone-safari', use: { ...devices['iPhone 13'] } },
+  { name: 'desktop-firefox', use: { ...devices['Desktop Firefox'] } },
+];
+
 /** Set PLAYWRIGHT_BASE_URL to test a deployed site (production or a preview) instead of a local build. */
 const remoteBaseURL = process.env.PLAYWRIGHT_BASE_URL;
+/** Local server port; set PLAYWRIGHT_PORT to run several checkouts (worktrees) at once. */
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 4173);
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -19,16 +27,18 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: remoteBaseURL ?? 'http://localhost:4173', trace: 'on-first-retry' },
-  projects: viewports.map((v) => ({
-    name: v.name,
-    use: { ...devices['Desktop Chrome'], ...v },
-  })),
+  use: { baseURL: remoteBaseURL ?? `http://localhost:${port}`, trace: 'on-first-retry' },
+  projects: process.env.E2E_ENGINES
+    ? engines
+    : viewports.map((v) => ({
+        name: v.name,
+        use: { ...devices['Desktop Chrome'], ...v },
+      })),
   webServer: remoteBaseURL
     ? undefined
     : {
-        command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-        url: 'http://localhost:4173',
+        command: `npm run build && npm run preview -- --port ${port} --strictPort`,
+        url: `http://localhost:${port}`,
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,
       },

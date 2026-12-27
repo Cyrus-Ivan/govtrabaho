@@ -1,25 +1,33 @@
-import { useId, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Download, FileCheck2, HardDrive, Lock, Share2, ShieldAlert } from 'lucide-react';
+import { Field, inputClass } from '@/components/form/Field';
 import { Button } from '@/components/ui/Button';
+import { InAppBrowserNote } from '@/components/ui/InAppBrowserNote';
 import { Modal } from '@/components/ui/Modal';
-import { cn } from '@/lib/cn';
+import { LABEL_MAX } from '@/model/constants';
 import { useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
 import { saveAs, type SaveMethod } from '@/session/actions';
+import { FileError } from '@/session/codec';
+import { FILE_EXTENSION } from '@/session/format';
 import {
   asDownloadFile,
   canShareFile,
   ensureExtension,
-  suggestFileName,
+  fileBaseName,
+  stripExtension,
   supportsFileSystemAccess,
 } from '@/session/fileSystem';
+import { NewPdsDialog } from './NewPdsDialog';
 
-/** All Open/Save dialogs, driven by the file UI store. Loaded on demand. */
+/** The New, Open and Save dialogs, driven by the file UI store. Loaded on demand. */
 export default function FileDialogs() {
   const dialog = useFileUi((s) => s.dialog);
   if (!dialog) return null;
   switch (dialog.kind) {
+    case 'new':
+      return <NewPdsDialog />;
     case 'save':
       return <SaveDialog />;
     case 'passphrase':
@@ -38,58 +46,20 @@ function useClose() {
   };
 }
 
-function Field({
-  label,
-  hint,
-  error,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  error?: string;
-  children: (id: string, describedBy: string | undefined) => ReactNode;
-}) {
-  const id = useId();
-  const hintId = `${id}-hint`;
-  const describedBy = error || hint ? hintId : undefined;
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
-        {label}
-      </label>
-      {children(id, describedBy)}
-      {(error || hint) && (
-        <p
-          id={hintId}
-          className={cn('mt-1.5 text-sm', error ? 'text-danger-text' : 'text-support')}
-        >
-          {error ?? hint}
-        </p>
-      )}
-    </div>
-  );
-}
-
-const inputClass =
-  'min-h-12 w-full rounded-lg border border-line-strong bg-surface px-3 text-strong focus-visible:border-line-focus';
-
 function SaveDialog() {
   const { t } = useTranslation();
   const onOpenChange = useClose();
   const close = useFileUi((s) => s.close);
   const profile = useSession((s) => s.profile);
   const file = useSession((s) => s.file);
-  const [name, setName] = useState(
-    () =>
-      file?.name ??
-      suggestFileName(profile?.personal.name.surname ?? '', profile?.personal.name.firstName ?? ''),
-  );
+  // The document name is the file name. Only the name is edited; the extension is fixed.
+  const [name, setName] = useState(() => (profile ? fileBaseName(profile) : ''));
   const [protect, setProtect] = useState(file?.encrypted ?? false);
   const [pass, setPass] = useState('');
   const [confirm, setConfirm] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<'failed' | 'unsavable' | false>(false);
 
   const canPick = supportsFileSystemAccess();
   const canShare = useMemo(
@@ -120,14 +90,15 @@ function SaveDialog() {
         method,
       });
       if (ok) close();
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      setFailed(e instanceof FileError && e.code === 'unsavable' ? 'unsavable' : 'failed');
     } finally {
       setBusy(false);
     }
   };
 
-  const primary: SaveMethod = canShare ? 'share' : canPick ? 'picker' : 'download';
+  // Phones share to Drive, Files or Messenger; elsewhere a download is the main action.
+  const primary: SaveMethod = canShare ? 'share' : 'download';
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     void run(primary);
@@ -141,17 +112,24 @@ function SaveDialog() {
       description={t('file.save_lead')}
       closeLabel={t('file.close')}
     >
-      <form onSubmit={onSubmit} className="grid gap-4" noValidate>
+      <form onSubmit={onSubmit} className="grid grid-cols-1 gap-4" noValidate>
         <Field label={t('file.save_name')}>
-          {(id) => (
-            <input
-              id={id}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={inputClass}
-              autoComplete="off"
-              spellCheck={false}
-            />
+          {({ id }) => (
+            <div className="border-line-strong bg-surface focus-within:border-line-focus focus-within:outline-line-focus flex min-h-12 w-full min-w-0 items-center rounded-lg border focus-within:outline-2 focus-within:outline-offset-[-1px]">
+              <input
+                id={id}
+                value={name}
+                maxLength={LABEL_MAX}
+                onChange={(e) => setName(stripExtension(e.target.value))}
+                className="text-strong placeholder:text-disabled w-0 min-w-0 flex-1 bg-transparent py-2 pl-3 outline-none"
+                autoComplete="off"
+                spellCheck={false}
+                aria-describedby={`${id}-ext`}
+              />
+              <span id={`${id}-ext`} className="text-support shrink-0 pr-3 pl-0.5 select-none">
+                {FILE_EXTENSION}
+              </span>
+            </div>
           )}
         </Field>
 
@@ -167,13 +145,13 @@ function SaveDialog() {
         </label>
 
         {protect && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field
               label={t('file.save_passphrase')}
               hint={t('file.save_passphraseHint')}
               error={passError}
             >
-              {(id, describedBy) => (
+              {({ id, describedBy }) => (
                 <input
                   id={id}
                   type="password"
@@ -187,7 +165,7 @@ function SaveDialog() {
               )}
             </Field>
             <Field label={t('file.save_confirm')}>
-              {(id) => (
+              {({ id }) => (
                 <input
                   id={id}
                   type="password"
@@ -201,6 +179,7 @@ function SaveDialog() {
           </div>
         )}
 
+        <InAppBrowserNote />
         <p className="bg-warning-weak text-strong flex gap-2 rounded-lg p-3 text-sm">
           <ShieldAlert className="text-warning-text mt-0.5 size-4 shrink-0" aria-hidden />
           {t('file.save_warning')}
@@ -208,7 +187,7 @@ function SaveDialog() {
 
         {failed && (
           <p role="alert" className="text-danger-text text-sm">
-            {t('file.save_failed')}
+            {t(failed === 'unsavable' ? 'file.save_unsavable' : 'file.save_failed')}
           </p>
         )}
 
@@ -216,7 +195,7 @@ function SaveDialog() {
           <Button variant="ghost" onClick={close} disabled={busy}>
             {t('file.cancel')}
           </Button>
-          {primary !== 'download' && (
+          {primary === 'share' && (
             <Button
               variant="outline"
               onClick={() => void run('download')}
@@ -226,14 +205,22 @@ function SaveDialog() {
               {t('file.save_download')}
             </Button>
           )}
+          {primary === 'download' && canPick && (
+            <Button
+              variant="transparent"
+              onClick={() => void run('picker')}
+              disabled={busy}
+              leftIcon={<HardDrive className="size-4" aria-hidden />}
+            >
+              {t('file.save_picker')}
+            </Button>
+          )}
           <Button
             type="submit"
             disabled={busy}
             leftIcon={
               primary === 'share' ? (
                 <Share2 className="size-4" aria-hidden />
-              ) : primary === 'picker' ? (
-                <HardDrive className="size-4" aria-hidden />
               ) : (
                 <Download className="size-4" aria-hidden />
               )
@@ -243,9 +230,7 @@ function SaveDialog() {
               ? t('file.busy')
               : primary === 'share'
                 ? t('file.save_share')
-                : primary === 'picker'
-                  ? t('file.save_picker')
-                  : t('file.save_download')}
+                : t('file.save_download')}
           </Button>
         </div>
       </form>
@@ -267,14 +252,14 @@ function PassphraseDialog({ dialog }: { dialog: Extract<FileDialog, { kind: 'pas
       closeLabel={t('file.close')}
     >
       <form
-        className="grid gap-4"
+        className="grid grid-cols-1 gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (value) dialog.resolve(value);
         }}
       >
         <Field label={t('file.save_passphrase')} error={wrong ? t('file.pass_wrong') : undefined}>
-          {(id, describedBy) => (
+          {({ id, describedBy }) => (
             <input
               id={id}
               type="password"
@@ -320,10 +305,10 @@ function ConflictDialog({ dialog }: { dialog: Extract<FileDialog, { kind: 'confl
       hint: t('file.conflict_useFileHint'),
     },
     {
-      id: 'device',
+      id: 'browser',
       icon: <HardDrive />,
-      title: t('file.conflict_keepDevice'),
-      hint: t('file.conflict_keepDeviceHint'),
+      title: t('file.conflict_keepBrowser'),
+      hint: t('file.conflict_keepBrowserHint'),
     },
     {
       id: 'copy',
@@ -341,11 +326,13 @@ function ConflictDialog({ dialog }: { dialog: Extract<FileDialog, { kind: 'confl
       closeLabel={t('file.close')}
       modalOnly
     >
-      <ul className="text-support mb-4 grid gap-1 text-sm">
-        <li>{t('file.conflict_device', { date: fmt.format(new Date(dialog.deviceUpdatedAt)) })}</li>
+      <ul className="text-support mb-4 grid grid-cols-1 gap-1 text-sm">
+        <li>
+          {t('file.conflict_browser', { date: fmt.format(new Date(dialog.browserUpdatedAt)) })}
+        </li>
         <li>{t('file.conflict_file', { date: fmt.format(new Date(dialog.fileUpdatedAt)) })}</li>
       </ul>
-      <div className="grid gap-2">
+      <div className="grid grid-cols-1 gap-2">
         {choices.map((c) => (
           <button
             key={c.id}

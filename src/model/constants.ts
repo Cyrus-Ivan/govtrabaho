@@ -2,6 +2,16 @@
 
 export const PROFILE_SCHEMA_VERSION = 1 as const;
 
+/**
+ * Maximum lengths of profile text fields. The schema enforces them, and inputs must pass them as
+ * `maxLength` so a user can never type or paste a value the schema (and therefore autosave and
+ * opening a saved file) would reject.
+ */
+export const TEXT_MAX = 500;
+export const LONG_TEXT_MAX = 4000;
+/** Document name. Names from files can be longer; see `clampLabel`. */
+export const LABEL_MAX = 120;
+
 export const EDUCATION_LEVELS = [
   'elementary',
   'secondary',

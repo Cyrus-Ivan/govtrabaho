@@ -9,7 +9,7 @@ export const MenuRadioGroup = DropdownMenu.RadioGroup;
 export const MenuSub = DropdownMenu.Sub;
 
 const panel =
-  'z-50 min-w-56 rounded-xl border border-line bg-surface p-1.5 text-strong shadow-lg ' +
+  'z-50 min-w-56 max-w-(--radix-dropdown-menu-content-available-width) rounded-xl border border-line bg-surface p-1.5 text-strong shadow-lg ' +
   'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95';
 
 export function MenuContent({
@@ -45,8 +45,8 @@ export function MenuItem({
   return (
     <DropdownMenu.Item className={cn(itemClass, className)} {...props}>
       {icon && <span className="text-support [&>svg]:size-4">{icon}</span>}
-      <span className="flex-1">{children}</span>
-      {hint && <span className="text-support text-xs">{hint}</span>}
+      <span className="min-w-0 flex-1 py-1">{children}</span>
+      {hint && <span className="text-support shrink-0 text-xs">{hint}</span>}
     </DropdownMenu.Item>
   );
 }

@@ -45,7 +45,7 @@ function ProgressRing({ value }: { value: number }) {
   );
 }
 
-/** Circular progress around the percentage, shown beside each part's name. */
+/** Circular progress around the percentage (the number alone), shown beside each part's name. */
 function PercentRing({ value, label }: { value: number; label: string }) {
   const percent = Math.round(value * 100);
   const done = value >= 1;
@@ -85,7 +85,7 @@ function PercentRing({ value, label }: { value: number; label: string }) {
         )}
         aria-hidden
       >
-        {percent}%
+        {percent}
       </span>
     </span>
   );
@@ -99,6 +99,7 @@ export function SectionNav({ current, onNavigate }: SectionNavProps) {
   const { t } = useTranslation();
   const baseId = useId();
   const profile = useSession((s) => s.profile);
+  const docId = profile?.id ?? '';
   const currentGroup = groupOf(current).id;
   // The part being worked on is open by default; the user's own clicks override that.
   const [toggled, setToggled] = useState<Partial<Record<GroupId, boolean>>>({});
@@ -174,7 +175,7 @@ export function SectionNav({ current, onNavigate }: SectionNavProps) {
               {isOpen && (
                 <ol
                   id={listId}
-                  className="border-line mb-2 ml-[1.625rem] grid gap-0.5 border-l pr-1 pl-3"
+                  className="border-line mb-2 ml-[1.625rem] grid grid-cols-1 gap-0.5 border-l pr-1 pl-3"
                 >
                   {group.steps.map((step) => {
                     const active = step === current;
@@ -182,8 +183,8 @@ export function SectionNav({ current, onNavigate }: SectionNavProps) {
                     return (
                       <li key={step}>
                         <Link
-                          to="/pds/$step"
-                          params={{ step }}
+                          to="/pds/d/$docId/$step"
+                          params={{ docId, step }}
                           onClick={onNavigate}
                           aria-current={active ? 'step' : undefined}
                           className={cn(

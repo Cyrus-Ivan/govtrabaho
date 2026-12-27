@@ -1,5 +1,7 @@
 import type { Profile } from '@/model/profile';
 import { QUESTION_IDS } from '@/model/constants';
+import { filled } from '@/forms/validate/rules';
+import { wesRows } from '@/forms/wes';
 import { GROUPS, type GroupId, type StepId } from './steps';
 
 /**
@@ -7,7 +9,6 @@ import { GROUPS, type GroupId, type StepId } from './steps';
  * were marked "N/A"). Optional fields such as middle name, e-mail, and ID numbers are not counted.
  * `null` means the section has nothing to fill in (Review), so it is left out of group progress.
  */
-const filled = (s: string | null | undefined) => !!s && s.trim().length > 0;
 const ratio = (checks: boolean[]) =>
   checks.length === 0 ? 1 : checks.filter(Boolean).length / checks.length;
 const listOrNa = (section: { na: boolean; items: unknown[] }) =>
@@ -86,9 +87,9 @@ export function stepProgress(p: Profile, step: StepId): number | null {
       return ratio([p.declaration.photoAssetId !== null, p.declaration.signatureAssetId !== null]);
     case 'wes': {
       if (p.work.na) return 1;
-      const included = p.wes.entries.filter((e) => e.include);
+      const included = wesRows(p);
       if (included.length === 0) return 0;
-      return ratio(included.map((e) => e.duties.some((d) => filled(d))));
+      return ratio(included.map(({ entry }) => entry.duties.some((d) => filled(d))));
     }
     case 'review':
       return null;

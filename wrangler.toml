@@ -2,6 +2,9 @@
 # Used by Cloudflare's Git integration: build with `npm run build`, deploy with `npx wrangler deploy`.
 name = "govtrabaho"
 compatibility_date = "2026-12-01"
+# Serve production at https://govtrabaho.govtrabaho.workers.dev. Written down so that a deployment keeps
+# the address on, whatever the dashboard says.
+workers_dev = true
 
 [assets]
 directory = "./dist"

@@ -1,55 +1,113 @@
-import { useState } from 'react';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { unlessLeaving } from '@/lib/leaving';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Construction, Eye, FilePlus2, ListOrdered } from 'lucide-react';
+import { ArrowLeft, ArrowRight, FileQuestion, ListOrdered } from 'lucide-react';
+import { EditorHeader } from '@/components/layout/EditorHeader';
 import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/buttonStyles';
+import { StorageProblem } from '@/components/ui/StorageProblem';
 import { Sheet } from '@/components/ui/Sheet';
-import { cn } from '@/lib/cn';
-import { useSession } from '@/stores/session';
+import { usePreviewUi } from '@/stores/previewUi';
+import { startSession, useSession } from '@/stores/session';
 import { SaveNudgeBanner } from '@/features/session/SaveNudgeBanner';
-import { PersonalStep } from './PersonalStep';
-import { PreviewPanel } from './PreviewPanel';
+import { TabConflictBanner } from '@/features/session/TabConflictBanner';
+import '@/i18n/form';
+import { SECTION_COMPONENTS } from './sections';
 import { SectionNav } from './SectionNav';
 import { overallProgress } from './progress';
 import { GROUPS, STEPS, groupOf, isStepId, stepIndex, type StepId } from './steps';
 
+/** The full-screen preview loads on first use, with the form renderer and its fonts. */
+const PreviewModal = lazy(
+  unlessLeaving(() =>
+    import('@/features/preview/PreviewModal').then((m) => ({ default: m.PreviewModal })),
+  ),
+);
+
 /**
- * Wizard shell. Responsive layout (plan §6.3):
- *  - < 640px: top progress bar + bottom sheet of sections, Form/Preview tabs, sticky bottom bar
- *  - 640–1023px: left drawer of sections, preview as a slide-over, sticky bottom bar
- *  - 1024–1279px: persistent sidebar, preview as a slide-over, inline actions
- *  - ≥ 1280px: persistent sidebar + persistent side-by-side preview
+ * Wizard shell: one section at a time. The form preview is a full-screen overlay opened from
+ * Export in the header (or File → Export…), at every screen size. Responsive layout (plan §6.3):
+ *  - < 640px: top progress bar + bottom sheet of sections, sticky bottom bar
+ *  - 640–1023px: left drawer of sections, sticky bottom bar
+ *  - ≥ 1024px: persistent sidebar, inline actions
  */
 export function WizardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const params = useParams({ strict: false }) as { step?: string };
+  const params = useParams({ strict: false }) as { docId?: string; step?: string };
+  const docId = params.docId ?? '';
   const step: StepId = params.step && isStepId(params.step) ? params.step : 'personal';
   const status = useSession((s) => s.status);
   const profile = useSession((s) => s.profile);
-  const startNew = useSession((s) => s.startNew);
+  const switchProfile = useSession((s) => s.switchProfile);
+  const [missing, setMissing] = useState<string | null>(null);
+
+  useEffect(startSession, []);
+
+  // The URL decides which document is open. Only react to the URL (not to the session), so that
+  // File → New or Open can activate a document just before navigating to it.
+  useEffect(() => {
+    if (status !== 'ready') return;
+    if (useSession.getState().profile?.id === docId) return;
+    let alive = true;
+    switchProfile(docId).then(
+      (ok) => {
+        if (alive && !ok) setMissing(docId);
+      },
+      () => useSession.setState({ status: 'error' }),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [docId, status, switchProfile]);
 
   const [sectionsOpen, setSectionsOpen] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [mobileView, setMobileView] = useState<'form' | 'preview'>('form');
+  const previewOpen = usePreviewUi((s) => s.open);
+  const setPreviewOpen = usePreviewUi((s) => s.setOpen);
+  // Close the preview when leaving the editor, so it does not reopen on the next visit.
+  useEffect(() => () => setPreviewOpen(false), [setPreviewOpen]);
 
-  if (status === 'loading') {
-    return <div className="container-page text-support py-10" aria-busy="true" />;
+  // A new section starts at its heading, for keyboard and screen reader users too.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownStep = useRef(step);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    heading.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  // Opening the document's own file from the not-found page makes it the active one.
+  if (missing === docId && profile?.id !== docId) {
+    return (
+      <>
+        <EditorHeader bare />
+        <main className="container-page grid flex-1 place-items-center py-16">
+          <div className="border-line bg-surface grid max-w-md justify-items-center gap-4 rounded-xl border p-8 text-center">
+            <FileQuestion className="text-brand-text size-10" aria-hidden />
+            <h1 className="text-xl font-bold">{t('doc.notFoundTitle')}</h1>
+            <p className="text-support">{t('doc.notFoundBody')}</p>
+            <Link to="/pds" className={buttonClasses('primary', 'lg')}>
+              {t('doc.allDocuments')}
+            </Link>
+          </div>
+        </main>
+      </>
+    );
   }
 
-  if (!profile) {
+  if (status === 'error')
     return (
-      <main className="container-page grid flex-1 place-items-center py-16">
-        <div className="border-line bg-surface grid max-w-md justify-items-center gap-4 rounded-xl border p-8 text-center">
-          <FilePlus2 className="text-brand-text size-10" aria-hidden />
-          <h1 className="text-xl font-bold">{t('wizard.noProfileTitle')}</h1>
-          <p className="text-support">{t('wizard.noProfileBody')}</p>
-          <Button size="lg" onClick={() => void startNew()}>
-            {t('landing.start')}
-          </Button>
-        </div>
-      </main>
+      <>
+        <EditorHeader bare />
+        <main className="container-page grid flex-1 place-items-center py-16">
+          <StorageProblem onRetry={() => void useSession.getState().init()} />
+        </main>
+      </>
     );
+
+  if (status === 'loading' || !profile || profile.id !== docId) {
+    return <div className="container-page text-support py-10" aria-busy="true" />;
   }
 
   const index = stepIndex(step);
@@ -61,10 +119,10 @@ export function WizardPage() {
   const group = groupOf(step);
   const groupIndex = GROUPS.indexOf(group);
   const overall = Math.round(overallProgress(profile) * 100);
+  const Section = SECTION_COMPONENTS[step];
 
   const go = (id: StepId) => {
-    setMobileView('form');
-    void navigate({ to: '/pds/$step', params: { step: id } });
+    void navigate({ to: '/pds/d/$docId/$step', params: { docId, step: id } });
     globalThis.scrollTo?.({ top: 0 });
   };
 
@@ -90,148 +148,104 @@ export function WizardPage() {
   );
 
   return (
-    <div className="flex flex-1">
-      {/* ≥1024: persistent sidebar */}
-      <aside className="border-line bg-surface sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto border-r lg:block xl:w-80">
-        <SectionNav current={step} />
-      </aside>
+    <>
+      <EditorHeader />
+      <div className="flex flex-1" data-editor>
+        {/* ≥1024: persistent sidebar */}
+        <aside className="border-line bg-surface sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto border-r lg:block xl:w-80">
+          <SectionNav current={step} />
+        </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* <1024: progress bar with section picker and preview toggle */}
-        <div className="border-line bg-surface sticky top-14 z-20 border-b sm:top-16 lg:hidden">
-          <div className="container-page flex items-center gap-2 py-2">
-            <button
-              type="button"
-              onClick={() => setSectionsOpen(true)}
-              className="hover:bg-hover flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left"
-              aria-haspopup="dialog"
-            >
-              <ListOrdered className="text-brand-text size-5 shrink-0" aria-hidden />
-              <span className="min-w-0">
-                <span className="text-support block text-xs">
-                  {t('wizard.partOf', {
-                    current: groupIndex + 1,
-                    total: GROUPS.length,
-                    group: t(`groups.${group.id}`),
-                  })}
-                </span>
-                <span className="block truncate text-sm font-semibold">{title}</span>
-              </span>
-            </button>
-            <div className="hidden sm:block">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPreviewOpen(true)}
-                leftIcon={<Eye className="size-4" aria-hidden />}
-              >
-                {t('nav.preview')}
-              </Button>
-            </div>
-          </div>
-          <div
-            className="bg-hover h-1"
-            role="progressbar"
-            aria-label={t('wizard.percentComplete', { percent: overall })}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={overall}
-          >
-            <div className="bg-brand h-full transition-all" style={{ width: `${overall}%` }} />
-          </div>
-          {/* <640: Form / Preview tabs */}
-          <div
-            className="container-page flex gap-1 py-2 sm:hidden"
-            role="tablist"
-            aria-label={t('nav.preview')}
-          >
-            {(['form', 'preview'] as const).map((v) => (
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* <1024: progress bar with section picker */}
+          <div className="border-line bg-surface sticky top-14 z-20 border-b sm:top-16 lg:hidden">
+            <div className="container-page flex items-center gap-2 py-2">
               <button
-                key={v}
                 type="button"
-                role="tab"
-                aria-selected={mobileView === v}
-                onClick={() => setMobileView(v)}
-                className={cn(
-                  'min-h-10 flex-1 rounded-lg text-sm font-semibold',
-                  mobileView === v
-                    ? 'bg-brand-weak text-brand-text'
-                    : 'text-support hover:bg-hover',
-                )}
+                onClick={() => setSectionsOpen(true)}
+                className="hover:bg-hover flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left"
+                aria-haspopup="dialog"
               >
-                {t(v === 'form' ? 'nav.form' : 'nav.preview')}
+                <ListOrdered className="text-brand-text size-5 shrink-0" aria-hidden />
+                <span className="min-w-0">
+                  <span className="text-support block text-xs">
+                    {t('wizard.partOf', {
+                      current: groupIndex + 1,
+                      total: GROUPS.length,
+                      group: t(`groups.${group.id}`),
+                    })}
+                  </span>
+                  <span className="block truncate text-sm font-semibold">{title}</span>
+                </span>
               </button>
-            ))}
-          </div>
-        </div>
-
-        <main className="flex-1 pb-28 lg:pb-12">
-          {mobileView === 'preview' ? (
-            <div className="sm:hidden">
-              <PreviewPanel />
             </div>
-          ) : null}
-          <div
-            className={cn(
-              'mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:py-10',
-              mobileView === 'preview' && 'hidden sm:block',
-            )}
-          >
-            <SaveNudgeBanner />
-            <header className="mb-6">
-              {meta.item && (
-                <p className="text-brand-text mb-1 text-xs font-semibold tracking-wide uppercase">
-                  {meta.item === 'WES' ? 'Attachment' : `PDS ${meta.item}`}
-                </p>
-              )}
-              <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
-              <p className="text-support mt-1">{t(`steps.${step}.description`)}</p>
-            </header>
-
-            <section className="border-line bg-surface rounded-xl border p-4 shadow-xs sm:p-6">
-              {step === 'personal' ? (
-                <PersonalStep />
-              ) : (
-                <div className="text-support flex items-start gap-3">
-                  <Construction className="mt-0.5 size-5 shrink-0" aria-hidden />
-                  <p>{t('wizard.placeholder')}</p>
-                </div>
-              )}
-            </section>
-
-            <div className="mt-8 hidden items-center justify-between gap-3 lg:flex">{actions}</div>
+            <div
+              className="bg-hover h-1"
+              role="progressbar"
+              aria-label={t('wizard.percentComplete', { percent: overall })}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={overall}
+            >
+              <div className="bg-brand h-full transition-all" style={{ width: `${overall}%` }} />
+            </div>
           </div>
-        </main>
 
-        {/* <1024: sticky bottom action bar */}
-        <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur lg:hidden">
-          <div className="container-page pb-safe flex items-center justify-between gap-3 pt-3">
-            {actions}
+          <main className="flex-1 pb-28 lg:pb-12">
+            <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:py-10">
+              <TabConflictBanner step={step} />
+              <SaveNudgeBanner />
+              <header className="mb-6">
+                <div>
+                  {meta.item && (
+                    <p className="text-brand-text mb-1 text-xs font-semibold tracking-wide uppercase">
+                      {meta.item === 'WES' ? t('wizard.attachment') : `PDS ${meta.item}`}
+                    </p>
+                  )}
+                  <h1
+                    ref={heading}
+                    tabIndex={-1}
+                    className="text-2xl font-bold outline-offset-4 sm:text-3xl"
+                  >
+                    {title}
+                  </h1>
+                  <p className="text-support mt-1">{t(`steps.${step}.description`)}</p>
+                </div>
+              </header>
+
+              <section className="border-line bg-surface rounded-xl border p-4 shadow-xs sm:p-6">
+                <Section />
+              </section>
+
+              <div className="mt-8 hidden items-center justify-between gap-3 lg:flex">
+                {actions}
+              </div>
+            </div>
+          </main>
+
+          {/* <1024: sticky bottom action bar */}
+          <div className="border-line bg-surface/95 fixed inset-x-0 bottom-0 z-20 border-t backdrop-blur lg:hidden">
+            <div className="container-page pb-safe flex items-center justify-between gap-3 pt-3">
+              {actions}
+            </div>
           </div>
         </div>
+
+        <Sheet
+          open={sectionsOpen}
+          onOpenChange={setSectionsOpen}
+          title={t('nav.sections')}
+          side="responsive-left"
+          closeLabel={t('file.close')}
+        >
+          <SectionNav current={step} onNavigate={() => setSectionsOpen(false)} />
+        </Sheet>
+        {previewOpen && (
+          <Suspense fallback={null}>
+            <PreviewModal open={previewOpen} onOpenChange={setPreviewOpen} />
+          </Suspense>
+        )}
       </div>
-
-      {/* ≥1280: persistent preview */}
-      <aside className="border-line bg-canvas sticky top-16 hidden h-[calc(100dvh-4rem)] w-[24rem] shrink-0 overflow-y-auto border-l xl:block 2xl:w-[30rem]">
-        <PreviewPanel />
-      </aside>
-
-      <Sheet
-        open={sectionsOpen}
-        onOpenChange={setSectionsOpen}
-        title={t('nav.sections')}
-        side="responsive-left"
-      >
-        <SectionNav current={step} onNavigate={() => setSectionsOpen(false)} />
-      </Sheet>
-      <Sheet
-        open={previewOpen}
-        onOpenChange={setPreviewOpen}
-        title={t('wizard.previewTitle')}
-        side="right"
-      >
-        <PreviewPanel />
-      </Sheet>
-    </div>
+    </>
   );
 }
