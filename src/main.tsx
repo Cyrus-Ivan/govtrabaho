@@ -10,12 +10,9 @@ import { router } from './app/router';
 import { initAnalytics } from './lib/analytics';
 import { isFilipinoPath } from './lib/paths';
 import { loadPrefs } from './lib/prefs';
-import { applyTheme, watchSystemTheme } from './lib/theme';
 import { usePrefs } from './stores/prefs';
 import { startSession, useSession } from './stores/session';
 
-applyTheme(loadPrefs().theme);
-watchSystemTheme(() => usePrefs.getState().theme);
 initAnalytics();
 watchForNewVersion();
 if (loadPrefs().lastProfileId) startSession();

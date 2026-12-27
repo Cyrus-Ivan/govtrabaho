@@ -45,7 +45,7 @@ export function LandingPage() {
       <section
         id="home"
         aria-labelledby="home-title"
-        className="screen-section-first from-kapwa-brand-900 to-kapwa-brand-700 dark:from-kapwa-brand-950 dark:to-kapwa-gray-950 flex flex-col justify-center bg-gradient-to-b text-white"
+        className="screen-section-first from-kapwa-brand-900 to-kapwa-brand-700 flex flex-col justify-center bg-gradient-to-b text-white"
       >
         <div className={`${inner} grid grid-cols-[minmax(0,1fr)] gap-5`}>
           <h1

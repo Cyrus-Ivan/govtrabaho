@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { VERSION_INFO, type PdsVersionId } from '@/forms/versions';
 
 const statusTone = {
-  current:
-    'bg-kapwa-green-50 text-kapwa-green-700 dark:bg-kapwa-green-950 dark:text-kapwa-green-300',
+  current: 'bg-kapwa-green-50 text-kapwa-green-700',
   transition: 'bg-warning-weak text-warning-text',
   superseded: 'bg-hover text-support',
 } as const;

@@ -56,13 +56,13 @@ export function EditorMenu() {
         </DropdownMenu.RadioGroup>
         {tab === 'file' && <FileMenuItems />}
         {tab === 'version' && <VersionItems showLabel={false} />}
-        {tab === 'settings' && <SettingsItems variant="inline" />}
+        {tab === 'settings' && <SettingsItems />}
       </MenuContent>
     </MenuRoot>
   );
 }
 
-/** Site and documents pages: a gear button with language and theme. */
+/** Site and documents pages: a gear button with the language. */
 export function SettingsIconMenu() {
   const { t } = useTranslation();
   return (

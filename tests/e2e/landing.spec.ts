@@ -96,12 +96,33 @@ test('settings in the site header; the notice strip only on the landing page', a
   await expect(notice).toBeVisible();
 
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('menuitem', { name: 'Theme' }).click();
-  await page.getByRole('menuitemradio', { name: 'Dark' }).click();
-  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.getByRole('menuitemradio')).toHaveText(['English', 'Filipino']);
+  await page.getByRole('menuitemradio', { name: 'English' }).click();
   await expectAccessible(page);
 
   await page.goto('/help');
   await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
   await expect(notice).toHaveCount(0);
+});
+
+test.describe('on a device in dark mode', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('the site stays light, also for visitors who once chose dark', async ({ page }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem('govtrabaho:prefs:v1', JSON.stringify({ theme: 'dark' })),
+    );
+    const expectLight = async () => {
+      await expect(page.locator('html')).not.toHaveClass(/dark/);
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(247, 247, 248)');
+    };
+    // Before the app starts, then with it.
+    await page.route('**/assets/index-*.js', (route) => route.abort());
+    await page.goto('/');
+    await expectLight();
+    await page.unroute('**/assets/index-*.js');
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Settings' })).toBeVisible();
+    await expectLight();
+  });
 });

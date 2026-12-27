@@ -6,7 +6,6 @@ import { cn } from '@/lib/cn';
 export const MenuRoot = DropdownMenu.Root;
 export const MenuTrigger = DropdownMenu.Trigger;
 export const MenuRadioGroup = DropdownMenu.RadioGroup;
-export const MenuSub = DropdownMenu.Sub;
 
 const panel =
   'z-50 min-w-56 max-w-(--radix-dropdown-menu-content-available-width) rounded-xl border border-line bg-surface p-1.5 text-strong shadow-lg ' +
@@ -76,28 +75,6 @@ export function MenuLabel({ children }: { children: ReactNode }) {
 
 export function MenuSeparator() {
   return <DropdownMenu.Separator className="bg-line my-1 h-px" />;
-}
-
-export function MenuSubTrigger({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
-  return (
-    <DropdownMenu.SubTrigger className={cn(itemClass, 'data-[state=open]:bg-hover')}>
-      {icon && <span className="text-support [&>svg]:size-4">{icon}</span>}
-      <span className="flex-1">{children}</span>
-      <span aria-hidden className="text-support">
-        ›
-      </span>
-    </DropdownMenu.SubTrigger>
-  );
-}
-
-export function MenuSubContent({ children }: { children: ReactNode }) {
-  return (
-    <DropdownMenu.Portal>
-      <DropdownMenu.SubContent sideOffset={4} collisionPadding={8} className={panel}>
-        {children}
-      </DropdownMenu.SubContent>
-    </DropdownMenu.Portal>
-  );
 }
 
 /** A menu item that renders its single child (e.g. a router Link) as the item element. */

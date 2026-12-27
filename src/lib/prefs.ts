@@ -8,7 +8,6 @@ const STORAGE_KEY = 'govtrabaho:prefs:v1';
 
 export interface Prefs {
   language: 'en' | 'fil';
-  theme: 'system' | 'light' | 'dark';
   lastProfileId: string | null;
   paper: PaperSettings;
   dismissedTips: string[];
@@ -19,7 +18,6 @@ export interface Prefs {
 
 export const DEFAULT_PREFS: Prefs = {
   language: 'en',
-  theme: 'system',
   lastProfileId: null,
   paper: DEFAULT_PAPER,
   dismissedTips: [],
@@ -35,10 +33,6 @@ export function sanitizePrefs(raw: unknown): Prefs | null {
   if ('language' in r) {
     if (r.language !== 'en' && r.language !== 'fil') return null;
     out.language = r.language;
-  }
-  if ('theme' in r) {
-    if (r.theme !== 'system' && r.theme !== 'light' && r.theme !== 'dark') return null;
-    out.theme = r.theme;
   }
   if ('lastProfileId' in r) {
     if (r.lastProfileId !== null && typeof r.lastProfileId !== 'string') return null;
