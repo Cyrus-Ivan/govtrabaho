@@ -89,6 +89,15 @@ describe('section progress', () => {
     expect(stepProgress(p, 'other')).toBeCloseTo(1 / 3);
   });
 
+  it('Other Information is complete with lists marked not applicable', () => {
+    const p = createEmptyProfile();
+    p.other.skills = ['Chess'];
+    p.other.na.distinctions = true;
+    expect(stepProgress(p, 'other')).toBeCloseTo(2 / 3);
+    p.other.na.memberships = true;
+    expect(stepProgress(p, 'other')).toBe(1);
+  });
+
   it('questions need an answer, and details for every "Yes"', () => {
     const p = createEmptyProfile();
     for (const q of Object.values(p.questions)) q.answer = false;

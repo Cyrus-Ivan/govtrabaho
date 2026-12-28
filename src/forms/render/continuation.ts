@@ -3,7 +3,7 @@ import { ELIGIBILITY_ROWS_ON_PAGE, eligibilityStarted } from '@/forms/eligibilit
 import { EDUCATION_LEVELS, entriesOf } from '@/forms/education';
 import type { Layout, LayoutCell, LayoutPage } from '@/forms/layouts/types';
 import { LEARNING_ROWS_ON_PAGE, learningStarted, learningFirstRow } from '@/forms/learning';
-import { OTHER_LISTS, OTHER_ROWS_ON_PAGE, otherFirstRow } from '@/forms/other';
+import { OTHER_LISTS, OTHER_ROWS_ON_PAGE, otherFirstRow, otherItems } from '@/forms/other';
 import { filled } from '@/forms/validate/rules';
 import type { PdsVersionId } from '@/forms/versions';
 import { VOLUNTARY_FIRST_ROW, VOLUNTARY_ROWS_ON_PAGE, voluntaryStarted } from '@/forms/voluntary';
@@ -106,7 +106,7 @@ export function continuationPages(p: Profile): Record<ContinuationCode, number> 
   const schools = EDUCATION_LEVELS.map(
     (level) => entriesOf(p.education, level).filter((e) => filled(e.school)).length,
   );
-  const other = OTHER_LISTS.map((list) => p.other[list].filter((s) => filled(s)).length);
+  const other = OTHER_LISTS.map((list) => otherItems(p, list).length);
   return {
     C5: p.family.children.na ? 0 : pagesFor(p.family.children.items.length, CHILDREN_ROWS_ON_PAGE),
     C6: Math.max(0, ...schools, 1) - 1,

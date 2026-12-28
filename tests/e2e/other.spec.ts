@@ -43,7 +43,8 @@ test('fill out Section VIII, keep it after reload, and see it in the preview', a
   await expect(field(page, 'Skill or hobby 1')).toHaveValue('Playing the guitar');
   await expect(field(page, 'Skill or hobby 2')).toHaveValue('Public speaking');
   await expect(field(page, 'Recognition 1')).toHaveValue(/Outstanding Barangay/);
-  await expect(page.getByText('No memberships added.')).toBeVisible();
+  await page.getByRole('checkbox', { name: /I have no memberships/ }).check();
+  await expect(page.getByRole('button', { name: 'Add a membership' })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 

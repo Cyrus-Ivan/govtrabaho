@@ -59,6 +59,9 @@ describe.each(PDS_VERSIONS)('continuation sheets on %s', (version) => {
     }));
     p.learning.items = many(22, (i) => ({ ...emptyLearning(`l${i}`), title: `Course ${i + 1}` }));
     p.other.skills = many(8, (i) => `Skill ${i + 1}`);
+    // Not printed, so it needs no sheet.
+    p.other.memberships = many(20, (i) => `Club ${i + 1}`);
+    p.other.na.memberships = true;
 
     const layout = expandLayout(p, await loadLayout(version));
     expect(layout.pages.map((x) => x.sheet)).toEqual([
