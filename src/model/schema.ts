@@ -156,6 +156,8 @@ export const profileSchema = z.object({
     pdsVersion: z.enum(PDS_VERSIONS),
     wesVersion: z.enum(WES_VERSIONS),
     paper: paperSettingsSchema,
+    /** Print the PDS answers in capital letters. Files from before this setting have none. */
+    uppercase: z.boolean().default(true),
   }),
   personal: z.object({
     name: personNameSchema,

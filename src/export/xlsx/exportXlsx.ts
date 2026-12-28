@@ -6,6 +6,7 @@ import type { RenderModel } from '@/forms/render/model';
 import { VERSION_INFO, type PdsVersionId } from '@/forms/versions';
 import { applicantName } from '@/forms/wes';
 import { formatDate } from '@/lib/dates';
+import { upperCaseAnswer } from '@/lib/upperCase';
 import type { Profile } from '@/model/profile';
 import { downloadFile } from '@/session/fileSystem';
 import { loadImages } from '../images';
@@ -30,6 +31,7 @@ export async function exportXlsx(options: {
   const res = await fetch(TEMPLATES[version]);
   if (!res.ok) throw new Error('Could not load the official workbook');
   const { citizenship } = profile.personal;
+  const country = citizenship.type === 'dual' ? citizenship.country : undefined;
   const xlsx = await writeXlsx({
     template: new Uint8Array(await res.arrayBuffer()),
     version,
@@ -42,7 +44,7 @@ export async function exportXlsx(options: {
     ),
     applicant: applicantName(profile),
     date: formatDate(profile.declaration.dateAccomplished, VERSION_INFO[version].dateFormat),
-    country: citizenship.type === 'dual' ? citizenship.country : undefined,
+    country: country && profile.meta.uppercase ? upperCaseAnswer(country) : country,
   });
   downloadFile(
     new File([xlsx as BlobPart], exportFileName(profile, 'pds', 'xlsx'), {

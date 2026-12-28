@@ -56,10 +56,10 @@ test('answer items 34–40, keep them after reload, and see them on page 4', asy
 
   const preview = await openPreview(page, 4);
   await expect(preview).toHaveAccessibleName(/Page 4 of 4/);
-  await expect(preview.locator('[data-value="I11:L11"]')).toHaveText('Cousin, Municipal Mayor');
+  await expect(preview.locator('[data-value="I11:L11"]')).toHaveText('COUSIN, MUNICIPAL MAYOR');
   await expect(preview.locator('[data-value="J20:L20"]')).toHaveText('15/01/2020');
-  await expect(preview.locator('[data-value="J21:L21"]')).toHaveText('Dismissed');
-  await expect(preview.locator('[data-value="I39:L39"]')).toHaveText('Canada');
+  await expect(preview.locator('[data-value="J21:L21"]')).toHaveText('DISMISSED');
+  await expect(preview.locator('[data-value="I39:L39"]')).toHaveText('CANADA');
   await expect(preview.locator('[data-value="L46"]')).toHaveText('PWD-123');
   await expect(preview.locator('[data-checked="YES"]')).toHaveCount(5);
   await expect(preview.locator('[data-checked="NO"]')).toHaveCount(7);
@@ -96,5 +96,5 @@ test('a long answer stays inside its space, with the rest on an attached sheet',
   });
   expect(over).toBeLessThanOrEqual(1);
   await expect(page.getByText(/too long for its space/)).toBeVisible();
-  await expect(previewPage(page, 5)).toContainText('detail59');
+  await expect(previewPage(page, 5)).toContainText('DETAIL59');
 });

@@ -48,9 +48,9 @@ test('fill out Section VIII, keep it after reload, and see it in the preview', a
   await expectAccessible(page);
 
   const preview = await previewPage3(page);
-  await expect(preview.locator('[data-value="A42:B42"]')).toHaveText('Playing the guitar');
-  await expect(preview.locator('[data-value="A43:B43"]')).toHaveText('Public speaking');
-  await expect(preview.locator('[data-value="C42:H42"]')).toHaveText(/Outstanding Barangay/);
+  await expect(preview.locator('[data-value="A42:B42"]')).toHaveText('PLAYING THE GUITAR');
+  await expect(preview.locator('[data-value="A43:B43"]')).toHaveText('PUBLIC SPEAKING');
+  await expect(preview.locator('[data-value="C42:H42"]')).toHaveText(/OUTSTANDING BARANGAY/);
   await expect(preview.locator('[data-value="I42:K42"]')).toHaveText('N/A');
 });
 

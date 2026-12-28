@@ -81,7 +81,7 @@ test('the official Excel workbook downloads with the answers and ticks', async (
 
   const zip = await JSZip.loadAsync(readFileSync((await file.path())!));
   const c1 = await zip.file('xl/worksheets/sheet1.xml')!.async('string');
-  expect(c1).toMatch(/<c r="D10"[^>]*t="inlineStr"[^>]*><is><t[^>]*>Dela Cruz/);
+  expect(c1).toMatch(/<c r="D10"[^>]*t="inlineStr"[^>]*><is><t[^>]*>DELA CRUZ/);
   const vml = await zip.file('xl/drawings/vmlDrawing1.vml')!.async('string');
   expect(vml).toContain('<x:Checked>1</x:Checked>');
 });

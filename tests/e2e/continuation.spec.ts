@@ -12,11 +12,11 @@ test('entries past a page’s rows are printed on a continuation sheet', async (
   }
   const third = await openPreview(page, 3);
   await expect(third).toHaveAccessibleName(/Page 3 of 5/);
-  await expect(third.locator('[data-value="A12:D12"]')).toHaveText('Organization number 7');
+  await expect(third.locator('[data-value="A12:D12"]')).toHaveText('ORGANIZATION NUMBER 7');
 
   const sheet = previewPage(page, 5);
   await expect(sheet).toContainText('CONTINUATION SHEET C9');
   await expect(sheet).toContainText('VOLUNTARY WORK');
-  await expect(sheet.locator('[data-value="A6:D6"]')).toHaveText('Organization number 8');
+  await expect(sheet.locator('[data-value="A6:D6"]')).toHaveText('ORGANIZATION NUMBER 8');
   await expectAccessible(page);
 });

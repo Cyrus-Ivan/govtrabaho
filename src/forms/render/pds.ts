@@ -28,7 +28,7 @@ export function buildPds(
   official: Layout,
 ): { layout: Layout; model: RenderModel } {
   const expanded = expandLayout(profile, official);
-  const model = toRenderModel(profile, expanded);
+  const model = toRenderModel(profile, expanded, { uppercase: profile.meta.uppercase });
   const layout = withoutSignatureHints(expanded, model);
   if (model.attachments.length === 0) return { layout, model };
   const extra = attachedPages(profile, model.attachments, layout.fonts.length);

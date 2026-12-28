@@ -29,6 +29,7 @@ The **PDS & WES Builder** works from start to finish: every section of the PDS, 
 | Landing page, documents page, document-editor header               | ✅      |
 | All PDS sections, validation, photo and e-signature                | ✅      |
 | Full-screen preview, print and PDF export (choice of paper size)   | ✅      |
+| PDS in capital letters or as typed, chosen per document            | ✅      |
 | Continuation sheets (C5–C11) for entries that do not fit           | ✅      |
 | PDS as the official Excel workbook (cells, tick boxes, pictures)   | ✅      |
 | Work Experience Sheet builder, with PDF and Word export            | ✅      |
