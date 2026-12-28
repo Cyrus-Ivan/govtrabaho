@@ -12,7 +12,7 @@ import {
 
 async function openWork(page: Page) {
   await startAt(page, 4);
-  await expect(page.getByRole('heading', { level: 1, name: 'Work experience' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Work Experience' })).toBeVisible();
 }
 
 test('fill out Section V, keep it after reload, and see it in the preview', async ({ page }) => {

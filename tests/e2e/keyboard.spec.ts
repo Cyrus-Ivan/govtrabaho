@@ -3,11 +3,11 @@ import { closePreview, expect, isNarrow, openPreview, startBlankPds, test } from
 test('a new section starts at its heading', async ({ page }) => {
   await startBlankPds(page);
   await page.getByRole('button', { name: 'Save & continue' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Family background' })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1, name: 'Family Background' })).toBeFocused();
 
   if (isNarrow(page)) await page.getByRole('button', { name: /Part 1 of 5/ }).click();
-  await page.getByRole('link', { name: 'Personal information' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Personal information' })).toBeFocused();
+  await page.getByRole('link', { name: 'Personal Information' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Personal Information' })).toBeFocused();
 });
 
 test('closing a dialog goes back to the button that opened it', async ({ page }) => {

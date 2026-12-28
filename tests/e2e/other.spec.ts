@@ -10,7 +10,7 @@ import {
 
 async function openOther(page: Page) {
   await startAt(page, 7);
-  await expect(page.getByRole('heading', { level: 1, name: 'Other information' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Other Information' })).toBeVisible();
 }
 
 /** An item's text field (the card's buttons carry the same name in their labels). */

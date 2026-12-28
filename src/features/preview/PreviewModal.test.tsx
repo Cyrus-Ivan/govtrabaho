@@ -146,7 +146,7 @@ describe('PreviewModal', () => {
     await page(1);
     expect(screen.getByText(/11 of 11 parts are not filled in yet/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Show' }));
-    await user.click(screen.getByRole('button', { name: 'Family background' }));
+    await user.click(screen.getByRole('button', { name: 'Family Background' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(navigate).toHaveBeenCalledWith(
       expect.objectContaining({ params: expect.objectContaining({ step: 'family' }) }),

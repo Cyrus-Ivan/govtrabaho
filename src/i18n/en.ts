@@ -149,7 +149,7 @@ const en = {
   },
   landing: {
     tabTitle: 'Free PDS and Work Experience Sheet builder',
-    title: 'Apply for government jobs with less hassle',
+    title: 'Apply for Government Jobs with Less Hassle',
     lead: 'Free tools for Filipino applicants. Start with the Personal Data Sheet: fill it out once, keep it, and update it for every application. No sign-up, and your data stays in your browser.',
     openBuilder: 'Open PDS Builder',
     continueNamed: 'Continue: {{name}}',
@@ -208,7 +208,7 @@ const en = {
       'Remove this document, with its photo and signature, from this browser? Files you downloaded stay in the Downloads folder. On a shared computer, delete them there too.',
     eraseConfirmUnsaved:
       'Your latest changes are not in a .govtrabaho file. If you continue, they are lost. Remove this document, with its photo and signature, from this browser?',
-    notFoundTitle: 'Document not found',
+    notFoundTitle: 'Document Not Found',
     notFoundBody:
       'This document is not in this browser. It may have been removed, or it was made in another browser. Open its .govtrabaho file to continue.',
   },
@@ -246,40 +246,40 @@ const en = {
       'Remove “{{name}}” from this browser? Saved .govtrabaho files are not affected. This cannot be undone.',
   },
   groups: {
-    about: 'About you',
-    education: 'Education & eligibility',
+    about: 'About You',
+    education: 'Education & Eligibility',
     experience: 'Experience',
     declarations: 'Declarations & ID',
     finish: 'Finish',
   },
   steps: {
     personal: {
-      title: 'Personal information',
+      title: 'Personal Information',
       description: 'Your name, birth details, IDs, and contact information.',
     },
-    family: { title: 'Family background', description: 'Spouse, parents, and children.' },
+    family: { title: 'Family Background', description: 'Spouse, parents, and children.' },
     education: {
-      title: 'Educational background',
+      title: 'Educational Background',
       description: 'Schools you attended, from elementary to graduate studies.',
     },
     eligibility: {
-      title: 'Civil service eligibility',
+      title: 'Civil Service Eligibility',
       description: 'Eligibilities, board or bar ratings, and licenses.',
     },
     work: {
-      title: 'Work experience',
+      title: 'Work Experience',
       description: 'All government and private jobs, starting with the most recent.',
     },
     voluntary: {
-      title: 'Voluntary work',
+      title: 'Voluntary Work',
       description: 'Civic, non-government, and volunteer organizations.',
     },
     learning: {
-      title: 'Learning and development',
+      title: 'Learning and Development',
       description: 'Trainings and programs you attended.',
     },
     other: {
-      title: 'Other information',
+      title: 'Other Information',
       description: 'Skills, hobbies, recognitions, and memberships.',
     },
     questions: {
@@ -291,7 +291,7 @@ const en = {
       description: 'Three references and a government-issued ID.',
     },
     signature: {
-      title: 'Photo and signature',
+      title: 'Photo and Signature',
       description: 'Passport-size photo and your e-signature.',
     },
     wes: {
@@ -299,7 +299,7 @@ const en = {
       description: 'Duties and accomplishments for jobs relevant to the position.',
     },
     review: {
-      title: 'Review and export',
+      title: 'Review and Export',
       description: 'Check for issues, choose a version and format, then download.',
     },
   },
@@ -456,11 +456,11 @@ const en = {
       },
       switchVersion: {
         q: 'What happens to my answers if I switch versions?',
-        a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch it in Review and export, or from the menu (☰) at the top of the editor, under Version.',
+        a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch it in Review and Export, or from the menu (☰) at the top of the editor, under Version.',
       },
       wes: {
         q: 'What is the Work Experience Sheet?',
-        a: 'An attachment to the PDS that describes your duties and accomplishments in the jobs relevant to the position. GovTrabaho takes the dates, positions and agencies from your Work experience, so you only add the details. Open it from Export in the editor, or from the Review step.',
+        a: 'An attachment to the PDS that describes your duties and accomplishments in the jobs relevant to the position. GovTrabaho takes the dates, positions and agencies from your Work Experience, so you only add the details. Open it from Export in the editor, or from the Review step.',
       },
       overflow: {
         q: 'What if my entries do not fit on the form?',
@@ -562,12 +562,12 @@ const en = {
     officialLink: 'Official CSC forms',
   },
   crash: {
-    title: 'This page could not be shown',
+    title: 'This Page Could Not Be Shown',
     body: 'GovTrabaho may have been updated, or the connection was lost. Your documents are still in this browser. Reload the page to continue.',
     reload: 'Reload the page',
   },
   notFound: {
-    title: 'Page not found',
+    title: 'Page Not Found',
     body: 'The page you are looking for does not exist.',
     home: 'Go to home',
   },

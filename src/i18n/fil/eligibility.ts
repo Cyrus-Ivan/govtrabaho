@@ -3,7 +3,7 @@ import type en from '../en/eligibility';
 
 const eligibility: DeepStrings<typeof en> = {
   eligibility: {
-    title: 'Civil service eligibility',
+    title: 'Civil Service Eligibility',
     hint: 'Career service, RA 1080 (board/bar), mga eligibility sa ilalim ng special laws, CES/CSEE, at Barangay eligibility. Isulat nang buo.',
     na: 'Hindi angkop: wala akong civil service eligibility',
     entry: 'Eligibility {{n}}',

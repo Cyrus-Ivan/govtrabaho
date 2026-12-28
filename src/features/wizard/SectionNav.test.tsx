@@ -21,8 +21,8 @@ describe('SectionNav', () => {
     expect(finish).toHaveTextContent(/^100$/);
     expect(finish).toHaveAttribute('aria-valuenow', '100');
     expect(finish).toHaveAccessibleName('Finish: 100% complete');
-    const about = screen.getByRole('progressbar', { name: /^About you/ });
+    const about = screen.getByRole('progressbar', { name: /^About You/ });
     expect(about).toHaveTextContent(/^0$/);
-    expect(about).toHaveAccessibleName('About you: 0% complete');
+    expect(about).toHaveAccessibleName('About You: 0% complete');
   });
 });

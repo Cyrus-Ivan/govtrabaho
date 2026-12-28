@@ -12,7 +12,7 @@ import {
 async function openLearning(page: Page) {
   await startAt(page, 6);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Learning and development' }),
+    page.getByRole('heading', { level: 1, name: 'Learning and Development' }),
   ).toBeVisible();
 }
 

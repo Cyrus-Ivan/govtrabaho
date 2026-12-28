@@ -7,12 +7,12 @@ const wes = {
     target: 'Position applied for',
     jobsTitle: 'Your jobs',
     jobsHint:
-      'These come from Work experience, most recent first. Include only the ones relevant to the position. Dates, position and agency are taken from there.',
+      'These come from Work Experience, most recent first. Include only the ones relevant to the position. Dates, position and agency are taken from there.',
     noJobs:
-      'Add your jobs in Work experience first. They will appear here, so you do not type them twice.',
+      'Add your jobs in Work Experience first. They will appear here, so you do not type them twice.',
     noWork:
-      'You marked Work experience as not applicable, so there is nothing to put on this sheet.',
-    goToWork: 'Go to Work experience',
+      'You marked Work Experience as not applicable, so there is nothing to put on this sheet.',
+    goToWork: 'Go to Work Experience',
     untitledJob: 'Job with no position yet',
     include: 'Include this job on the sheet',
     officeUnit: 'Name of office or unit',

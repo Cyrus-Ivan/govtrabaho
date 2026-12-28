@@ -1,11 +1,11 @@
 import { expect, expectNoHorizontalScroll, test } from './fixtures';
 
 const PAGES = [
-  ['/', 'en', 'Apply for government jobs with less hassle'],
+  ['/', 'en', 'Apply for Government Jobs with Less Hassle'],
   ['/help', 'en', 'Help'],
   ['/about', 'en', 'About GovTrabaho'],
   ['/privacy', 'en', 'Privacy'],
-  ['/fil', 'fil', 'Mag-apply sa trabaho sa gobyerno nang mas madali'],
+  ['/fil', 'fil', 'Mag-apply sa Trabaho sa Gobyerno nang Mas Madali'],
   ['/fil/help', 'fil', 'Tulong'],
 ] as const;
 

@@ -8,9 +8,9 @@ const family: DeepStrings<typeof en> = {
     spouseTitle: 'Asawa',
     spouseNa: 'Hindi angkop: wala akong asawa',
     singleTip:
-      'Pinili mo ang Walang asawa sa Personal na impormasyon. Kung wala kang asawa, i-tsek ang “Hindi angkop”.',
+      'Pinili mo ang Walang asawa sa Personal na Impormasyon. Kung wala kang asawa, i-tsek ang “Hindi angkop”.',
     marriedNaWarning:
-      'Pinili mo ang May asawa sa Personal na impormasyon, pero minarkahan mong hindi angkop ang asawa. Pakisuri.',
+      'Pinili mo ang May asawa sa Personal na Impormasyon, pero minarkahan mong hindi angkop ang asawa. Pakisuri.',
     occupation: 'Trabaho',
     employer: 'Employer/Pangalan ng negosyo',
     businessAddress: 'Address ng negosyo',
