@@ -52,6 +52,7 @@ export function createEmptyProfile(now: Date = new Date()): Profile {
       pdsVersion: DEFAULT_PDS_VERSION,
       wesVersion: 'wes-2025',
       paper: structuredClone(DEFAULT_PAPER),
+      uppercase: true,
     },
     personal: {
       name: emptyName(),

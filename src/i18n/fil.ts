@@ -348,6 +348,9 @@ const fil: Messages = {
     zoomOut: 'Paliitin',
     fitWidth: 'Ikasya sa lapad',
     paperSize: 'Laki ng papel',
+    letterCase: 'Mga titik sa PDS',
+    caseUpper: 'LAHAT MALAKI',
+    caseTyped: 'Ayon sa na-type',
     customPaper: 'Custom ({{widthMm}} × {{heightMm}} mm)',
     print: 'I-print',
     export: 'I-export',
@@ -486,6 +489,10 @@ const fil: Messages = {
       overflow: {
         q: 'Paano kung hindi kasya ang mga entry ko sa form?',
         a: 'Ipi-print ang mga ito sa mga karagdagang sheet pagkatapos ng pahina 4, na may mga pangalang gaya ng sa gabay ng form (C5 hanggang C11). Wala kang kailangang gawin: kusa silang naidaragdag sa preview, print, PDF at Excel file.',
+      },
+      letterCase: {
+        q: 'Bakit malalaking titik ang nasa PDS ko?',
+        a: 'Malalaking titik ang ginagamit ng GovTrabaho sa PDS maliban kung iba ang piliin mo. Para i-print ang mga sagot ayon sa pagka-type mo, piliin ang Ayon sa na-type sa Review at Export, o pindutin ang button ng mga titik sa itaas ng preview ng form. Nase-save ang napili kasama ng dokumento. Laging ayon sa na-type ang mga email address at ang Work Experience Sheet.',
       },
       formats: {
         q: 'Aling file ang dapat kong isumite?',

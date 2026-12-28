@@ -23,6 +23,8 @@ const review = {
     exportTitle: 'Print and export',
     exportLead:
       'Open a form to check it page by page. Print it, or export it as PDF, Excel or Word, from there.',
+    letterCaseHint:
+      'How your answers look on the printed and exported PDS. What you typed does not change, and email addresses and the Work Experience Sheet always stay as typed.',
     openPds: 'Open the PDS',
     openWes: 'Open the Work Experience Sheet',
     saveFile: 'Back up',

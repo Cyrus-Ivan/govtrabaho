@@ -60,11 +60,11 @@ test('fill out Section VI, keep it after reload, and see it in the preview', asy
 
   const preview = await previewPage3(page);
   await expect(preview.locator('[data-value="A6:D6"]')).toHaveText(
-    'Philippine Red Cross, Bonifacio Drive, Manila',
+    'PHILIPPINE RED CROSS, BONIFACIO DRIVE, MANILA',
   );
   await expect(preview.locator('[data-value="E6"]')).toHaveText('07/03/2020');
   await expect(preview.locator('[data-value="G7"]')).toHaveText('40');
-  await expect(preview.locator('[data-value="H7:K7"]')).toHaveText('House builder');
+  await expect(preview.locator('[data-value="H7:K7"]')).toHaveText('HOUSE BUILDER');
 });
 
 test('not applicable prints N/A and warns about abbreviations', async ({ page }) => {

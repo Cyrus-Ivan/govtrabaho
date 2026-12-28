@@ -3,6 +3,7 @@ import { filled } from '@/forms/validate/rules';
 import { VERSION_INFO, type PdsVersionId } from '@/forms/versions';
 import { formatDate } from '@/lib/dates';
 import { toPrintable } from '@/lib/printable';
+import { upperCaseAnswer } from '@/lib/upperCase';
 import type { Profile } from '@/model/profile';
 import type { Target } from './target';
 
@@ -70,7 +71,7 @@ export interface RenderNote {
 }
 
 export interface RenderOptions {
-  /** Write every value in capital letters (FR-1.9). */
+  /** Write every value but email addresses in capital letters (FR-1.9). */
   uppercase?: boolean;
 }
 
@@ -155,7 +156,7 @@ export function createContext(profile: Profile, layout: Layout, options: RenderO
     const clean = toPrintable(value.trim());
     if (clean.lost.length > 0)
       lost.set(sheet, new Set([...(lost.get(sheet) ?? []), ...clean.lost]));
-    return options.uppercase ? clean.text.toUpperCase() : clean.text;
+    return options.uppercase ? upperCaseAnswer(clean.text) : clean.text;
   };
   const answerFont = Math.max(
     0,

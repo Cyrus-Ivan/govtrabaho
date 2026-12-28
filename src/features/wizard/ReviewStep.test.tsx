@@ -116,6 +116,15 @@ describe('ReviewStep', () => {
     expect(screen.queryByText(/MS Excel format/)).toBeInTheDocument();
   });
 
+  it('sets the letters the PDS is printed in', async () => {
+    const { user } = setup(complete());
+    const group = screen.getByRole('group', { name: 'Letters on the PDS' });
+    expect(within(group).getByRole('radio', { name: 'ALL CAPITALS' })).toBeChecked();
+    await user.click(within(group).getByRole('radio', { name: 'As typed' }));
+    expect(within(group).getByRole('radio', { name: 'As typed' })).toBeChecked();
+    expect(useSession.getState().profile!.meta.uppercase).toBe(false);
+  });
+
   it('opens either form in the preview', async () => {
     const { user } = setup(complete());
     await user.click(screen.getByRole('button', { name: 'Open the Work Experience Sheet' }));

@@ -43,10 +43,10 @@ test('fill out Section IV, keep it after reload, and see it in the preview', asy
 
   const preview = await openPreview(page, 2);
   await expect(preview).toHaveAccessibleName(/Page 2 of 4/);
-  await expect(preview.locator('[data-value="A5:E5"]')).toHaveText('RA 1080 (Board/Bar)');
+  await expect(preview.locator('[data-value="A5:E5"]')).toHaveText('RA 1080 (BOARD/BAR)');
   await expect(preview.locator('[data-value="G5:H5"]')).toHaveText('15/08/2015');
   await expect(preview.locator('[data-value="M5"]')).toHaveText('01/08/2027');
-  await expect(preview.locator('[data-value="A6:E6"]')).toHaveText('Career Service Professional');
+  await expect(preview.locator('[data-value="A6:E6"]')).toHaveText('CAREER SERVICE PROFESSIONAL');
   await expect(preview.locator('[data-value="L6"]')).toHaveText('N/A');
   await closePreview(page);
 });

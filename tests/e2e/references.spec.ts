@@ -59,10 +59,10 @@ test('fill in references and ID, keep them after reload, and see the date on eve
   const preview = previewPage(page, 4);
   await expect(preview).toHaveAccessibleName(/Page 4 of 4/);
   await expect(preview.locator('[data-value="F64:I64"]')).toHaveText(today());
-  await expect(preview.locator('[data-value="A52:E52"]')).toHaveText('Maria L. Santos');
+  await expect(preview.locator('[data-value="A52:E52"]')).toHaveText('MARIA L. SANTOS');
   await expect(preview.locator('[data-value="G53:I53"]')).toHaveText('jose@example.com');
-  await expect(preview.locator('[data-value="D61"]')).toHaveText('Passport');
-  await expect(preview.locator('[data-value="D64:D65"]')).toHaveText('15/01/2020, DFA Manila');
+  await expect(preview.locator('[data-value="D61"]')).toHaveText('PASSPORT');
+  await expect(preview.locator('[data-value="D64:D65"]')).toHaveText('15/01/2020, DFA MANILA');
 });
 
 test('a contact that is not a phone number or e-mail is flagged', async ({ page }) => {

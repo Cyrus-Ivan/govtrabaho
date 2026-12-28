@@ -49,7 +49,7 @@ describe('PreviewModal', () => {
     const first = await page(1);
     expect(first).toHaveAccessibleName(/Page 1 of 4 of CS Form No\. 212, Revised 2026/);
     expect(first).toHaveTextContent('PERSONAL DATA SHEET');
-    expect(value(first, 'D10:N10')).toBe('Dela Cruz');
+    expect(value(first, 'D10:N10')).toBe('DELA CRUZ');
     expect(value(first, 'D13:F14')).toBe('07/03/1990');
     expect(first.querySelector('[data-checked="Male"]')).not.toBeNull();
     expect(await page(2)).toHaveTextContent('IV. CIVIL SERVICE ELIGIBILITY');
@@ -93,7 +93,7 @@ describe('PreviewModal', () => {
     });
     const fifth = await page(5);
     expect(fifth).toHaveAccessibleName(/^Page 5 of 5/);
-    expect(value(fifth, 'A6:D6')).toBe('Org 7');
+    expect(value(fifth, 'A6:D6')).toBe('ORG 7');
   }, 15_000);
 
   it('switches between the PDS and the Work Experience Sheet', async () => {
@@ -130,6 +130,18 @@ describe('PreviewModal', () => {
     await user.dblClick(first);
     expect(screen.getByTestId('preview-zoom')).toHaveTextContent('100%');
   });
+
+  it('prints in capital letters, or as typed when chosen', async () => {
+    const { user } = setup();
+    expect(value(await page(1), 'D10:N10')).toBe('DELA CRUZ');
+    await user.click(screen.getByRole('button', { name: 'Letters on the PDS: ALL CAPITALS' }));
+    await user.click(await screen.findByRole('menuitemradio', { name: 'As typed' }));
+    expect(value(await page(1), 'D10:N10')).toBe('Dela Cruz');
+    expect(useSession.getState().profile!.meta.uppercase).toBe(false);
+    // The Work Experience Sheet has no such choice.
+    await user.click(screen.getByRole('button', { name: 'Work Experience Sheet' }));
+    expect(screen.queryByRole('button', { name: /^Letters on the PDS/ })).toBeNull();
+  }, 15_000);
 
   it('follows the paper size', async () => {
     setup();

@@ -6,7 +6,10 @@ import { ReportProblem } from './ReportProblem';
 
 const GROUPS = [
   { id: 'start', faqs: ['whatPds', 'account', 'free', 'phone', 'version'] },
-  { id: 'filling', faqs: ['order', 'na', 'switchVersion', 'wes', 'overflow', 'formats', 'photo'] },
+  {
+    id: 'filling',
+    faqs: ['order', 'na', 'switchVersion', 'wes', 'overflow', 'letterCase', 'formats', 'photo'],
+  },
   {
     id: 'saving',
     faqs: ['saving', 'device', 'saveAs', 'conflict', 'multiple', 'remove', 'clear', 'passphrase'],

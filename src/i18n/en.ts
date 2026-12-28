@@ -333,6 +333,9 @@ const en = {
     zoomOut: 'Zoom out',
     fitWidth: 'Fit to width',
     paperSize: 'Paper size',
+    letterCase: 'Letters on the PDS',
+    caseUpper: 'ALL CAPITALS',
+    caseTyped: 'As typed',
     customPaper: 'Custom ({{widthMm}} × {{heightMm}} mm)',
     print: 'Print',
     export: 'Export',
@@ -468,6 +471,10 @@ const en = {
       overflow: {
         q: 'What if my entries do not fit on the form?',
         a: 'They are printed on continuation sheets after page 4, named as the form’s guide names them (C5 to C11). You do not have to do anything: they are added to the preview, print, PDF and Excel file on their own.',
+      },
+      letterCase: {
+        q: 'Why is my PDS in capital letters?',
+        a: 'GovTrabaho prints the PDS in capital letters unless you choose otherwise. To print your answers as you typed them, choose As typed in Review and Export, or press the letters button at the top of the form preview. The choice is saved with the document. Email addresses and the Work Experience Sheet are always printed as typed.',
       },
       formats: {
         q: 'Which file should I submit?',

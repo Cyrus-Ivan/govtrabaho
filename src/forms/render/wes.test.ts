@@ -72,6 +72,14 @@ describe('buildWes', () => {
     }
   });
 
+  it('prints as typed even when the PDS is in capital letters', () => {
+    const p = sampleProfile();
+    p.meta.uppercase = true;
+    const upper = text(buildWes(p));
+    p.meta.uppercase = false;
+    expect(upper).toEqual(text(buildWes(p)));
+  });
+
   it('signs electronically on the 2025 sheet only', () => {
     const p = sampleProfile();
     p.declaration.signatureAssetId = 'sig';
