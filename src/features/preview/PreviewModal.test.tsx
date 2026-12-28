@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { PdsVersionId } from '@/forms/versions';
 import { createEmptyProfile } from '@/model/profile';
+import { usePreviewUi } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
 import '@/i18n';
 import { PreviewModal } from './PreviewModal';
@@ -40,6 +41,7 @@ const value = (el: HTMLElement, ref: string) =>
 describe('PreviewModal', () => {
   afterEach(() => {
     useSession.getState().reset();
+    usePreviewUi.setState({ open: false, doc: 'pds' });
     navigate.mockReset();
   });
 
