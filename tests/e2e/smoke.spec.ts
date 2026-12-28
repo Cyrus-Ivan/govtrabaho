@@ -15,7 +15,7 @@ import {
 
 test('landing page renders, fits the screen, and is accessible', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('government jobs');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Government Jobs');
   await expect(page.getByRole('heading', { level: 2, name: 'PDS & WES Builder' })).toBeVisible();
   await expect(
     page.locator('#home').getByText('Not affiliated with the Civil Service Commission'),
