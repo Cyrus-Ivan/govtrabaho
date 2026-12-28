@@ -59,6 +59,9 @@ const en = {
       'At least 8 characters. If you forget it, the file cannot be opened. There is no way to reset it.',
     save_tooShort: 'Use at least 8 characters.',
     save_mismatch: 'The passphrases do not match.',
+    save_aboutTitle: 'What is a .govtrabaho file?',
+    save_aboutBody:
+      'It keeps your answers, photo and signature in one file. To continue on any phone or computer, move the file there, open GovTrabaho in a browser, and choose “Open .govtrabaho file”. Other apps, such as Word or Excel, cannot open it.',
     save_warning:
       'This file contains your personal information. Keep it safe and share it only with people you trust.',
     save_picker: 'Choose where to save',
