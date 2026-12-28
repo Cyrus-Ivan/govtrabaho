@@ -1,5 +1,6 @@
 import type { Profile } from '@/model/profile';
 import { QUESTION_IDS } from '@/model/constants';
+import { OTHER_LISTS } from '@/forms/other';
 import { filled } from '@/forms/validate/rules';
 import { wesRows } from '@/forms/wes';
 import { GROUPS, type GroupId, type StepId } from './steps';
@@ -61,11 +62,7 @@ export function stepProgress(p: Profile, step: StepId): number | null {
     case 'learning':
       return ratio([listOrNa(p.learning, (e) => e.title)]);
     case 'other':
-      return ratio([
-        p.other.skills.some(filled),
-        p.other.distinctions.some(filled),
-        p.other.memberships.some(filled),
-      ]);
+      return ratio(OTHER_LISTS.map((l) => p.other.na[l] || p.other[l].some(filled)));
     case 'questions':
       return ratio(
         QUESTION_IDS.map((q) => {

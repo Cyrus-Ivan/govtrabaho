@@ -35,7 +35,7 @@ describe('OtherStep', () => {
     await user.paste('Public speaking');
     await user.click(screen.getByRole('button', { name: 'Add a membership' }));
     await user.paste('Philippine Association of Social Workers');
-    expect(other()).toEqual({
+    expect(other()).toMatchObject({
       skills: ['Public speaking'],
       distinctions: [],
       memberships: ['Philippine Association of Social Workers'],
@@ -50,6 +50,17 @@ describe('OtherStep', () => {
     const inputs = screen.getAllByRole('textbox');
     expect(inputs).toHaveLength(3);
     for (const input of inputs) expect(input).toHaveAttribute('maxLength');
+  });
+
+  it('hides a list marked not applicable and keeps its items', async () => {
+    const { user, other } = setup((p) => void (p.other.memberships = ['Chess Club']));
+    const box = screen.getByRole('checkbox', { name: /I have no memberships/ });
+    await user.click(box);
+    expect(other().na).toEqual({ skills: false, distinctions: false, memberships: true });
+    expect(screen.queryByRole('button', { name: 'Add a membership' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Add a recognition' })).toBeInTheDocument();
+    await user.click(box);
+    expect(screen.getByLabelText('Membership 1')).toHaveValue('Chess Club');
   });
 
   it('puts a removed item back', async () => {

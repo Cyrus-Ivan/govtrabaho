@@ -28,6 +28,11 @@ describe('validateOther', () => {
     ).toEqual([]);
   });
 
+  it('skips a list marked not applicable', () => {
+    const na = { skills: false, distinctions: false, memberships: true };
+    expect(check({ memberships: ['GSIS', 'GSIS'], na })).toEqual([]);
+  });
+
   it('warns about repeated items in a list, ignoring case and spaces', () => {
     expect(check({ skills: ['Chess', ' chess '], memberships: ['Chess'] })).toEqual([
       'other.skills.1:otherDuplicate:warning',

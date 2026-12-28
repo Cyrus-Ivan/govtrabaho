@@ -215,6 +215,10 @@ export const profileSchema = z.object({
     skills: z.array(text).max(100),
     distinctions: z.array(text).max(100),
     memberships: z.array(text).max(100),
+    /** Lists marked "Not applicable". Files from before this setting have none. */
+    na: z
+      .object({ skills: z.boolean(), distinctions: z.boolean(), memberships: z.boolean() })
+      .default(() => ({ skills: false, distinctions: false, memberships: false })),
   }),
   questions: z.record(z.enum(QUESTION_IDS), answerSchema),
   references: z.array(referenceSchema).length(3),
