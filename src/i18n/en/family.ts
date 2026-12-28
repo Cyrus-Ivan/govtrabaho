@@ -6,9 +6,9 @@ const family = {
     spouseTitle: 'Spouse',
     spouseNa: 'Not applicable: I do not have a spouse',
     singleTip:
-      'You chose Single in Personal information. If you have no spouse, tick “Not applicable”.',
+      'You chose Single in Personal Information. If you have no spouse, tick “Not applicable”.',
     marriedNaWarning:
-      'You chose Married in Personal information, but marked spouse as not applicable. Please check.',
+      'You chose Married in Personal Information, but marked spouse as not applicable. Please check.',
     occupation: 'Occupation',
     employer: 'Employer/Business name',
     businessAddress: 'Business address',

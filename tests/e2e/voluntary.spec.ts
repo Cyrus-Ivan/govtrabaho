@@ -10,7 +10,7 @@ import {
 
 async function openVoluntary(page: Page) {
   await startAt(page, 5);
-  await expect(page.getByRole('heading', { level: 1, name: 'Voluntary work' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Voluntary Work' })).toBeVisible();
 }
 
 async function addEntry(

@@ -3,7 +3,7 @@ import type en from '../en/work';
 
 const work: DeepStrings<typeof en> = {
   work: {
-    title: 'Karanasan sa trabaho',
+    title: 'Karanasan sa Trabaho',
     hint: 'Isama ang trabaho sa pribadong sektor. Magsimula sa kasalukuyan o pinakahuling trabaho. Isulat nang buo ang titulo ng posisyon at pangalan ng ahensya o kumpanya. Huwag paikliin.',
     na: 'Hindi angkop: wala pa akong karanasan sa trabaho',
     entry: 'Trabaho {{n}}',

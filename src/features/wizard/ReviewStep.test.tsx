@@ -66,7 +66,7 @@ describe('ReviewStep', () => {
   it('lists the parts not filled in, with links', () => {
     setup(createEmptyProfile());
     const section = screen.getByRole('region', { name: 'Parts not filled in yet' });
-    expect(within(section).getByRole('link', { name: 'Family background' })).toHaveAttribute(
+    expect(within(section).getByRole('link', { name: 'Family Background' })).toHaveAttribute(
       'href',
       '/family',
     );
@@ -83,7 +83,7 @@ describe('ReviewStep', () => {
     expect(
       within(errors).getByRole('link', { name: 'Go to Work Experience Sheet' }),
     ).toHaveAttribute('href', '/wes');
-    expect(within(errors).getByRole('link', { name: /^Go to Work experience$/ })).toHaveAttribute(
+    expect(within(errors).getByRole('link', { name: /^Go to Work Experience$/ })).toHaveAttribute(
       'href',
       '/work',
     );

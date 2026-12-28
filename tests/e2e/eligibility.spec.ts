@@ -13,7 +13,7 @@ import {
 async function openEligibility(page: Page) {
   await startAt(page, 3);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Civil service eligibility' }),
+    page.getByRole('heading', { level: 1, name: 'Civil Service Eligibility' }),
   ).toBeVisible();
 }
 
@@ -57,7 +57,7 @@ test('not applicable hides the list, prints N/A and completes the section', asyn
   await expect(page.getByRole('button', { name: 'Add an eligibility' })).toHaveCount(0);
   await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   // Education 0%, eligibility 100% → Education & eligibility 50%.
-  expect(await partProgress(page, 'Education & eligibility', 2)).toBe('50');
+  expect(await partProgress(page, 'Education & Eligibility', 2)).toBe('50');
 
   await page.reload();
   await expect(

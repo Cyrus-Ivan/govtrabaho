@@ -11,7 +11,7 @@ import {
 async function openFamily(page: Page) {
   await startBlankPds(page);
   await page.getByRole('button', { name: 'Save & continue' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Family background' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Family Background' })).toBeVisible();
 }
 
 test('fill out Section II with children, keep it after reload, and complete its progress', async ({
@@ -40,7 +40,7 @@ test('fill out Section II with children, keep it after reload, and complete its 
 
   await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   // Family complete (100%), Personal empty (0%) → About you 50%.
-  expect(await partProgress(page, 'About you', 1)).toBe('50');
+  expect(await partProgress(page, 'About You', 1)).toBe('50');
 
   await page.reload();
   await expect(page.getByLabel('Full name')).toHaveCount(2);

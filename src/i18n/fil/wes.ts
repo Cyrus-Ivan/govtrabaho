@@ -9,12 +9,12 @@ const wes: DeepStrings<typeof en> = {
     target: 'Posisyong ina-applyan',
     jobsTitle: 'Iyong mga trabaho',
     jobsHint:
-      'Galing ang mga ito sa Karanasan sa trabaho, simula sa pinakabago. Isama lang ang mga may kaugnayan sa posisyon. Doon din kinukuha ang mga petsa, posisyon at ahensya.',
+      'Galing ang mga ito sa Karanasan sa Trabaho, simula sa pinakabago. Isama lang ang mga may kaugnayan sa posisyon. Doon din kinukuha ang mga petsa, posisyon at ahensya.',
     noJobs:
-      'Idagdag muna ang iyong mga trabaho sa Karanasan sa trabaho. Lalabas ang mga ito rito, kaya hindi mo na kailangang i-type ulit.',
+      'Idagdag muna ang iyong mga trabaho sa Karanasan sa Trabaho. Lalabas ang mga ito rito, kaya hindi mo na kailangang i-type ulit.',
     noWork:
-      'Minarkahan mong hindi angkop ang Karanasan sa trabaho, kaya walang ilalagay sa sheet na ito.',
-    goToWork: 'Pumunta sa Karanasan sa trabaho',
+      'Minarkahan mong hindi angkop ang Karanasan sa Trabaho, kaya walang ilalagay sa sheet na ito.',
+    goToWork: 'Pumunta sa Karanasan sa Trabaho',
     untitledJob: 'Trabahong wala pang posisyon',
     include: 'Isama ang trabahong ito sa sheet',
     officeUnit: 'Pangalan ng opisina o unit',

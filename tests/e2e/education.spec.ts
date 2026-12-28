@@ -13,7 +13,7 @@ async function openEducation(page: Page) {
   await page.getByRole('button', { name: 'Save & continue' }).click();
   await page.getByRole('button', { name: 'Save & continue' }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Educational background' }),
+    page.getByRole('heading', { level: 1, name: 'Educational Background' }),
   ).toBeVisible();
 }
 

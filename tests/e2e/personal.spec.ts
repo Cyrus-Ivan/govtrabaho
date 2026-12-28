@@ -43,7 +43,7 @@ test('fill out all of Section I, keep it after reload, and complete its progress
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');
   await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   // Personal information is complete (100%); About you averages it with Family (0%).
-  expect(await partProgress(page, 'About you', 1)).toBe('50');
+  expect(await partProgress(page, 'About You', 1)).toBe('50');
 
   await page.reload();
   await expect(page.getByLabel('Date of birth')).toHaveValue('07/03/1990');

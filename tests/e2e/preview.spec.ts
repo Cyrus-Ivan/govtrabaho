@@ -123,7 +123,7 @@ test('empty parts are pointed out, and the PDF still exports', async ({ page }) 
   await dialog.getByRole('button', { name: 'Export' }).click();
   await page.getByRole('menuitem', { name: 'PDS - PDF document (.pdf)' }).click();
   const confirm = page.getByRole('dialog', { name: 'Some parts are not filled in yet' });
-  await expect(confirm).toContainText('Family background');
+  await expect(confirm).toContainText('Family Background');
   const download = page.waitForEvent('download');
   await confirm.getByRole('button', { name: 'Export anyway' }).click();
   const file = await download;
@@ -135,7 +135,7 @@ test('empty parts are pointed out, and the PDF still exports', async ({ page }) 
 
   // A part in the list takes you there.
   await dialog.getByRole('button', { name: 'Show' }).click();
-  await dialog.getByRole('button', { name: 'Family background' }).click();
+  await dialog.getByRole('button', { name: 'Family Background' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL(/\/family$/);
 });

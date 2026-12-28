@@ -25,17 +25,17 @@ function setup(profile: Profile = sampleProfile()) {
 describe('WesStep', () => {
   afterEach(() => useSession.getState().reset());
 
-  it('points to Work experience when there are no jobs', () => {
+  it('points to Work Experience when there are no jobs', () => {
     setup(createEmptyProfile());
-    expect(screen.getByText(/Add your jobs in Work experience first/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Go to Work experience' })).toBeInTheDocument();
+    expect(screen.getByText(/Add your jobs in Work Experience first/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to Work Experience' })).toBeInTheDocument();
   });
 
   it('explains when work experience is not applicable', () => {
     const p = sampleProfile();
     p.work.na = true;
     setup(p);
-    expect(screen.getByText(/marked Work experience as not applicable/)).toBeInTheDocument();
+    expect(screen.getByText(/marked Work Experience as not applicable/)).toBeInTheDocument();
   });
 
   it('lists jobs from the PDS, most recent first, with their dates', () => {

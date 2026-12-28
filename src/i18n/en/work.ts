@@ -1,7 +1,7 @@
 /** Work experience section: field copy, plus its messages under `issues`. */
 const work = {
   work: {
-    title: 'Work experience',
+    title: 'Work Experience',
     hint: 'Include private employment. Start with your current or most recent job. Write position titles and agency or company names in full. Do not abbreviate.',
     na: 'Not applicable: I have no work experience',
     entry: 'Job {{n}}',

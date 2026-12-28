@@ -1,8 +1,8 @@
 import { expect, expectAccessible, openPreview, previewPage, startAt, test } from './fixtures';
 
 test('entries past a page’s rows are printed on a continuation sheet', async ({ page }) => {
-  await startAt(page, 5); // Voluntary work
-  await expect(page.getByRole('heading', { level: 1, name: 'Voluntary work' })).toBeVisible();
+  await startAt(page, 5); // Voluntary Work
+  await expect(page.getByRole('heading', { level: 1, name: 'Voluntary Work' })).toBeVisible();
   for (let i = 1; i <= 8; i++) {
     await page.getByRole('button', { name: /^Add (an|another) organization$/ }).click();
     await page
