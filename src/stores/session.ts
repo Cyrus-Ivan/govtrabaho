@@ -44,6 +44,8 @@ interface SessionState {
   setPdsVersion: (version: PdsVersionId) => void;
   /** Paper size the document prints and exports on. Also the default for new documents. */
   setPaperSize: (size: PaperSize) => void;
+  /** Print the PDS in capital letters, or with the answers as typed. */
+  setUppercase: (uppercase: boolean) => void;
   /** Rename the active document (empty means: named after the applicant). */
   setLabel: (label: string, updatedAt?: string) => void;
   markFileSaved: (file: FileState) => void;
@@ -284,6 +286,12 @@ export const useSession = create<SessionState>((set, get) => {
       });
       const prefs = loadPrefs();
       updatePrefs({ paper: { ...prefs.paper, size: structuredClone(size) } });
+    },
+
+    setUppercase(uppercase) {
+      get().update((p) => {
+        p.meta.uppercase = uppercase;
+      });
     },
 
     setLabel(label, updatedAt) {

@@ -21,7 +21,7 @@ test('the preview shows the official form with the answers filled in', async ({ 
   const preview = await openPreview(page);
   await expect(preview).toHaveAccessibleName(/Page 1 of 4 of CS Form No\. 212, Revised 2026/);
   await expect(preview).toContainText('PERSONAL DATA SHEET');
-  await expect(preview.locator('[data-value="D10:N10"]')).toHaveText('Dela Cruz');
+  await expect(preview.locator('[data-value="D10:N10"]')).toHaveText('DELA CRUZ');
   await expect(preview.locator('[data-value="D13:F14"]')).toHaveText('07/03/1990');
   await expect(preview.locator('[data-checked="Female"]')).toHaveCount(1);
   await expectNoHorizontalScroll(page);
@@ -44,7 +44,7 @@ test('the preview follows the form version and new answers', async ({ page }) =>
 
   await page.getByLabel('Surname').fill('Santos');
   preview = await openPreview(page);
-  await expect(preview.locator('[data-value="D10:N10"]')).toHaveText('Santos');
+  await expect(preview.locator('[data-value="D10:N10"]')).toHaveText('SANTOS');
 });
 
 test('the editor shows one thing at a time: the preview opens only from its button', async ({
@@ -112,6 +112,22 @@ test('the paper size changes the pages and is kept with the document', async ({ 
   await expect(previewDialog(page).getByText(/PDS 2026 · A4/)).toBeVisible();
 });
 
+test('the letters chosen for the PDS are kept with the document', async ({ page }) => {
+  await startBlankPds(page);
+  await page.getByLabel('Surname').fill('Dela Cruz');
+  const first = await openPreview(page);
+  await previewDialog(page)
+    .getByRole('button', { name: /^Letters on the PDS/ })
+    .click();
+  await page.getByRole('menuitemradio', { name: 'As typed' }).click();
+  await expect(first.locator('[data-value="D10:N10"]')).toHaveText('Dela Cruz');
+  await expectNoHorizontalScroll(page);
+  await closePreview(page);
+  await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
+  await page.goto(page.url().replace(/[^/]+$/, 'review'));
+  await expect(page.getByRole('radio', { name: 'As typed' })).toBeChecked();
+});
+
 test('empty parts are pointed out, and the PDF still exports', async ({ page }) => {
   await startBlankPds(page);
   await page.getByLabel('Surname').fill('Dela Cruz');
@@ -123,7 +139,7 @@ test('empty parts are pointed out, and the PDF still exports', async ({ page }) 
   await dialog.getByRole('button', { name: 'Export' }).click();
   await page.getByRole('menuitem', { name: 'PDS - PDF document (.pdf)' }).click();
   const confirm = page.getByRole('dialog', { name: 'Some parts are not filled in yet' });
-  await expect(confirm).toContainText('Family background');
+  await expect(confirm).toContainText('Family Background');
   const download = page.waitForEvent('download');
   await confirm.getByRole('button', { name: 'Export anyway' }).click();
   const file = await download;
@@ -135,7 +151,7 @@ test('empty parts are pointed out, and the PDF still exports', async ({ page }) 
 
   // A part in the list takes you there.
   await dialog.getByRole('button', { name: 'Show' }).click();
-  await dialog.getByRole('button', { name: 'Family background' }).click();
+  await dialog.getByRole('button', { name: 'Family Background' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL(/\/family$/);
 });

@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
+  CaseUpper,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -106,6 +107,7 @@ export function PreviewModal({
   const setDoc = usePreviewUi((s) => s.setDoc);
   const { profile, pds, wes, layout, model, assetUrls, failed } = usePreviewData(doc);
   const setPaperSize = useSession((s) => s.setPaperSize);
+  const setUppercase = useSession((s) => s.setUppercase);
 
   // State, not a ref: the dialog's content mounts after this component, and the hooks need it.
   const [scrollEl, setScrollEl, width] = useWidth();
@@ -146,6 +148,7 @@ export function PreviewModal({
     preset === 'custom'
       ? t('preview.customPaper', paperDimensionsMm(paper.size))
       : shortPaperLabel(preset);
+  const caseLabel = t(profile.meta.uppercase ? 'preview.caseUpper' : 'preview.caseTyped');
   const missingWes: StepId[] = (stepProgress(profile, 'wes') ?? 1) < 1 ? ['wes'] : [];
   const missingPds = incompleteSteps(profile);
   const missing = doc === 'wes' ? missingWes : missingPds;
@@ -256,6 +259,30 @@ export function PreviewModal({
                 {docLabel} · {paperLabel}
               </p>
             </div>
+
+            {/* The Work Experience Sheet always prints as typed. */}
+            {doc === 'pds' && (
+              <MenuRoot>
+                <MenuTrigger
+                  className={barButton}
+                  aria-label={`${t('preview.letterCase')}: ${caseLabel}`}
+                >
+                  <CaseUpper className="size-5" aria-hidden />
+                  <span className="hidden md:inline">{caseLabel}</span>
+                  <ChevronDown className="hidden size-4 text-white/70 md:block" aria-hidden />
+                </MenuTrigger>
+                <MenuContent align="end">
+                  <MenuLabel>{t('preview.letterCase')}</MenuLabel>
+                  <MenuRadioGroup
+                    value={profile.meta.uppercase ? 'upper' : 'typed'}
+                    onValueChange={(v) => setUppercase(v === 'upper')}
+                  >
+                    <MenuRadioItem value="upper">{t('preview.caseUpper')}</MenuRadioItem>
+                    <MenuRadioItem value="typed">{t('preview.caseTyped')}</MenuRadioItem>
+                  </MenuRadioGroup>
+                </MenuContent>
+              </MenuRoot>
+            )}
 
             <MenuRoot>
               <MenuTrigger

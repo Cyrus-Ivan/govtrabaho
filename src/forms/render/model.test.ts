@@ -327,6 +327,13 @@ describe('toRenderModel', () => {
 
   it('leaves Section VIII blank until a list has an entry', () => {
     expect(page3(model((p) => void (p.other.skills = [''])))).toEqual({});
+    const marked = page3(
+      model((p) => {
+        p.other.memberships = ['Chess Club'];
+        p.other.na.memberships = true;
+      }),
+    );
+    expect(marked['I42:K42']).toBe('N/A');
   });
 
   it('writes N/A across an empty Section VIII once the applicant has gone past it', () => {

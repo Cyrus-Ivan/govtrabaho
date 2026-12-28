@@ -34,8 +34,8 @@ test('build the Work Experience Sheet from the PDS jobs and export it', async ({
   await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
 
   await goToStep(page, 'wes');
-  await expect(page.getByText(/Add your jobs in Work experience first/)).toBeVisible();
-  await page.getByRole('link', { name: 'Go to Work experience' }).click();
+  await expect(page.getByText(/Add your jobs in Work Experience first/)).toBeVisible();
+  await page.getByRole('link', { name: 'Go to Work Experience' }).click();
   await expect(page).toHaveURL(editorUrl('work'));
 
   await addJob(page, 'Administrative Officer V', 'Department of Education', '01032021');
@@ -108,7 +108,7 @@ test('every PDF option exports its own form, whichever form is on screen', async
 
   // The PDS is on screen, but the warning and the file follow the option.
   await exportAs('WES - PDF document (.pdf)', 'Work Experience Sheet', 'WES-2025_DELA-CRUZ.pdf');
-  await exportAs('PDS - PDF document (.pdf)', 'Family background', 'PDS-2026_DELA-CRUZ.pdf');
+  await exportAs('PDS - PDF document (.pdf)', 'Family Background', 'PDS-2026_DELA-CRUZ.pdf');
   await exportAs(
     'PDS and WES - PDF document (.pdf)',
     'Work Experience Sheet',

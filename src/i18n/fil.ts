@@ -70,6 +70,9 @@ const fil: Messages = {
       'Hindi bababa sa 8 character. Kapag nakalimutan mo ito, hindi na mabubuksan ang file. Walang paraan para i-reset ito.',
     save_tooShort: 'Gumamit ng hindi bababa sa 8 character.',
     save_mismatch: 'Hindi magkapareho ang mga passphrase.',
+    save_aboutTitle: 'Ano ang .govtrabaho file?',
+    save_aboutBody:
+      'Nasa iisang file nito ang iyong mga sagot, litrato at pirma. Para magpatuloy sa kahit anong phone o computer, ilipat doon ang file, buksan ang GovTrabaho sa browser, at piliin ang “Buksan ang .govtrabaho file”. Hindi ito mabubuksan ng ibang app, gaya ng Word o Excel.',
     save_warning:
       'May personal na impormasyon mo ang file na ito. Ingatan ito at ibahagi lamang sa mga taong pinagkakatiwalaan mo.',
     save_picker: 'Pumili kung saan ise-save',
@@ -163,7 +166,7 @@ const fil: Messages = {
   },
   landing: {
     tabTitle: 'Libreng gawaan ng PDS at Work Experience Sheet',
-    title: 'Mag-apply sa trabaho sa gobyerno nang mas madali',
+    title: 'Mag-apply sa Trabaho sa Gobyerno nang Mas Madali',
     lead: 'Libreng tools para sa mga Pilipinong aplikante. Magsimula sa Personal Data Sheet: sagutan ito nang isang beses, itabi, at i-update sa bawat aplikasyon. Walang sign-up, at nasa browser mo lang ang iyong datos.',
     openBuilder: 'Buksan ang PDS Builder',
     continueNamed: 'Ituloy: {{name}}',
@@ -222,7 +225,7 @@ const fil: Messages = {
       'Alisin ang dokumentong ito, kasama ang larawan at pirma, sa browser na ito? Mananatili sa Downloads folder ang mga file na na-download mo. Kung hindi sa iyo ang computer, burahin din ang mga iyon.',
     eraseConfirmUnsaved:
       'Wala sa .govtrabaho file ang mga huli mong binago. Mawawala ang mga ito kung itutuloy mo. Alisin ang dokumentong ito, kasama ang larawan at pirma, sa browser na ito?',
-    notFoundTitle: 'Hindi makita ang dokumento',
+    notFoundTitle: 'Hindi Makita ang Dokumento',
     notFoundBody:
       'Wala sa browser na ito ang dokumentong ito. Maaaring tinanggal ito, o ginawa sa ibang browser. Buksan ang .govtrabaho file nito para ituloy.',
   },
@@ -261,15 +264,15 @@ const fil: Messages = {
       'Alisin ang “{{name}}” sa browser na ito? Hindi apektado ang mga na-save na .govtrabaho file. Hindi na ito maibabalik.',
   },
   groups: {
-    about: 'Tungkol sa iyo',
-    education: 'Edukasyon at eligibility',
+    about: 'Tungkol sa Iyo',
+    education: 'Edukasyon at Eligibility',
     experience: 'Karanasan',
-    declarations: 'Mga deklarasyon at ID',
+    declarations: 'Mga Deklarasyon at ID',
     finish: 'Pagtatapos',
   },
   steps: {
     personal: {
-      title: 'Personal na impormasyon',
+      title: 'Personal na Impormasyon',
       description: 'Pangalan, kapanganakan, mga ID, at contact information.',
     },
     family: { title: 'Pamilya', description: 'Asawa, magulang, at mga anak.' },
@@ -278,35 +281,35 @@ const fil: Messages = {
       description: 'Mga paaralang pinasukan, mula elementarya hanggang graduate studies.',
     },
     eligibility: {
-      title: 'Civil service eligibility',
+      title: 'Civil Service Eligibility',
       description: 'Mga eligibility, board o bar rating, at lisensya.',
     },
     work: {
-      title: 'Karanasan sa trabaho',
+      title: 'Karanasan sa Trabaho',
       description: 'Lahat ng trabaho sa gobyerno at pribado, simula sa pinakabago.',
     },
     voluntary: {
-      title: 'Boluntaryong gawain',
+      title: 'Boluntaryong Gawain',
       description: 'Mga civic, non-government, at volunteer na organisasyon.',
     },
     learning: {
-      title: 'Learning and development',
+      title: 'Learning and Development',
       description: 'Mga training at programang dinaluhan.',
     },
     other: {
-      title: 'Iba pang impormasyon',
+      title: 'Iba Pang Impormasyon',
       description: 'Mga kasanayan, libangan, parangal, at membership.',
     },
     questions: {
-      title: 'Mga tanong 34 hanggang 40',
+      title: 'Mga Tanong 34 hanggang 40',
       description: 'Mga Oo/Hindi na tanong tungkol sa kamag-anak, kaso, at estado.',
     },
     references: {
-      title: 'Mga reference at ID',
+      title: 'Mga Reference at ID',
       description: 'Tatlong reference at isang government-issued ID.',
     },
     signature: {
-      title: 'Litrato at pirma',
+      title: 'Litrato at Pirma',
       description: 'Passport-size na litrato at iyong e-signature.',
     },
     wes: {
@@ -314,7 +317,7 @@ const fil: Messages = {
       description: 'Mga tungkulin at nagawa sa mga trabahong may kaugnayan sa posisyon.',
     },
     review: {
-      title: 'Review at export',
+      title: 'Review at Export',
       description: 'Suriin ang mga isyu, pumili ng bersyon at format, at i-download.',
     },
   },
@@ -345,6 +348,9 @@ const fil: Messages = {
     zoomOut: 'Paliitin',
     fitWidth: 'Ikasya sa lapad',
     paperSize: 'Laki ng papel',
+    letterCase: 'Mga titik sa PDS',
+    caseUpper: 'LAHAT MALAKI',
+    caseTyped: 'Ayon sa na-type',
     customPaper: 'Custom ({{widthMm}} × {{heightMm}} mm)',
     print: 'I-print',
     export: 'I-export',
@@ -474,15 +480,19 @@ const fil: Messages = {
       },
       switchVersion: {
         q: 'Ano ang mangyayari sa mga sagot ko kapag nagpalit ako ng bersyon?',
-        a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit nito sa Review at export, o mula sa menu (☰) sa itaas ng editor, sa ilalim ng Bersyon.',
+        a: 'Walang nawawala. Ipinapakita ng bawat bersyon ang mga field na ginagamit nito. Naiitabi ang mga sagot sa mga field na wala sa isang bersyon at bumabalik kapag nagpalit ka ulit. Magpalit nito sa Review at Export, o mula sa menu (☰) sa itaas ng editor, sa ilalim ng Bersyon.',
       },
       wes: {
         q: 'Ano ang Work Experience Sheet?',
-        a: 'Kalakip ng PDS na naglalarawan ng iyong mga tungkulin at nagawa sa mga trabahong may kaugnayan sa posisyon. Kinukuha ng GovTrabaho ang mga petsa, posisyon at ahensya mula sa iyong Karanasan sa trabaho, kaya mga detalye na lang ang idadagdag mo. Buksan ito mula sa Export sa editor, o sa hakbang na Review.',
+        a: 'Kalakip ng PDS na naglalarawan ng iyong mga tungkulin at nagawa sa mga trabahong may kaugnayan sa posisyon. Kinukuha ng GovTrabaho ang mga petsa, posisyon at ahensya mula sa iyong Karanasan sa Trabaho, kaya mga detalye na lang ang idadagdag mo. Buksan ito mula sa Export sa editor, o sa hakbang na Review.',
       },
       overflow: {
         q: 'Paano kung hindi kasya ang mga entry ko sa form?',
         a: 'Ipi-print ang mga ito sa mga karagdagang sheet pagkatapos ng pahina 4, na may mga pangalang gaya ng sa gabay ng form (C5 hanggang C11). Wala kang kailangang gawin: kusa silang naidaragdag sa preview, print, PDF at Excel file.',
+      },
+      letterCase: {
+        q: 'Bakit malalaking titik ang nasa PDS ko?',
+        a: 'Malalaking titik ang ginagamit ng GovTrabaho sa PDS maliban kung iba ang piliin mo. Para i-print ang mga sagot ayon sa pagka-type mo, piliin ang Ayon sa na-type sa Review at Export, o pindutin ang button ng mga titik sa itaas ng preview ng form. Nase-save ang napili kasama ng dokumento. Laging ayon sa na-type ang mga email address at ang Work Experience Sheet.',
       },
       formats: {
         q: 'Aling file ang dapat kong isumite?',
@@ -580,12 +590,12 @@ const fil: Messages = {
     officialLink: 'Opisyal na CSC forms',
   },
   crash: {
-    title: 'Hindi maipakita ang pahinang ito',
+    title: 'Hindi Maipakita ang Pahinang Ito',
     body: 'Maaaring may bagong bersyon ang GovTrabaho o naputol ang koneksyon. Nasa browser na ito pa rin ang iyong mga dokumento. I-reload ang pahina para magpatuloy.',
     reload: 'I-reload ang pahina',
   },
   notFound: {
-    title: 'Hindi makita ang pahina',
+    title: 'Hindi Makita ang Pahina',
     body: 'Walang pahinang ganito.',
     home: 'Pumunta sa home',
   },

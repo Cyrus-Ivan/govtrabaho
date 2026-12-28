@@ -12,7 +12,7 @@ import {
 
 async function openWork(page: Page) {
   await startAt(page, 4);
-  await expect(page.getByRole('heading', { level: 1, name: 'Work experience' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Work Experience' })).toBeVisible();
 }
 
 test('fill out Section V, keep it after reload, and see it in the preview', async ({ page }) => {
@@ -57,7 +57,7 @@ test('fill out Section V, keep it after reload, and see it in the preview', asyn
   const preview = await openPreview(page, 2);
   await expect(preview.locator('[data-value="A18:B18"]')).toHaveText('01/02/2023');
   await expect(preview.locator('[data-value="C18"]')).toHaveText('PRESENT');
-  await expect(preview.locator('[data-value="D18:F18"]')).toHaveText('Administrative Officer II');
+  await expect(preview.locator('[data-value="D18:F18"]')).toHaveText('ADMINISTRATIVE OFFICER II');
   await expect(preview.locator('[data-value="J18"]')).toHaveText('21,877.00');
   await expect(preview.locator('[data-value="K18"]')).toHaveText('11-1');
   await expect(preview.locator('[data-value="M18"]')).toHaveText('Y');
@@ -87,7 +87,7 @@ test('the 2025 form hides the salary fields and prints status and service in J a
 
   const preview = await openPreview(page, 2);
   await expect(preview).toHaveAccessibleName(/Revised 2025/);
-  await expect(preview.locator('[data-value="J18"]')).toHaveText('Permanent');
+  await expect(preview.locator('[data-value="J18"]')).toHaveText('PERMANENT');
   await expect(preview.locator('[data-value="K18"]')).toHaveText('Y');
 });
 

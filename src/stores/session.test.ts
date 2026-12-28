@@ -91,6 +91,14 @@ describe('session store: file state', () => {
     expect(s.fileDirty).toBe(false);
   });
 
+  it('keeps the letters chosen for the PDS with the document', async () => {
+    const { id } = await useSession.getState().startNew();
+    expect(useSession.getState().profile?.meta.uppercase).toBe(true);
+    useSession.getState().setUppercase(false);
+    await useSession.getState().flush();
+    expect((await getProfile(id))?.meta.uppercase).toBe(false);
+  });
+
   it('switches between PDS in this browser', async () => {
     const first = await useSession.getState().startNew();
     const second = await useSession.getState().startNew();

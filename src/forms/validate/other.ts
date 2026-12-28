@@ -13,6 +13,7 @@ export type OtherIssueCode = 'otherDuplicate';
 export function validateOther(p: Profile): Issue[] {
   const { issues, warning } = issueCollector('other');
   for (const list of OTHER_LISTS) {
+    if (p.other.na[list]) continue;
     const seen = new Set<string>();
     p.other[list].forEach((text, i) => {
       if (!filled(text)) return;

@@ -229,6 +229,34 @@ describe('.govtrabaho codec', () => {
     expect(again.profile.eligibility).toEqual(profile.eligibility);
   });
 
+  it('keeps the form version and the letters chosen for the PDS, also encrypted', async () => {
+    const profile = sample();
+    profile.meta.pdsVersion = 'pds-2017';
+    profile.meta.wesVersion = 'wes-2017';
+    profile.meta.uppercase = false;
+    const plain = await decodeFile(await encodeFile(profile), noPassphrase);
+    expect(plain.profile.meta).toEqual(profile.meta);
+    const locked = await encodeFile(profile, {}, { passphrase: 'sikreto-ito', iterations: 1000 });
+    expect((await decodeFile(locked, async () => 'sikreto-ito')).profile.meta).toEqual(
+      profile.meta,
+    );
+  });
+
+  it('opens a file from before the letters and empty lists could be chosen', async () => {
+    const profile = sample();
+    const { uppercase: _new, ...meta } = profile.meta;
+    const { na: _na, ...other } = profile.other;
+    const old = { ...profile, meta, other };
+    const blob = await tamper(await encodeFile(profile), (json) => {
+      json.profile = old;
+    });
+    const json = JSON.parse(await blob.text());
+    json.checksum = await sha256Checksum({ profile: old, assets: {} });
+    const decoded = await decodeFile(new Blob([JSON.stringify(json)]), noPassphrase);
+    expect(decoded.profile.meta.uppercase).toBe(true);
+    expect(decoded.profile.other.na).toEqual(profile.other.na);
+  });
+
   it('round-trips Section V, including salary data the 2025 form does not print', async () => {
     const profile = sample();
     profile.meta.pdsVersion = 'pds-2025';
@@ -299,6 +327,7 @@ describe('.govtrabaho codec', () => {
   it('round-trips Section VIII', async () => {
     const profile = sample();
     profile.other = {
+      ...profile.other,
       skills: ['Public speaking', 'Playing the guitar'],
       distinctions: [],
       memberships: ['Philippine Association of Social Workers'],

@@ -66,7 +66,7 @@ describe('ReviewStep', () => {
   it('lists the parts not filled in, with links', () => {
     setup(createEmptyProfile());
     const section = screen.getByRole('region', { name: 'Parts not filled in yet' });
-    expect(within(section).getByRole('link', { name: 'Family background' })).toHaveAttribute(
+    expect(within(section).getByRole('link', { name: 'Family Background' })).toHaveAttribute(
       'href',
       '/family',
     );
@@ -83,7 +83,7 @@ describe('ReviewStep', () => {
     expect(
       within(errors).getByRole('link', { name: 'Go to Work Experience Sheet' }),
     ).toHaveAttribute('href', '/wes');
-    expect(within(errors).getByRole('link', { name: /^Go to Work experience$/ })).toHaveAttribute(
+    expect(within(errors).getByRole('link', { name: /^Go to Work Experience$/ })).toHaveAttribute(
       'href',
       '/work',
     );
@@ -114,6 +114,15 @@ describe('ReviewStep', () => {
     ).toBeInTheDocument();
     useSession.getState().update((p) => void (p.meta.pdsVersion = 'pds-2017'));
     expect(screen.queryByText(/MS Excel format/)).toBeInTheDocument();
+  });
+
+  it('sets the letters the PDS is printed in', async () => {
+    const { user } = setup(complete());
+    const group = screen.getByRole('group', { name: 'Letters on the PDS' });
+    expect(within(group).getByRole('radio', { name: 'ALL CAPITALS' })).toBeChecked();
+    await user.click(within(group).getByRole('radio', { name: 'As typed' }));
+    expect(within(group).getByRole('radio', { name: 'As typed' })).toBeChecked();
+    expect(useSession.getState().profile!.meta.uppercase).toBe(false);
   });
 
   it('opens either form in the preview', async () => {

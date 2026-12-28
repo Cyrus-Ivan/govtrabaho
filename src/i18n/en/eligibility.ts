@@ -1,7 +1,7 @@
 /** Civil service eligibility section: field copy, plus its messages under `issues`. */
 const eligibility = {
   eligibility: {
-    title: 'Civil service eligibility',
+    title: 'Civil Service Eligibility',
     hint: 'Career service, RA 1080 (board/bar), eligibilities under special laws, CES/CSEE, and Barangay eligibilities. Write them in full.',
     na: 'Not applicable: I have no civil service eligibility',
     entry: 'Eligibility {{n}}',

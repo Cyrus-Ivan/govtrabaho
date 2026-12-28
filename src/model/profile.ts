@@ -52,6 +52,7 @@ export function createEmptyProfile(now: Date = new Date()): Profile {
       pdsVersion: DEFAULT_PDS_VERSION,
       wesVersion: 'wes-2025',
       paper: structuredClone(DEFAULT_PAPER),
+      uppercase: true,
     },
     personal: {
       name: emptyName(),
@@ -99,7 +100,12 @@ export function createEmptyProfile(now: Date = new Date()): Profile {
     work: { na: false, items: [] },
     voluntary: { na: false, items: [] },
     learning: { na: false, items: [] },
-    other: { skills: [], distinctions: [], memberships: [] },
+    other: {
+      skills: [],
+      distinctions: [],
+      memberships: [],
+      na: { skills: false, distinctions: false, memberships: false },
+    },
     questions: Object.fromEntries(
       QUESTION_IDS.map((q) => [q, { answer: null, details: '' }]),
     ) as Profile['questions'],

@@ -120,7 +120,7 @@ test('old links and unknown documents', async ({ page }) => {
   await expect(page).toHaveURL(url.replace(/personal$/, 'family'));
 
   await page.goto('/pds/d/00000000-0000-4000-8000-000000000000/personal');
-  await expect(page.getByRole('heading', { name: 'Document not found' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Document Not Found' })).toBeVisible();
   await page.getByRole('link', { name: 'All documents' }).last().click();
   await expect(page).toHaveURL(/\/pds$/);
 });

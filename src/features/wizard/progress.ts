@@ -1,5 +1,6 @@
 import type { Profile } from '@/model/profile';
 import { QUESTION_IDS } from '@/model/constants';
+import { OTHER_LISTS } from '@/forms/other';
 import { filled } from '@/forms/validate/rules';
 import { wesRows } from '@/forms/wes';
 import { GROUPS, type GroupId, type StepId } from './steps';
@@ -11,8 +12,9 @@ import { GROUPS, type GroupId, type StepId } from './steps';
  */
 const ratio = (checks: boolean[]) =>
   checks.length === 0 ? 1 : checks.filter(Boolean).length / checks.length;
-const listOrNa = (section: { na: boolean; items: unknown[] }) =>
-  section.na || section.items.length > 0;
+/** A list counts once an entry says what it is: a card that was only added is still blank. */
+const listOrNa = <T>(section: { na: boolean; items: T[] }, name: (item: T) => string) =>
+  section.na || section.items.some((item) => filled(name(item)));
 
 export function stepProgress(p: Profile, step: StepId): number | null {
   switch (step) {
@@ -44,7 +46,7 @@ export function stepProgress(p: Profile, step: StepId): number | null {
         f.spouse.na || (filled(f.spouse.name.surname) && filled(f.spouse.name.firstName)),
         filled(f.father.surname) && filled(f.father.firstName),
         filled(f.mother.surname) && filled(f.mother.firstName),
-        listOrNa(f.children),
+        listOrNa(f.children, (c) => c.fullName),
       ]);
     }
     case 'education': {
@@ -52,19 +54,15 @@ export function stepProgress(p: Profile, step: StepId): number | null {
       return ratio([has('elementary'), has('secondary')]);
     }
     case 'eligibility':
-      return ratio([listOrNa(p.eligibility)]);
+      return ratio([listOrNa(p.eligibility, (e) => e.name)]);
     case 'work':
-      return ratio([listOrNa(p.work)]);
+      return ratio([listOrNa(p.work, (e) => e.positionTitle)]);
     case 'voluntary':
-      return ratio([listOrNa(p.voluntary)]);
+      return ratio([listOrNa(p.voluntary, (e) => e.organization)]);
     case 'learning':
-      return ratio([listOrNa(p.learning)]);
+      return ratio([listOrNa(p.learning, (e) => e.title)]);
     case 'other':
-      return ratio([
-        p.other.skills.length > 0,
-        p.other.distinctions.length > 0,
-        p.other.memberships.length > 0,
-      ]);
+      return ratio(OTHER_LISTS.map((l) => p.other.na[l] || p.other[l].some(filled)));
     case 'questions':
       return ratio(
         QUESTION_IDS.map((q) => {

@@ -59,6 +59,9 @@ const en = {
       'At least 8 characters. If you forget it, the file cannot be opened. There is no way to reset it.',
     save_tooShort: 'Use at least 8 characters.',
     save_mismatch: 'The passphrases do not match.',
+    save_aboutTitle: 'What is a .govtrabaho file?',
+    save_aboutBody:
+      'It keeps your answers, photo and signature in one file. To continue on any phone or computer, move the file there, open GovTrabaho in a browser, and choose “Open .govtrabaho file”. Other apps, such as Word or Excel, cannot open it.',
     save_warning:
       'This file contains your personal information. Keep it safe and share it only with people you trust.',
     save_picker: 'Choose where to save',
@@ -149,7 +152,7 @@ const en = {
   },
   landing: {
     tabTitle: 'Free PDS and Work Experience Sheet builder',
-    title: 'Apply for government jobs with less hassle',
+    title: 'Apply for Government Jobs with Less Hassle',
     lead: 'Free tools for Filipino applicants. Start with the Personal Data Sheet: fill it out once, keep it, and update it for every application. No sign-up, and your data stays in your browser.',
     openBuilder: 'Open PDS Builder',
     continueNamed: 'Continue: {{name}}',
@@ -208,7 +211,7 @@ const en = {
       'Remove this document, with its photo and signature, from this browser? Files you downloaded stay in the Downloads folder. On a shared computer, delete them there too.',
     eraseConfirmUnsaved:
       'Your latest changes are not in a .govtrabaho file. If you continue, they are lost. Remove this document, with its photo and signature, from this browser?',
-    notFoundTitle: 'Document not found',
+    notFoundTitle: 'Document Not Found',
     notFoundBody:
       'This document is not in this browser. It may have been removed, or it was made in another browser. Open its .govtrabaho file to continue.',
   },
@@ -246,40 +249,40 @@ const en = {
       'Remove “{{name}}” from this browser? Saved .govtrabaho files are not affected. This cannot be undone.',
   },
   groups: {
-    about: 'About you',
-    education: 'Education & eligibility',
+    about: 'About You',
+    education: 'Education & Eligibility',
     experience: 'Experience',
     declarations: 'Declarations & ID',
     finish: 'Finish',
   },
   steps: {
     personal: {
-      title: 'Personal information',
+      title: 'Personal Information',
       description: 'Your name, birth details, IDs, and contact information.',
     },
-    family: { title: 'Family background', description: 'Spouse, parents, and children.' },
+    family: { title: 'Family Background', description: 'Spouse, parents, and children.' },
     education: {
-      title: 'Educational background',
+      title: 'Educational Background',
       description: 'Schools you attended, from elementary to graduate studies.',
     },
     eligibility: {
-      title: 'Civil service eligibility',
+      title: 'Civil Service Eligibility',
       description: 'Eligibilities, board or bar ratings, and licenses.',
     },
     work: {
-      title: 'Work experience',
+      title: 'Work Experience',
       description: 'All government and private jobs, starting with the most recent.',
     },
     voluntary: {
-      title: 'Voluntary work',
+      title: 'Voluntary Work',
       description: 'Civic, non-government, and volunteer organizations.',
     },
     learning: {
-      title: 'Learning and development',
+      title: 'Learning and Development',
       description: 'Trainings and programs you attended.',
     },
     other: {
-      title: 'Other information',
+      title: 'Other Information',
       description: 'Skills, hobbies, recognitions, and memberships.',
     },
     questions: {
@@ -291,7 +294,7 @@ const en = {
       description: 'Three references and a government-issued ID.',
     },
     signature: {
-      title: 'Photo and signature',
+      title: 'Photo and Signature',
       description: 'Passport-size photo and your e-signature.',
     },
     wes: {
@@ -299,7 +302,7 @@ const en = {
       description: 'Duties and accomplishments for jobs relevant to the position.',
     },
     review: {
-      title: 'Review and export',
+      title: 'Review and Export',
       description: 'Check for issues, choose a version and format, then download.',
     },
   },
@@ -330,6 +333,9 @@ const en = {
     zoomOut: 'Zoom out',
     fitWidth: 'Fit to width',
     paperSize: 'Paper size',
+    letterCase: 'Letters on the PDS',
+    caseUpper: 'ALL CAPITALS',
+    caseTyped: 'As typed',
     customPaper: 'Custom ({{widthMm}} × {{heightMm}} mm)',
     print: 'Print',
     export: 'Export',
@@ -456,15 +462,19 @@ const en = {
       },
       switchVersion: {
         q: 'What happens to my answers if I switch versions?',
-        a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch it in Review and export, or from the menu (☰) at the top of the editor, under Version.',
+        a: 'Nothing is lost. Each version shows the fields it uses. Answers to fields a version does not have are kept and come back when you switch again. Switch it in Review and Export, or from the menu (☰) at the top of the editor, under Version.',
       },
       wes: {
         q: 'What is the Work Experience Sheet?',
-        a: 'An attachment to the PDS that describes your duties and accomplishments in the jobs relevant to the position. GovTrabaho takes the dates, positions and agencies from your Work experience, so you only add the details. Open it from Export in the editor, or from the Review step.',
+        a: 'An attachment to the PDS that describes your duties and accomplishments in the jobs relevant to the position. GovTrabaho takes the dates, positions and agencies from your Work Experience, so you only add the details. Open it from Export in the editor, or from the Review step.',
       },
       overflow: {
         q: 'What if my entries do not fit on the form?',
         a: 'They are printed on continuation sheets after page 4, named as the form’s guide names them (C5 to C11). You do not have to do anything: they are added to the preview, print, PDF and Excel file on their own.',
+      },
+      letterCase: {
+        q: 'Why is my PDS in capital letters?',
+        a: 'GovTrabaho prints the PDS in capital letters unless you choose otherwise. To print your answers as you typed them, choose As typed in Review and Export, or press the letters button at the top of the form preview. The choice is saved with the document. Email addresses and the Work Experience Sheet are always printed as typed.',
       },
       formats: {
         q: 'Which file should I submit?',
@@ -562,12 +572,12 @@ const en = {
     officialLink: 'Official CSC forms',
   },
   crash: {
-    title: 'This page could not be shown',
+    title: 'This Page Could Not Be Shown',
     body: 'GovTrabaho may have been updated, or the connection was lost. Your documents are still in this browser. Reload the page to continue.',
     reload: 'Reload the page',
   },
   notFound: {
-    title: 'Page not found',
+    title: 'Page Not Found',
     body: 'The page you are looking for does not exist.',
     home: 'Go to home',
   },

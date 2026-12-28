@@ -13,7 +13,7 @@ async function openEducation(page: Page) {
   await page.getByRole('button', { name: 'Save & continue' }).click();
   await page.getByRole('button', { name: 'Save & continue' }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Educational background' }),
+    page.getByRole('heading', { level: 1, name: 'Educational Background' }),
   ).toBeVisible();
 }
 
@@ -77,8 +77,8 @@ test('fill out Section III, keep it after reload, and see it in the preview', as
   await expectAccessible(page);
 
   const preview = await openPreview(page);
-  await expect(preview.locator('[data-value="D54:F54"]')).toHaveText('Rizal Elementary School');
-  await expect(preview.locator('[data-value="L57"]')).toHaveText('72 units');
+  await expect(preview.locator('[data-value="D54:F54"]')).toHaveText('RIZAL ELEMENTARY SCHOOL');
+  await expect(preview.locator('[data-value="L57"]')).toHaveText('72 UNITS');
   await expect(preview.locator('[data-value="D56:F56"]')).toHaveText('N/A');
 });
 

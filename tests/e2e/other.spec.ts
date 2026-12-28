@@ -10,7 +10,7 @@ import {
 
 async function openOther(page: Page) {
   await startAt(page, 7);
-  await expect(page.getByRole('heading', { level: 1, name: 'Other information' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Other Information' })).toBeVisible();
 }
 
 /** An item's text field (the card's buttons carry the same name in their labels). */
@@ -43,14 +43,15 @@ test('fill out Section VIII, keep it after reload, and see it in the preview', a
   await expect(field(page, 'Skill or hobby 1')).toHaveValue('Playing the guitar');
   await expect(field(page, 'Skill or hobby 2')).toHaveValue('Public speaking');
   await expect(field(page, 'Recognition 1')).toHaveValue(/Outstanding Barangay/);
-  await expect(page.getByText('No memberships added.')).toBeVisible();
+  await page.getByRole('checkbox', { name: /I have no memberships/ }).check();
+  await expect(page.getByRole('button', { name: 'Add a membership' })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
 
   const preview = await previewPage3(page);
-  await expect(preview.locator('[data-value="A42:B42"]')).toHaveText('Playing the guitar');
-  await expect(preview.locator('[data-value="A43:B43"]')).toHaveText('Public speaking');
-  await expect(preview.locator('[data-value="C42:H42"]')).toHaveText(/Outstanding Barangay/);
+  await expect(preview.locator('[data-value="A42:B42"]')).toHaveText('PLAYING THE GUITAR');
+  await expect(preview.locator('[data-value="A43:B43"]')).toHaveText('PUBLIC SPEAKING');
+  await expect(preview.locator('[data-value="C42:H42"]')).toHaveText(/OUTSTANDING BARANGAY/);
   await expect(preview.locator('[data-value="I42:K42"]')).toHaveText('N/A');
 });
 

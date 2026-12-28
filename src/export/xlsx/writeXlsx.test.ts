@@ -19,6 +19,7 @@ async function build(
 ) {
   const p = sampleProfile();
   p.meta.pdsVersion = version;
+  p.meta.uppercase = false;
   edit(p);
   const { layout, model } = buildPds(p, await loadLayout(version));
   const bytes = await writeXlsx({
@@ -62,6 +63,13 @@ describe.each(PDS_VERSIONS)('writeXlsx on %s', (version) => {
       .async('string');
     const style = (xml: string) => /<c r="D10"[^>]*\bs="(\d+)"/.exec(xml)?.[1];
     expect(style(await read(c1))).toBe(style(template));
+  });
+
+  it('writes answers in capital letters when the document says so', async () => {
+    const { cell } = await build(version, (p) => void (p.meta.uppercase = true));
+    const c1 = 'xl/worksheets/sheet1.xml';
+    expect(await cell(c1, 'D10')).toBe('DELA CRUZ');
+    expect(await cell(c1, 'I34')).toBe('juana@example.com');
   });
 
   it('keeps a printed label in a cell shared with the answer', async () => {
@@ -144,6 +152,9 @@ describe.each(PDS_VERSIONS)('writeXlsx on %s', (version) => {
     const picked = new RegExp(`<c r="Q${first + sel - 1}"[^>]*><v>(\\d+)</v>`).exec(c1)?.[1];
     expect(si[Number(picked)]?.trim()).toBe('Canada');
     expect(await cell('xl/worksheets/sheet1.xml', 'L15')).toContain('Canada');
+    const upper = await build(version, (p) => void (p.personal.citizenship.country = 'CANADA'));
+    const picks = await Promise.all(files.map(upper.read));
+    expect(picks.find((x) => x.includes('objectType="Drop"'))).toBe(drop);
   });
 
   it('merges answer ranges the template leaves unmerged on some rows', async () => {

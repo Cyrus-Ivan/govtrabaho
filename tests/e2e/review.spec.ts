@@ -19,7 +19,7 @@ test('the review lists what is left, links to it, and leads to the forms', async
   await expect(page.getByRole('status').first()).toContainText(/Saved on this device/);
   await page.goto(page.url().replace(/[^/]+$/, 'review'));
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Review and export' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Review and Export' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Parts not filled in yet' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Fix these before you submit/ })).toBeVisible();
   await expect(
@@ -32,7 +32,7 @@ test('the review lists what is left, links to it, and leads to the forms', async
   await expect(previewPage(page, 1)).toBeVisible();
   await page.keyboard.press('Escape');
 
-  await page.getByRole('link', { name: 'Go to Personal information' }).first().click();
+  await page.getByRole('link', { name: 'Go to Personal Information' }).first().click();
   await expect(page).toHaveURL(editorUrl('personal'));
 });
 
@@ -40,7 +40,7 @@ test('the version is chosen at the start and can be changed on the review', asyn
   await page.goto('/pds');
   await newPds(page, /^Revised 2017/);
   await expect(page).toHaveURL(editorUrl('personal'));
-  await expect(page.getByRole('heading', { level: 1, name: 'Personal information' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Personal Information' })).toBeVisible();
   await page.goto(page.url().replace(/[^/]+$/, 'review'));
 
   const version = page.getByRole('group', { name: 'Form version' });
@@ -81,7 +81,7 @@ test('the official Excel workbook downloads with the answers and ticks', async (
 
   const zip = await JSZip.loadAsync(readFileSync((await file.path())!));
   const c1 = await zip.file('xl/worksheets/sheet1.xml')!.async('string');
-  expect(c1).toMatch(/<c r="D10"[^>]*t="inlineStr"[^>]*><is><t[^>]*>Dela Cruz/);
+  expect(c1).toMatch(/<c r="D10"[^>]*t="inlineStr"[^>]*><is><t[^>]*>DELA CRUZ/);
   const vml = await zip.file('xl/drawings/vmlDrawing1.vml')!.async('string');
   expect(vml).toContain('<x:Checked>1</x:Checked>');
 });

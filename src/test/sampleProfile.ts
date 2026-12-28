@@ -102,6 +102,7 @@ export function sampleProfile(): Profile {
     },
   ];
   p.other = {
+    ...p.other,
     skills: ['Data encoding'],
     distinctions: ['Employee of the Year'],
     memberships: ['Philippine Association of HR Practitioners'],

@@ -15,7 +15,7 @@ test('a page opened before a release reloads itself and keeps what was typed', a
 
   // Still missing after the reload: a page that explains, not a crash or a reload loop.
   await page.getByRole('banner').getByRole('button', { name: 'Export', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'This page could not be shown' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'This Page Could Not Be Shown' })).toBeVisible();
 
   missing = false;
   await page.getByRole('button', { name: 'Reload the page' }).click();

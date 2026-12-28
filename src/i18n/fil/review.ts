@@ -26,9 +26,11 @@ const review: DeepStrings<typeof en> = {
     exportTitle: 'I-print at i-export',
     exportLead:
       'Magbukas ng form para masuri ito bawat pahina. Doon ito i-print, o i-export bilang PDF, Excel o Word.',
+    letterCaseHint:
+      'Itsura ng mga sagot mo sa na-print at na-export na PDS. Hindi nagbabago ang na-type mo, at laging ayon sa na-type ang mga email address at ang Work Experience Sheet.',
     openPds: 'Buksan ang PDS',
     openWes: 'Buksan ang Work Experience Sheet',
-    saveFile: 'I-backup sa file',
+    saveFile: 'I-backup',
     eraseTitle: 'Hindi sa iyo ang computer na ito?',
     eraseBody:
       'I-save muna ang iyong mga file, saka burahin ang dokumentong ito para hindi makita ng susunod na gagamit.',

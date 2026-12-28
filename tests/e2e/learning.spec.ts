@@ -12,7 +12,7 @@ import {
 async function openLearning(page: Page) {
   await startAt(page, 6);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Learning and development' }),
+    page.getByRole('heading', { level: 1, name: 'Learning and Development' }),
   ).toBeVisible();
 }
 
@@ -72,11 +72,11 @@ test('fill out Section VII, sort it, keep it after reload, and see it in the pre
 
   const preview = await previewPage3(page);
   await expect(preview.locator('[data-value="A18:D18"]')).toHaveText(
-    'Leadership and Management Program',
+    'LEADERSHIP AND MANAGEMENT PROGRAM',
   );
   await expect(preview.locator('[data-value="E18"]')).toHaveText('10/02/2024');
-  await expect(preview.locator('[data-value="H19"]')).toHaveText('Technical');
-  await expect(preview.locator('[data-value="I19:K19"]')).toHaveText('Civil Service Commission');
+  await expect(preview.locator('[data-value="H19"]')).toHaveText('TECHNICAL');
+  await expect(preview.locator('[data-value="I19:K19"]')).toHaveText('CIVIL SERVICE COMMISSION');
 });
 
 test('the 2017 form starts one row lower; not applicable prints N/A', async ({ page }) => {
@@ -95,7 +95,7 @@ test('the 2017 form starts one row lower; not applicable prints N/A', async ({ p
   await expectAccessible(page);
 
   let preview = await previewPage3(page);
-  await expect(preview.locator('[data-value="A19:D19"]')).toHaveText('Orientation by DILG');
+  await expect(preview.locator('[data-value="A19:D19"]')).toHaveText('ORIENTATION BY DILG');
   await expect(preview.locator('[data-value="E19"]')).toHaveText('05/01/2024');
   await page.reload();
 

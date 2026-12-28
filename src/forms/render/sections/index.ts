@@ -14,14 +14,14 @@ import { renderContinuationTitles } from './continuationTitle';
 
 /** Each section's renderer and its name on the form, in form order. */
 export const SECTION_RENDERERS: Array<[name: string, render: (ctx: RenderContext) => void]> = [
-  ['I. Personal information', renderPersonal],
-  ['II. Family background', renderFamily],
-  ['III. Educational background', renderEducation],
-  ['IV. Civil service eligibility', renderEligibility],
-  ['V. Work experience', renderWork],
-  ['VI. Voluntary work', renderVoluntary],
-  ['VII. Learning and development', renderLearning],
-  ['VIII. Other information', renderOther],
+  ['I. Personal Information', renderPersonal],
+  ['II. Family Background', renderFamily],
+  ['III. Educational Background', renderEducation],
+  ['IV. Civil Service Eligibility', renderEligibility],
+  ['V. Work Experience', renderWork],
+  ['VI. Voluntary Work', renderVoluntary],
+  ['VII. Learning and Development', renderLearning],
+  ['VIII. Other Information', renderOther],
   ['Questions 34–40', renderQuestions],
   ['41–42. References and declaration', renderReferences],
   ['Signature', renderSignature],

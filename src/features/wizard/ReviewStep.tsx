@@ -12,6 +12,7 @@ import type { Profile } from '@/model/profile';
 import { requestSave } from '@/stores/fileUi';
 import { openPreview } from '@/stores/previewUi';
 import { useSession } from '@/stores/session';
+import { LetterCaseField } from './LetterCaseField';
 import { stepProgress } from './progress';
 import { STEP_IDS, type StepId } from './steps';
 import { VersionPicker } from './VersionPicker';
@@ -213,6 +214,7 @@ export function ReviewStep() {
           </h2>
           <p className="text-support mt-1 text-sm">{t('review.exportLead')}</p>
         </div>
+        <LetterCaseField />
         <div className="flex flex-wrap gap-2">
           <Button
             onClick={() => openPreview('pds')}

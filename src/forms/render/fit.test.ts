@@ -12,6 +12,7 @@ const CASE =
 async function build(version: PdsVersionId, edit: (p: Profile) => void) {
   const p = sampleProfile();
   p.meta.pdsVersion = version;
+  p.meta.uppercase = false;
   edit(p);
   const { layout, model } = buildPds(p, await loadLayout(version));
   const value = (sheet: string, ref: string) =>

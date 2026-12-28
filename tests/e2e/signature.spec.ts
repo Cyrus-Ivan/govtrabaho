@@ -48,7 +48,7 @@ test('add a cropped photo and a drawn e-signature, see them on page 4, and keep 
   page,
 }) => {
   await startAt(page, 10);
-  await expect(page.getByRole('heading', { level: 1, name: 'Photo and signature' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Photo and Signature' })).toBeVisible();
   // Camera: never opened in tests; the button is there (live camera or the capture input).
   await expect(page.getByRole('button', { name: 'Take a photo' })).toBeVisible();
 
