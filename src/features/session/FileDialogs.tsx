@@ -1,6 +1,15 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Copy, Download, FileCheck2, HardDrive, Lock, Share2, ShieldAlert } from 'lucide-react';
+import {
+  Copy,
+  Download,
+  FileCheck2,
+  HardDrive,
+  Info,
+  Lock,
+  Share2,
+  ShieldAlert,
+} from 'lucide-react';
 import { Field, inputClass } from '@/components/form/Field';
 import { Button } from '@/components/ui/Button';
 import { InAppBrowserNote } from '@/components/ui/InAppBrowserNote';
@@ -178,6 +187,14 @@ function SaveDialog() {
             </Field>
           </div>
         )}
+
+        <div className="text-support flex gap-2 text-sm">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <div>
+            <p className="text-strong font-semibold">{t('file.save_aboutTitle')}</p>
+            <p>{t('file.save_aboutBody')}</p>
+          </div>
+        </div>
 
         <InAppBrowserNote />
         <p className="bg-warning-weak text-strong flex gap-2 rounded-lg p-3 text-sm">

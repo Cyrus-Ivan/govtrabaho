@@ -70,6 +70,9 @@ const fil: Messages = {
       'Hindi bababa sa 8 character. Kapag nakalimutan mo ito, hindi na mabubuksan ang file. Walang paraan para i-reset ito.',
     save_tooShort: 'Gumamit ng hindi bababa sa 8 character.',
     save_mismatch: 'Hindi magkapareho ang mga passphrase.',
+    save_aboutTitle: 'Ano ang .govtrabaho file?',
+    save_aboutBody:
+      'Nasa iisang file nito ang iyong mga sagot, litrato at pirma. Para magpatuloy sa kahit anong phone o computer, ilipat doon ang file, buksan ang GovTrabaho sa browser, at piliin ang “Buksan ang .govtrabaho file”. Hindi ito mabubuksan ng ibang app, gaya ng Word o Excel.',
     save_warning:
       'May personal na impormasyon mo ang file na ito. Ingatan ito at ibahagi lamang sa mga taong pinagkakatiwalaan mo.',
     save_picker: 'Pumili kung saan ise-save',

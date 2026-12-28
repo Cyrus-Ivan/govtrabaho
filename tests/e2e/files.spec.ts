@@ -53,7 +53,7 @@ async function saveFile(
 ): Promise<{ name: string; content: string }> {
   await saveButton(page).click();
   const dialog = page.getByRole('dialog', { name: 'Back up your PDS' });
-  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('What is a .govtrabaho file?')).toBeVisible();
   if (opts.passphrase) {
     await dialog.getByLabel('Protect with a passphrase').check();
     await dialog.getByLabel('Passphrase', { exact: true }).fill(opts.passphrase);
