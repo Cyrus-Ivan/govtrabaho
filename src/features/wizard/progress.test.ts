@@ -1,3 +1,7 @@
+import { emptyEligibility } from '@/forms/eligibility';
+import { emptyLearning } from '@/forms/learning';
+import { emptyVoluntary } from '@/forms/voluntary';
+import { emptyWork } from '@/forms/work';
 import { createEmptyProfile } from '@/model/profile';
 import { groupProgress, overallProgress, stepProgress } from './progress';
 import { GROUPS, STEP_IDS, groupOf } from './steps';
@@ -59,6 +63,30 @@ describe('section progress', () => {
       },
     );
     expect(groupProgress(p, 'education')).toBe(1);
+  });
+
+  it('does not count an entry that was added but is still blank', () => {
+    const p = createEmptyProfile();
+    p.family.children.items = [{ id: 'c', fullName: '', birthDate: '' }];
+    p.eligibility.items = [emptyEligibility('e')];
+    p.work.items = [emptyWork('w')];
+    p.voluntary.items = [emptyVoluntary('v')];
+    p.learning.items = [emptyLearning('l')];
+    p.other.skills = [''];
+    p.other.memberships = ['  '];
+    for (const step of ['family', 'eligibility', 'work', 'voluntary', 'learning', 'other'] as const)
+      expect(stepProgress(p, step), step).toBe(0);
+
+    p.family.children.items[0]!.fullName = 'Ana Cruz';
+    p.eligibility.items[0]!.name = 'Career Service Professional';
+    p.work.items[0]!.positionTitle = 'Clerk';
+    p.voluntary.items[0]!.organization = 'Philippine Red Cross';
+    p.learning.items[0]!.title = 'Records Management';
+    p.other.skills = ['', 'Chess'];
+    expect(stepProgress(p, 'family')).toBe(0.25);
+    for (const step of ['eligibility', 'work', 'voluntary', 'learning'] as const)
+      expect(stepProgress(p, step), step).toBe(1);
+    expect(stepProgress(p, 'other')).toBeCloseTo(1 / 3);
   });
 
   it('questions need an answer, and details for every "Yes"', () => {
