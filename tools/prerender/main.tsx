@@ -12,7 +12,7 @@ import { pageTitle } from '@/components/layout/usePageTitle';
 import i18n, { showLanguage } from '@/i18n';
 import { LINKS } from '@/lib/links';
 import { appShell, page, sitemap } from './html';
-import { BUILDER, PAGES } from './pages';
+import { PAGES, TOOLS } from './pages';
 
 const dist = join(process.cwd(), process.argv[2] ?? 'dist');
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
@@ -62,18 +62,20 @@ for (const lang of ['en', 'fil'] as const) {
 }
 
 await showLanguage('en');
-const builder = address(BUILDER.path);
-write(
-  'pds.html',
-  page(template, {
-    title: pageTitle(i18n.t, BUILDER.path),
-    description: BUILDER.en,
-    lang: 'en',
-    url: builder,
-    image,
-  }),
-);
-listed.push({ url: builder });
+for (const tool of TOOLS) {
+  const url = address(tool.path);
+  write(
+    `${tool.path.slice(1)}.html`,
+    page(template, {
+      title: pageTitle(i18n.t, tool.path),
+      description: tool.en,
+      lang: 'en',
+      url,
+      image,
+    }),
+  );
+  listed.push({ url });
+}
 
 write('app.html', appShell(template));
 write('sitemap.xml', sitemap(listed));

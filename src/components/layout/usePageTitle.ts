@@ -15,7 +15,8 @@ export function pageTitle(t: TFunction, pathname: string): string {
   if (first === 'pds') {
     if (!second) page = t('docs.toolName');
     else if (step && isStepId(step)) page = t(`steps.${step}.title`);
-  } else if (first === 'help') page = t('help.title');
+  } else if (first === 'compare') page = t('nav.compare');
+  else if (first === 'help') page = t('help.title');
   else if (first === 'about') page = t('nav.about');
   else if (first === 'privacy') page = t('nav.privacy');
   return page ? `${page} · ${t('app.name')}` : `${t('app.name')}: ${t('landing.tabTitle')}`;

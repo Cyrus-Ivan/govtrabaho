@@ -10,14 +10,14 @@ import { isFilipinoPath, plainPath } from '@/lib/paths';
 import { usePrefs } from '@/stores/prefs';
 
 /**
- * App shell. Public pages get the site header and footer. The tools under /pds (documents page and
- * editor) bring their own header, like a document app.
+ * App shell. Public pages get the site header and footer. The tools bring their own header, like a
+ * document app: the builder under /pds (documents page and editor) and Compare.
  */
 export function RootLayout() {
   const { t } = useTranslation();
   usePageTitle();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const inTool = pathname === '/pds' || pathname.startsWith('/pds/');
+  const inTool = /^\/(pds|compare)(\/|$)/.test(pathname);
   // The landing page puts the footer inside its last full-screen section.
   const onLanding = plainPath(pathname) === '/';
 

@@ -19,6 +19,7 @@ export function FileLayer() {
   const dialog = useFileUi((s) => s.dialog);
   const busy = useFileUi((s) => s.busy);
   const dragging = useFileUi((s) => s.dragging);
+  const takesFiles = useFileUi((s) => s.takeFiles !== null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -56,8 +57,11 @@ export function FileLayer() {
       e.preventDefault();
       depth = 0;
       setDragging(false);
-      const file = e.dataTransfer?.files[0];
-      if (file) requestOpenFile(file);
+      const files = Array.from(e.dataTransfer?.files ?? []);
+      if (!files[0]) return;
+      const { takeFiles } = useFileUi.getState();
+      if (takeFiles) takeFiles(files);
+      else requestOpenFile(files[0]);
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('dragenter', onEnter);
@@ -82,7 +86,9 @@ export function FileLayer() {
         >
           <div className="bg-kapwa-brand-900/90 grid max-w-sm justify-items-center gap-3 rounded-2xl border-2 border-dashed border-white p-8 text-center text-white">
             <FileUp className="size-10" aria-hidden />
-            <p className="text-lg font-semibold">{t('file.drop')}</p>
+            <p className="text-lg font-semibold">
+              {t(takesFiles ? 'file.dropCompare' : 'file.drop')}
+            </p>
           </div>
         </div>
       )}

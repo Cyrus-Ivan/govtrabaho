@@ -24,7 +24,7 @@ npm run test:e2e     # needs: npx playwright install chromium
 src/
   app/            router
   components/     layout (app bar, footer) and UI primitives (Button, Menu, Sheet)
-  features/       landing, wizard, pages
+  features/       landing, wizard, pages, compare (files side by side)
   forms/          form version metadata (one entry per CSC version)
   i18n/           English and Filipino strings (fil.ts must match en.ts)
   lib/            storage (IndexedDB, localStorage), analytics

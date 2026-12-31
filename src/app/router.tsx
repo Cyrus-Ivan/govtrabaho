@@ -32,6 +32,16 @@ const pdsIndexRoute = createRoute({
   ),
 });
 
+/** Compare: .govtrabaho files side by side. A tool of its own, apart from the builder. */
+const compareRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/compare',
+  component: lazyRouteComponent(
+    unlessLeaving(() => import('@/features/compare/ComparePage')),
+    'ComparePage',
+  ),
+});
+
 const docRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/pds/d/$docId',
@@ -133,6 +143,7 @@ const filPrivacyRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   pdsIndexRoute,
+  compareRoute,
   docRoute,
   docStepRoute,
   legacyStepRoute,

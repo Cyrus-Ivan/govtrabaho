@@ -1,7 +1,15 @@
 import { useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, HeartHandshake, Lock, MousePointerClick, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Columns3,
+  HeartHandshake,
+  Lock,
+  MousePointerClick,
+  ShieldCheck,
+} from 'lucide-react';
 import { Footer } from '@/components/layout/Footer';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { FaqItem, faqList } from '@/features/pages/FaqItem';
@@ -30,7 +38,7 @@ const link = 'text-link font-medium underline underline-offset-4';
 
 /**
  * GovTrabaho's front page, one full-screen section at a time: the hero, the PDS & WES Builder,
- * how it works, help, privacy, and about.
+ * how it works, Compare, help, privacy, and about.
  */
 export function LandingPage() {
   const { t } = useTranslation();
@@ -59,7 +67,7 @@ export function LandingPage() {
             {t('landing.title')}
           </h1>
           <p className="max-w-2xl sm:text-lg lg:max-xl:max-w-lg">{t('landing.lead')}</p>
-          <div className="flex max-w-2xl items-center gap-2 pt-2 sm:gap-3 lg:max-xl:max-w-lg">
+          <div className="flex max-w-2xl flex-wrap items-center gap-2 pt-2 sm:gap-3 lg:max-xl:max-w-lg">
             <Link
               to="/pds"
               className={buttonClasses(
@@ -70,6 +78,17 @@ export function LandingPage() {
             >
               {t('landing.openBuilder')}
               <ArrowRight className="size-5" aria-hidden />
+            </Link>
+            <Link
+              to="/compare"
+              className={buttonClasses(
+                'ghost',
+                'md',
+                `${heroButton} shrink-0 border border-white/40 text-white hover:bg-white/10`,
+              )}
+            >
+              <Columns3 className="size-5" aria-hidden />
+              {t('nav.compare')}
             </Link>
             {profile && (
               <Link
@@ -163,7 +182,35 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section id="help" aria-labelledby="help-title" className={section}>
+      <section id="compare" aria-labelledby="compare-title" className={section}>
+        <div className={`${inner} max-w-3xl`}>
+          <span className="bg-brand shadow-raised mb-5 grid size-16 place-items-center rounded-2xl text-white">
+            <Columns3 className="size-9" aria-hidden />
+          </span>
+          <h2 id="compare-title" className="mb-3 text-2xl font-bold sm:text-3xl">
+            {t('nav.compare')}
+          </h2>
+          <p className="text-support mb-6 sm:text-lg">{t('landing.compareLead')}</p>
+          <ul className="mb-8 grid gap-3">
+            {(['compare1', 'compare2', 'compare3'] as const).map((key) => (
+              <li key={key} className="flex gap-3">
+                <Check className="text-brand-text mt-0.5 size-5 shrink-0" aria-hidden />
+                {t(`landing.${key}`)}
+              </li>
+            ))}
+          </ul>
+          <Link to="/compare" className={buttonClasses('primary', 'md', `${lift} shadow-raised`)}>
+            {t('landing.openCompare')}
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+      </section>
+
+      <section
+        id="help"
+        aria-labelledby="help-title"
+        className={`${section} bg-surface section-inset`}
+      >
         <div className={`${inner} max-w-3xl`}>
           <h2 id="help-title" className="mb-2 text-2xl font-bold sm:text-3xl">
             {t('landing.helpTitle')}
@@ -184,11 +231,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section
-        id="privacy"
-        aria-labelledby="privacy-title"
-        className={`${section} bg-surface section-inset`}
-      >
+      <section id="privacy" aria-labelledby="privacy-title" className={section}>
         <div className={`${inner} max-w-3xl`}>
           <span className="bg-brand shadow-raised mb-5 grid size-16 place-items-center rounded-2xl text-white">
             <ShieldCheck className="size-9" aria-hidden />
@@ -204,7 +247,7 @@ export function LandingPage() {
       </section>
 
       {/* The last screen also holds the footer, so it never shows half a section. */}
-      <div id="about" className="screen-section flex flex-col">
+      <div id="about" className="screen-section bg-surface section-inset flex flex-col">
         <section aria-labelledby="about-title" className="flex flex-1 flex-col justify-center">
           <div className={`${inner} max-w-3xl`}>
             <h2 id="about-title" className="mb-3 text-2xl font-bold sm:text-3xl">

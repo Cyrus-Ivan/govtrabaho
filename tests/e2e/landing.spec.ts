@@ -35,6 +35,7 @@ test('the first section fills the screen, and header links scroll to their secti
 
   for (const [name, id] of [
     ['PDS & WES Builder', 'builder'],
+    ['Compare', 'compare'],
     ['Help', 'help'],
     ['About', 'about'],
     ['Privacy', 'privacy'],
@@ -46,6 +47,21 @@ test('the first section fills the screen, and header links scroll to their secti
   // The logo and name go back to the first section.
   await page.getByRole('banner').getByRole('link', { name: 'GovTrabaho' }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('Compare opens from the landing page, not from the builder', async ({ page }) => {
+  for (const [section, name] of [
+    ['#home', 'Compare'],
+    ['#compare', 'Open Compare'],
+  ] as const) {
+    await page.goto('/');
+    await page.locator(section).getByRole('link', { name }).click();
+    await expect(page).toHaveURL(/\/compare$/);
+    await expect(page.getByRole('button', { name: 'Add files' })).toBeVisible();
+  }
+  await page.goto('/pds');
+  await expect(page.getByRole('button', { name: 'New PDS' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /compare/i })).toHaveCount(0);
 });
 
 test('the hero shows its artwork on wide screens only, and phones do not download it', async ({

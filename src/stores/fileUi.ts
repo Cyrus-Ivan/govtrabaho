@@ -31,6 +31,9 @@ interface FileUiState {
   close: () => void;
   setBusy: (busy: boolean) => void;
   setDragging: (dragging: boolean) => void;
+  /** A page that takes opened and dropped files itself, instead of the editor opening the first. */
+  takeFiles: ((files: File[]) => void) | null;
+  setTakeFiles: (takeFiles: FileUiState['takeFiles']) => void;
 }
 
 /** Leaving a question without answering counts as "cancel". */
@@ -56,6 +59,8 @@ export const useFileUi = create<FileUiState>((set, get) => ({
   },
   setBusy: (busy) => set({ busy }),
   setDragging: (dragging) => set({ dragging }),
+  takeFiles: null,
+  setTakeFiles: (takeFiles) => set({ takeFiles }),
 }));
 
 export function askPassphrase(fileName: string, attempt: number): Promise<string | null> {
@@ -124,6 +129,13 @@ export function requestNew(): void {
 }
 
 export function requestOpen(): void {
+  const { takeFiles } = useFileUi.getState();
+  if (takeFiles) {
+    void import('@/session/fileSystem')
+      .then((f) => f.pickFilesToOpen())
+      .then((files) => files.length > 0 && takeFiles(files));
+    return;
+  }
   void import('@/session/actions').then((a) => a.openFromPicker());
 }
 

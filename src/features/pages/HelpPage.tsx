@@ -15,7 +15,7 @@ const GROUPS = [
     faqs: ['saving', 'device', 'saveAs', 'conflict', 'multiple', 'remove', 'clear', 'passphrase'],
   },
   { id: 'privacy', faqs: ['see', 'analytics'] },
-  { id: 'other', faqs: ['official', 'problem'] },
+  { id: 'other', faqs: ['compare', 'official', 'problem'] },
 ] as const;
 
 /** Every help topic, grouped. The landing page shows the most asked ones. */

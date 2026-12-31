@@ -45,32 +45,40 @@ export interface PickedFile {
 }
 
 export async function pickFileToOpen(): Promise<PickedFile | null> {
+  return (await pickFiles(false))[0] ?? null;
+}
+
+/** Several files at once. Empty when the user cancels. */
+export async function pickFilesToOpen(): Promise<File[]> {
+  return (await pickFiles(true)).map((p) => p.file);
+}
+
+async function pickFiles(multiple: boolean): Promise<PickedFile[]> {
   if (supportsFileSystemAccess()) {
     try {
-      const [handle] = await window.showOpenFilePicker({ types: PICKER_TYPES, multiple: false });
-      if (!handle) return null;
-      return { file: await handle.getFile(), handle };
+      const handles = await window.showOpenFilePicker({ types: PICKER_TYPES, multiple });
+      return await Promise.all(handles.map(async (h) => ({ file: await h.getFile(), handle: h })));
     } catch (e) {
-      if (isAbort(e)) return null;
+      if (isAbort(e)) return [];
       // Fall through to the classic picker (e.g. blocked in an iframe).
     }
   }
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
+    input.multiple = multiple;
     // iOS cannot filter by custom extensions (files would be greyed out), so it gets no filter.
     if (!isIOS()) input.accept = `${FILE_EXTENSION},.json,application/json`;
     input.style.display = 'none';
     input.dataset.testid = 'open-file-input';
-    const done = (value: PickedFile | null) => {
+    const done = (value: PickedFile[]) => {
       input.remove();
       resolve(value);
     };
-    input.addEventListener('change', () => {
-      const file = input.files?.[0];
-      done(file ? { file } : null);
-    });
-    input.addEventListener('cancel', () => done(null));
+    input.addEventListener('change', () =>
+      done(Array.from(input.files ?? [], (file) => ({ file }))),
+    );
+    input.addEventListener('cancel', () => done([]));
     document.body.appendChild(input);
     input.click();
   });

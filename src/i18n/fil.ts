@@ -12,6 +12,7 @@ import references from './fil/references';
 import signature from './fil/signature';
 import wes from './fil/wes';
 import review from './fil/review';
+import compare from './fil/compare';
 
 const fil: Messages = {
   app: {
@@ -27,6 +28,7 @@ const fil: Messages = {
     home: 'Home',
     site: 'Site',
     builder: 'PDS & WES Builder',
+    compare: 'Compare',
     backHome: 'Bumalik sa home',
     help: 'Tulong',
     privacy: 'Privacy',
@@ -58,6 +60,7 @@ const fil: Messages = {
     savedIn: 'May backup sa {{name}}',
     busy: 'Pinoproseso…',
     drop: 'Ihulog dito ang iyong .govtrabaho file para buksan',
+    dropCompare: 'Ihulog dito ang mga .govtrabaho file para paghambingin',
     cancel: 'Kanselahin',
     close: 'Isara',
     save_title: 'I-backup ang iyong PDS',
@@ -199,6 +202,12 @@ const fil: Messages = {
     how3: 'Magtabi ng kopya',
     how3Body:
       'Nase-save ang iyong trabaho sa browser na ito habang nagta-type ka. Pindutin ang I-backup para mag-save ng .govtrabaho file bilang backup, o para maituloy sa ibang device.',
+    compareLead:
+      'Tingnan nang magkakatabi ang mga .govtrabaho file at basahin ang isang bahagi ng form, gaya ng karanasan sa trabaho, sa lahat ng ito.',
+    compare1: 'Basahin nang magkatabi ang dalawang bersyon ng iyong PDS',
+    compare2: 'Sabay na tingnan ang mga file ng ilang tao',
+    compare3: 'Sa device mo lang binabasa ang mga file, hindi ina-upload o iniimbak',
+    openCompare: 'Buksan ang Compare',
     helpTitle: 'Tulong',
     helpLead: 'Mga sagot sa mga madalas itanong.',
     moreHelp: 'Tingnan ang lahat ng paksa ng tulong',
@@ -431,7 +440,7 @@ const fil: Messages = {
     lead: 'Ginawa ang GovTrabaho para hindi namin makita kailanman ang iyong personal na datos.',
     dataTitle: 'Ang datos ng iyong PDS',
     dataBody:
-      'Lahat ng tina-type mo, kasama ang litrato at pirma, ay nakaimbak lamang sa browser na ito (IndexedDB) at sa mga file na pinili mong i-save. Walang account at walang database. Walang ipinapadala sa anumang server.',
+      'Lahat ng tina-type mo, kasama ang litrato at pirma, ay nakaimbak lamang sa browser na ito (IndexedDB) at sa mga file na pinili mong i-save. Walang account at walang database. Walang ipinapadala sa anumang server. Ang mga file na binuksan sa Compare ay binabasa lang sa device na ito at hindi iniimbak.',
     prefsTitle: 'Mga kagustuhan',
     prefsBody:
       'Tinatandaan ang iyong wika at laki ng papel sa local storage ng browser na ito. Hindi kami gumagamit ng cookies.',
@@ -531,6 +540,10 @@ const fil: Messages = {
         q: 'Puwede ba akong magtabi ng higit sa isang PDS?',
         a: 'Oo. Nakalista sa PDS & WES Builder ang bawat dokumento sa browser na ito. Gamitin ang Gumawa ng kopya para iangkop ang PDS sa ibang aplikasyon.',
       },
+      compare: {
+        q: 'Puwede ko bang tingnan nang magkakatabi ang ilang PDS file?',
+        a: 'Oo. Buksan ang Compare mula sa home page at idagdag ang mga .govtrabaho file, gaya ng mga bersyon ng sarili mong PDS. Hindi iniimbak sa browser na ito ang mga file.',
+      },
       remove: {
         q: 'Paano ko buburahin ang isang PDS?',
         a: 'Sa PDS & WES Builder, buksan ang menu ng dokumento (⋮) at piliin ang Alisin sa browser na ito. Para burahin ang lahat nang sabay, gamitin ang button sa pahina ng privacy statement. Hindi apektado ang mga file na na-save mo.',
@@ -621,6 +634,7 @@ const fil: Messages = {
   signature: signature.signature,
   wes: wes.wes,
   review: review.review,
+  compare: compare.compare,
   issues: {
     dateInvalid: 'Hindi ito wastong petsa. Gamitin ang {{format}}.',
     dateFuture: 'Nasa hinaharap ang petsang ito.',

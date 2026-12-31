@@ -22,8 +22,14 @@ export const PAGES = [
   },
 ] as const;
 
-/** The builder has nothing to show before it runs, so it gets a description only. */
-export const BUILDER = {
-  path: '/pds',
-  en: 'Start or continue a Personal Data Sheet (CS Form No. 212) and Work Experience Sheet. Your documents are kept in this browser only.',
-} as const;
+/** The tools have nothing to show before they run, so they get a description only. */
+export const TOOLS = [
+  {
+    path: '/pds',
+    en: 'Start or continue a Personal Data Sheet (CS Form No. 212) and Work Experience Sheet. Your documents are kept in this browser only.',
+  },
+  {
+    path: '/compare',
+    en: 'See .govtrabaho files of the Personal Data Sheet (CS Form No. 212) side by side, such as versions of your own PDS. The files are read on your device only, never uploaded.',
+  },
+] as const;

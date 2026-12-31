@@ -12,9 +12,10 @@ Enter your data once with a guided, mobile-friendly form, then export the offici
 
 GovTrabaho is growing from a single PDS builder into a set of tools for applying to government jobs. The flow is modelled on online document editors:
 
-1. **`/`: the landing page.** Full-screen sections that snap into place: the hero, the PDS & WES Builder, how it works, help, privacy, and about. The header links scroll to them. Separate pages hold the full help (`/help`), privacy statement (`/privacy`) and about (`/about`), each with a link back.
+1. **`/`: the landing page.** Full-screen sections that snap into place: the hero, the PDS & WES Builder, how it works, Compare, help, privacy, and about. The header links scroll to them. Separate pages hold the full help (`/help`), privacy statement (`/privacy`) and about (`/about`), each with a link back.
 2. **`/pds`: the PDS & WES Builder's documents page.** Start a new PDS, open a `.govtrabaho` file, or search, rename, copy, download and remove the documents kept in this browser.
 3. **`/pds/d/<id>/<section>`: the editor.** Its header has the logo (back to all documents) and the document name on the left; on the right, whether the latest changes are in a backup file (No backup yet, Backed up or Backup is old), **Back up** (a new `.govtrabaho` file, optionally protected with a passphrase), **Export**, and the **☰** menu, whose File, Version and Settings tabs switch what it shows. The document name can be changed anytime and is also the name of its `.govtrabaho` file and PDF: saving to a file or opening one names the document after that file. Changes are always saved in the browser automatically. One section is shown at a time; **Export** opens the official form full-screen, where you can switch between the PDS and the Work Experience Sheet, zoom, pan, pick the paper size, print, and export a PDF, an Excel workbook (PDS), a Word document (WES), or a `.govtrabaho` file.
+4. **`/compare`: Compare.** A tool of its own, opened from the landing page. Add several `.govtrabaho` files, such as versions of one PDS or several people's, to get one column per file and one row per item of the form. It shows the answers and does not rate them. The files are only read in memory, never stored.
 
 ## Status
 
@@ -33,6 +34,7 @@ The **PDS & WES Builder** works from start to finish: every section of the PDS, 
 | Continuation sheets (C5–C11) for entries that do not fit           | ✅      |
 | PDS as the official Excel workbook (cells, tick boxes, pictures)   | ✅      |
 | Work Experience Sheet builder, with PDF and Word export            | ✅      |
+| Compare: `.govtrabaho` files side by side                          | ✅      |
 | Review step: what is left to fill in and fix, per section          | ✅      |
 | PDS as a Word document                                             | Planned |
 

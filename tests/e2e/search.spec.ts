@@ -23,6 +23,14 @@ test.describe('without JavaScript, as many search engines see it', () => {
     });
 });
 
+test('Compare has its own address and description', async ({ request }) => {
+  const html = await (await request.get('/compare')).text();
+  expect(html).toContain('<title>Compare · GovTrabaho</title>');
+  expect(html).toMatch(/rel="canonical" href="[^"]+\/compare"/);
+  expect(html).not.toContain('noindex');
+  expect(await (await request.get('/sitemap.xml')).text()).toContain('/compare</loc>');
+});
+
 test('a Filipino address shows Filipino, keeps it, and leaves for English', async ({ page }) => {
   await page.goto('/fil/help');
   await expect(page.getByRole('heading', { level: 1, name: 'Tulong' })).toBeVisible();

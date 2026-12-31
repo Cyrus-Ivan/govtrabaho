@@ -20,6 +20,7 @@ const en = {
     home: 'Home',
     site: 'Site',
     builder: 'PDS & WES Builder',
+    compare: 'Compare',
     backHome: 'Back to home',
     help: 'Help',
     privacy: 'Privacy',
@@ -51,6 +52,7 @@ const en = {
     savedIn: 'Backed up in {{name}}',
     busy: 'Working…',
     drop: 'Drop your .govtrabaho file to open it',
+    dropCompare: 'Drop .govtrabaho files to compare them',
     cancel: 'Cancel',
     close: 'Close',
     inAppBrowser:
@@ -128,6 +130,12 @@ const en = {
     how3: 'Keep a copy',
     how3Body:
       'Your work is saved in this browser as you type. Press Back up to save a .govtrabaho file as a backup, or to continue on another device.',
+    compareLead:
+      'See .govtrabaho files side by side and read one part of the form, such as work experience, across all of them.',
+    compare1: 'Read two versions of your PDS together',
+    compare2: 'Go over the files of several people together',
+    compare3: 'Files are only read on your device, never uploaded or stored',
+    openCompare: 'Open Compare',
     helpTitle: 'Help',
     helpLead: 'Answers to the questions people ask most.',
     moreHelp: 'See all help topics',
@@ -356,7 +364,7 @@ const en = {
     lead: 'GovTrabaho is built so that we never see your personal data.',
     dataTitle: 'Your PDS data',
     dataBody:
-      'Everything you type, including your photo and signature, is stored only in this browser (IndexedDB) and in files you choose to save. There is no account and no database. Nothing you enter is sent to any server.',
+      'Everything you type, including your photo and signature, is stored only in this browser (IndexedDB) and in files you choose to save. There is no account and no database. Nothing you enter is sent to any server. Files opened in Compare are only read on this device and are not stored.',
     prefsTitle: 'Preferences',
     prefsBody:
       'Your language and paper size are remembered in this browser’s local storage. We do not use cookies.',
@@ -455,6 +463,10 @@ const en = {
       multiple: {
         q: 'Can I keep more than one PDS?',
         a: 'Yes. The PDS & WES Builder lists every document in this browser. Use Make a copy to adjust a PDS for a different application.',
+      },
+      compare: {
+        q: 'Can I see several PDS files side by side?',
+        a: 'Yes. Open Compare from the home page and add the .govtrabaho files, such as versions of your own PDS. The files are not stored in this browser.',
       },
       remove: {
         q: 'How do I delete a PDS?',

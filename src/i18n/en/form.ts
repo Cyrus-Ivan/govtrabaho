@@ -11,6 +11,7 @@ import references from './references';
 import signature from './signature';
 import wes from './wes';
 import review from './review';
+import compare from './compare';
 
 /** The text of the form's sections and of the problems found in the answers. */
 const form = {
@@ -27,6 +28,7 @@ const form = {
   signature: signature.signature,
   wes: wes.wes,
   review: review.review,
+  compare: compare.compare,
   issues: {
     dateInvalid: 'This is not a valid date. Use {{format}}.',
     dateFuture: 'This date is in the future.',
