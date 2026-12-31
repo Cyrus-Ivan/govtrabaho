@@ -10,6 +10,7 @@ import {
   previewPage,
   startBlankPds,
   test,
+  takeFile,
 } from './fixtures';
 
 test('the review lists what is left, links to it, and leads to the forms', async ({ page }) => {
@@ -74,9 +75,7 @@ test('the official Excel workbook downloads with the answers and ticks', async (
   expect(menu.x).toBeGreaterThanOrEqual(0);
   expect(menu.x + menu.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.getByRole('menuitem', { name: 'Official Excel workbook (.xlsx)' }).click();
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export anyway' }).click();
-  const file = await download;
+  const file = await takeFile(page, page.getByRole('button', { name: 'Export anyway' }));
   expect(file.suggestedFilename()).toBe('PDS-2026_DELA-CRUZ_Juana.xlsx');
 
   const zip = await JSZip.loadAsync(readFileSync((await file.path())!));
@@ -94,9 +93,7 @@ test('PDS and WES export together in one PDF', async ({ page }) => {
   await expect(previewPage(page, 1)).toBeVisible();
   await dialog.getByRole('button', { name: 'Export' }).click();
   await page.getByRole('menuitem', { name: 'PDS and WES - PDF document (.pdf)' }).click();
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export anyway' }).click();
-  const file = await download;
+  const file = await takeFile(page, page.getByRole('button', { name: 'Export anyway' }));
   expect(file.suggestedFilename()).toBe('PDS-WES-2026_DELA-CRUZ.pdf');
   const { PDFDocument } = await import('pdf-lib');
   const pdf = await PDFDocument.load(readFileSync((await file.path())!));

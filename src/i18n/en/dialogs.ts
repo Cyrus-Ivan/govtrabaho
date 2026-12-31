@@ -19,6 +19,15 @@ const dialogs = {
     save_picker: 'Choose where to save',
     save_download: 'Download file',
     save_share: 'Share / Save to…',
+    save_create: 'Create file',
+    ready_title: 'Your file is ready',
+    ready_lead:
+      'Tap “Share / Save to…” and choose “Save to Files” to keep it, or send it to another app.',
+    ready_leadDownload: 'Tap “Download file” to save it on this device.',
+    ready_downloaded:
+      'If your browser asks, tap Download. You will find the file in the Files app, under Downloads.',
+    ready_refused: 'Sharing did not work. Use “Download file” instead.',
+    ready_done: 'Done',
     save_failed: 'Could not save the file. Try again or choose another location.',
     save_unsavable:
       'Could not save the file because some of your answers are too long. Shorten them and try again.',

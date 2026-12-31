@@ -8,7 +8,7 @@ import { applicantName } from '@/forms/wes';
 import { formatDate } from '@/lib/dates';
 import { upperCaseAnswer } from '@/lib/upperCase';
 import type { Profile } from '@/model/profile';
-import { downloadFile } from '@/session/fileSystem';
+import { deliverFile } from '@/session/deliver';
 import { loadImages } from '../images';
 import { exportFileName } from '../fileName';
 import { writeXlsx } from './writeXlsx';
@@ -46,7 +46,7 @@ export async function exportXlsx(options: {
     date: formatDate(profile.declaration.dateAccomplished, VERSION_INFO[version].dateFormat),
     country: country && profile.meta.uppercase ? upperCaseAnswer(country) : country,
   });
-  downloadFile(
+  await deliverFile(
     new File([xlsx as BlobPart], exportFileName(profile, 'pds', 'xlsx'), {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     }),

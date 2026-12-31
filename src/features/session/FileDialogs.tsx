@@ -12,11 +12,12 @@ import {
 } from 'lucide-react';
 import { Field, inputClass } from '@/components/form/Field';
 import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/buttonStyles';
 import { InAppBrowserNote } from '@/components/ui/InAppBrowserNote';
 import { Modal } from '@/components/ui/Modal';
 import '@/i18n/dialogs';
 import { LABEL_MAX } from '@/model/constants';
-import { useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
+import { showFileProblem, useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
 import { saveAs, type SaveMethod } from '@/session/actions';
 import { FileError } from '@/session/codec';
@@ -26,6 +27,8 @@ import {
   canShareFile,
   ensureExtension,
   fileBaseName,
+  isIOS,
+  shareFile,
   stripExtension,
   supportsFileSystemAccess,
 } from '@/session/fileSystem';
@@ -44,6 +47,8 @@ export default function FileDialogs() {
       return <PassphraseDialog dialog={dialog} />;
     case 'conflict':
       return <ConflictDialog dialog={dialog} />;
+    case 'ready':
+      return <ReadyDialog dialog={dialog} />;
     case 'error':
       return <ErrorDialog dialog={dialog} />;
   }
@@ -72,11 +77,14 @@ function SaveDialog() {
   const [failed, setFailed] = useState<'failed' | 'unsavable' | false>(false);
 
   const canPick = supportsFileSystemAccess();
+  // There the file is made first; sharing or downloading it follows in the "ready" dialog.
+  const ios = isIOS();
   const canShare = useMemo(
     () =>
+      !ios &&
       canShareFile(asDownloadFile(new Blob(['{}']), 'check.govtrabaho')) &&
       globalThis.matchMedia?.('(pointer: coarse)').matches,
-    [],
+    [ios],
   );
 
   const passError =
@@ -101,6 +109,8 @@ function SaveDialog() {
       });
       if (ok) close();
     } catch (e) {
+      // On iPhones the "ready" dialog has replaced this one by now.
+      if (useFileUi.getState().dialog?.kind !== 'save') showFileProblem('save-failed');
       setFailed(e instanceof FileError && e.code === 'unsavable' ? 'unsavable' : 'failed');
     } finally {
       setBusy(false);
@@ -248,7 +258,9 @@ function SaveDialog() {
               ? t('file.busy')
               : primary === 'share'
                 ? t('file.save_share')
-                : t('file.save_download')}
+                : ios
+                  ? t('file.save_create')
+                  : t('file.save_download')}
           </Button>
         </div>
       </form>
@@ -367,6 +379,70 @@ function ConflictDialog({ dialog }: { dialog: Extract<FileDialog, { kind: 'confl
             </span>
           </button>
         ))}
+      </div>
+    </Modal>
+  );
+}
+
+/** iPhones and iPads: the file is made, and a tap here shares or downloads it (see `deliver.ts`). */
+function ReadyDialog({ dialog }: { dialog: Extract<FileDialog, { kind: 'ready' }> }) {
+  const { t } = useTranslation();
+  const { file, url, resolve } = dialog;
+  const [downloaded, setDownloaded] = useState(false);
+  const [refused, setRefused] = useState(false);
+  const canShare = !refused && canShareFile(file);
+  const share = async () => {
+    // Nothing may be awaited before this: the share sheet needs this very tap.
+    const result = await shareFile(file);
+    if (result === 'shared') resolve(true);
+    // When cancelled, the dialog stays for another try.
+    if (result === 'refused') setRefused(true);
+  };
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => {
+        if (!open) resolve(downloaded);
+      }}
+      title={t('file.ready_title')}
+      description={file.name}
+      closeLabel={t('file.close')}
+      modalOnly
+    >
+      <div className="grid grid-cols-1 gap-4">
+        <p className="text-support text-sm" role="status">
+          {downloaded
+            ? t('file.ready_downloaded')
+            : refused
+              ? t('file.ready_refused')
+              : t(canShare ? 'file.ready_lead' : 'file.ready_leadDownload')}
+        </p>
+        <InAppBrowserNote />
+        <div className="grid grid-cols-1 gap-2">
+          {canShare && (
+            <Button
+              onClick={() => void share()}
+              leftIcon={<Share2 className="size-4" aria-hidden />}
+            >
+              {t('file.save_share')}
+            </Button>
+          )}
+          {/* A real link: the browser starts the download from the tap itself. */}
+          <a
+            href={url}
+            download={file.name}
+            onClick={() => setDownloaded(true)}
+            className={buttonClasses(canShare ? 'outline' : 'primary')}
+          >
+            <Download className="size-4" aria-hidden />
+            {t('file.save_download')}
+          </a>
+          {downloaded && (
+            <Button variant="ghost" onClick={() => resolve(true)}>
+              {t('file.ready_done')}
+            </Button>
+          )}
+        </div>
       </div>
     </Modal>
   );

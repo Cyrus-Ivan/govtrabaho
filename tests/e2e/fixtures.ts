@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test as base, type Locator, type Page } from '@playwright/test';
+import { expect, test as base, type Download, type Locator, type Page } from '@playwright/test';
 
 export const ANALYTICS_HOST = 'https://static.cloudflareinsights.com/';
 
@@ -148,4 +148,25 @@ export async function disableNativeFilePickers(page: Page) {
     delete w.showOpenFilePicker;
     Object.defineProperty(navigator, 'canShare', { value: undefined });
   });
+}
+
+export const isIPhone = (page: Page) =>
+  page.evaluate(() => /iPhone|iPad/.test(navigator.userAgent));
+
+/** The dialog that hands over a finished file on iPhones and iPads. */
+export const readyDialog = (page: Page) => page.getByRole('dialog', { name: 'Your file is ready' });
+
+/** The main button of the backup dialog: iPhones make the file first and then hand it over. */
+export const backUpButton = (dialog: Locator) =>
+  dialog.getByRole('button', { name: /^(Download|Create) file$/ });
+
+/** Press what makes a file and download it, with the extra tap iPhones need. */
+export async function takeFile(page: Page, trigger: Locator): Promise<Download> {
+  const download = page.waitForEvent('download');
+  await trigger.click();
+  if (await isIPhone(page)) {
+    await readyDialog(page).getByRole('link', { name: 'Download file' }).click();
+    await readyDialog(page).getByRole('button', { name: 'Done' }).click();
+  }
+  return download;
 }
