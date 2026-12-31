@@ -45,6 +45,7 @@ tests/e2e/        Playwright tests (device matrix in playwright.config.ts)
 - Style with the semantic Tailwind utilities in `src/styles/app.css` (`bg-surface`, `text-support`, `border-line`…), not raw hex colours. They map to Kapwa tokens.
 - Every user-facing string goes in `src/i18n/en.ts` **and** `src/i18n/fil.ts`. The form sections' text
   is in `src/i18n/en/`, which only the editor downloads: public pages cannot use it.
+  The text of the file dialogs is in `src/i18n/en/dialogs.ts` for the same reason.
 - A new public page needs a route and a `/fil` route in `src/app/router.tsx`, and an entry in
   `tools/prerender/pages.ts`. Code it runs on the first draw must not use `window` or `document`.
 - Keep the first-load bundle small. It must stay under 150 KB compressed

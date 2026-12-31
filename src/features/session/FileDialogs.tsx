@@ -14,6 +14,7 @@ import { Field, inputClass } from '@/components/form/Field';
 import { Button } from '@/components/ui/Button';
 import { InAppBrowserNote } from '@/components/ui/InAppBrowserNote';
 import { Modal } from '@/components/ui/Modal';
+import '@/i18n/dialogs';
 import { LABEL_MAX } from '@/model/constants';
 import { useFileUi, type ConflictChoice, type FileDialog } from '@/stores/fileUi';
 import { useSession } from '@/stores/session';
