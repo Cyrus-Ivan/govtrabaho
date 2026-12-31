@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Download, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { UnreadableDocument } from '@/lib/profiles';
-import { downloadFile } from '@/session/fileSystem';
+import { deliverFile } from '@/session/deliver';
 
 const repo = () => import('@/lib/profiles');
 
@@ -58,7 +58,7 @@ export function UnreadableDocuments({ refreshKey }: { refreshKey: unknown }) {
               variant="outline"
               leftIcon={<Download className="size-4" aria-hidden />}
               onClick={() =>
-                downloadFile(
+                void deliverFile(
                   new File([JSON.stringify(d.data, null, 2)], `PDS-data-${d.id}.json`, {
                     type: 'application/json',
                   }),

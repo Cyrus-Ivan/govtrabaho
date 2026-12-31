@@ -13,11 +13,13 @@ import { isFileDirty, useSession, type FileState } from '@/stores/session';
 import { canonicalJson } from './checksum';
 import { decodeFile, encodeFile, FileError, type DecodedFile } from './codec';
 import { assetsForFile, assetsToBlobs } from './assets';
+import { deliverFile } from './deliver';
 import {
   asDownloadFile,
   downloadFile,
   fileBaseName,
   isInAppBrowser,
+  isIOS,
   pickFileToOpen,
   pickSaveLocation,
   shareFile,
@@ -73,6 +75,8 @@ export async function saveAs(options: {
 
   if (handle) {
     await writeToHandle(handle, blob);
+  } else if (isIOS()) {
+    if (!(await deliverFile(asDownloadFile(blob, name)))) return false;
   } else if (options.method === 'share') {
     const file = asDownloadFile(blob, name);
     const shared = await shareFile(file);

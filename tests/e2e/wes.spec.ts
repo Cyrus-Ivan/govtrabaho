@@ -8,6 +8,7 @@ import {
   previewDialog,
   startBlankPds,
   test,
+  takeFile,
 } from './fixtures';
 
 const goToStep = async (page: Page, step: string) => {
@@ -78,14 +79,15 @@ test('build the Work Experience Sheet from the PDS jobs and export it', async ({
   await expectAccessible(page);
 
   await dialog.getByRole('button', { name: 'Export' }).click();
-  const pdf = page.waitForEvent('download');
-  await page.getByRole('menuitem', { name: 'WES - PDF document (.pdf)', exact: true }).click();
-  expect((await pdf).suggestedFilename()).toBe('WES-2025_DELA-CRUZ_Juana.pdf');
+  const pdf = await takeFile(
+    page,
+    page.getByRole('menuitem', { name: 'WES - PDF document (.pdf)', exact: true }),
+  );
+  expect(pdf.suggestedFilename()).toBe('WES-2025_DELA-CRUZ_Juana.pdf');
 
   await dialog.getByRole('button', { name: 'Export' }).click();
-  const word = page.waitForEvent('download');
-  await page.getByRole('menuitem', { name: 'Word document (.docx)' }).click();
-  expect((await word).suggestedFilename()).toBe('WES-2025_DELA-CRUZ_Juana.docx');
+  const word = await takeFile(page, page.getByRole('menuitem', { name: 'Word document (.docx)' }));
+  expect(word.suggestedFilename()).toBe('WES-2025_DELA-CRUZ_Juana.docx');
   await closePreview(page);
 });
 
@@ -101,9 +103,8 @@ test('every PDF option exports its own form, whichever form is on screen', async
     await page.getByRole('menuitem', { name: option, exact: true }).click();
     const confirm = page.getByRole('dialog', { name: 'Some parts are not filled in yet' });
     await expect(confirm).toContainText(warnsAbout);
-    const download = page.waitForEvent('download');
-    await confirm.getByRole('button', { name: 'Export anyway' }).click();
-    expect((await download).suggestedFilename()).toBe(fileName);
+    const download = await takeFile(page, confirm.getByRole('button', { name: 'Export anyway' }));
+    expect(download.suggestedFilename()).toBe(fileName);
   };
 
   // The PDS is on screen, but the warning and the file follow the option.

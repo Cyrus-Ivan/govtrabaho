@@ -128,6 +128,25 @@ describe('saving to a file', () => {
     expect(session().fileDirty).toBe(false);
   });
 
+  it('on an iPhone, counts as saved only once the file was taken', async () => {
+    await session().startNew();
+    vi.spyOn(fileSystem, 'isIOS').mockReturnValue(true);
+    URL.createObjectURL = () => 'blob:test';
+    const download = onPhone(() => Promise.resolve());
+    for (const taken of [false, true]) {
+      const saving = save();
+      await vi.waitFor(() => expect(dialog()?.kind).toBe('ready'));
+      expect(session().file).toBeNull();
+      const ready = dialog();
+      if (ready?.kind === 'ready') ready.resolve(taken);
+      expect(await saving).toBe(taken);
+      expect(session().profile?.meta.label).toBe(taken ? 'For DepEd' : '');
+    }
+    expect(session().file?.name).toBe('For DepEd.govtrabaho');
+    expect(download).not.toHaveBeenCalled();
+    vi.mocked(fileSystem.isIOS).mockRestore();
+  });
+
   it('does not count a download in an in-app browser as saved', async () => {
     await session().startNew();
     vi.spyOn(fileSystem, 'isInAppBrowser').mockReturnValue(true);

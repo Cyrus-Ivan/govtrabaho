@@ -1,4 +1,5 @@
 import { canvasToBlob } from '@/lib/images';
+import { getAsset } from '@/lib/profiles';
 
 export interface ExportImage {
   bytes: Uint8Array;
@@ -30,15 +31,18 @@ export async function toExportImage(blob: Blob): Promise<ExportImage> {
   }
 }
 
-/** The images a model uses, read from the preview's object URLs. */
+/**
+ * The images a model uses, read from storage. Not with fetch() from the preview's object URLs: the
+ * Content-Security-Policy (public/_headers) blocks that for blob: URLs.
+ */
 export async function loadImages(
+  profileId: string,
   assetIds: Iterable<string>,
-  assetUrls: Record<string, string>,
 ): Promise<Record<string, ExportImage>> {
   const out: Record<string, ExportImage> = {};
   for (const id of new Set(assetIds)) {
-    const url = assetUrls[id];
-    if (url) out[id] = await toExportImage(await (await fetch(url)).blob());
+    const blob = await getAsset(profileId, id);
+    if (blob) out[id] = await toExportImage(blob);
   }
   return out;
 }

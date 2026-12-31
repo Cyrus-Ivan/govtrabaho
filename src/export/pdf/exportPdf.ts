@@ -10,7 +10,7 @@ import type { Layout } from '@/forms/layouts/types';
 import type { RenderModel } from '@/forms/render/model';
 import { needsExtendedFont } from '@/lib/printable';
 import type { Profile } from '@/model/profile';
-import { downloadFile } from '@/session/fileSystem';
+import { deliverFile } from '@/session/deliver';
 import { exportFileName, type ExportDoc } from '../fileName';
 import { loadImages } from '../images';
 import { unpackWoff } from './woff';
@@ -55,17 +55,13 @@ interface PdfPart {
   title: string;
 }
 
-async function toInput(
-  profile: Profile,
-  { layout, model, title }: PdfPart,
-  assetUrls: Record<string, string>,
-): Promise<PdfInput> {
+async function toInput(profile: Profile, { layout, model, title }: PdfPart): Promise<PdfInput> {
   const used = new Set(model.pages.flatMap((p) => p.images.map((i) => i.assetId)));
   const extended = model.pages.some((p) => p.values.some((v) => needsExtendedFont(v.text)));
   const [fonts, extendedFonts, images] = await Promise.all([
     loadFonts(LATIN),
     extended ? loadFonts(EXTENDED) : undefined,
-    loadImages(used, assetUrls) as Promise<Record<string, PdfImage>>,
+    loadImages(profile.id, used) as Promise<Record<string, PdfImage>>,
   ]);
   return { layout, model, paper: profile.meta.paper, fonts, extendedFonts, images, title };
 }
@@ -117,11 +113,9 @@ export async function exportPdf(options: {
   /** One part for a single form; the PDS then the WES for both in one file. */
   parts: PdfPart[];
   doc: ExportDoc;
-  /** Object URLs of the profile's images, keyed by asset id (from the preview). */
-  assetUrls: Record<string, string>;
 }): Promise<void> {
-  const { profile, parts, doc, assetUrls } = options;
-  const pdf = await build(await Promise.all(parts.map((p) => toInput(profile, p, assetUrls))));
+  const { profile, parts, doc } = options;
+  const pdf = await build(await Promise.all(parts.map((p) => toInput(profile, p))));
   const name = exportFileName(profile, doc);
-  downloadFile(new File([pdf as BlobPart], name, { type: 'application/pdf' }));
+  await deliverFile(new File([pdf as BlobPart], name, { type: 'application/pdf' }));
 }

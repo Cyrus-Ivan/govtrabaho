@@ -10,6 +10,7 @@ import {
   startBlankPds,
   openMenuTab,
   switchVersion,
+  takeFile,
 } from './fixtures';
 
 test('the preview shows the official form with the answers filled in', async ({ page }) => {
@@ -140,9 +141,7 @@ test('empty parts are pointed out, and the PDF still exports', async ({ page }) 
   await page.getByRole('menuitem', { name: 'PDS - PDF document (.pdf)' }).click();
   const confirm = page.getByRole('dialog', { name: 'Some parts are not filled in yet' });
   await expect(confirm).toContainText('Family Background');
-  const download = page.waitForEvent('download');
-  await confirm.getByRole('button', { name: 'Export anyway' }).click();
-  const file = await download;
+  const file = await takeFile(page, confirm.getByRole('button', { name: 'Export anyway' }));
   expect(file.suggestedFilename()).toBe('PDS-2026_DELA-CRUZ_Juan.pdf');
   const path = await file.path();
   expect(path).toBeTruthy();

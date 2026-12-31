@@ -6,6 +6,7 @@ import { FILE_EXTENSION, FILE_MIME } from './format';
  *  1. File System Access API (Chrome/Edge desktop): pick a file once, then Save writes back to it.
  *  2. Web Share (phones): share sheet → Drive, Files, Messenger…
  *  3. Download (everything else).
+ * iPhones and iPads need a fresh tap for 2 and 3: see `deliver.ts`.
  */
 
 const PICKER_TYPES: FilePickerAcceptType[] = [
@@ -24,8 +25,8 @@ export function isAbort(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
 
-/** iOS cannot filter by custom extensions (files would be greyed out), so it gets no filter. */
-function isIOS(): boolean {
+/** iPhones and iPads. Every browser there uses Safari's engine. */
+export function isIOS(): boolean {
   const ua = navigator.userAgent;
   return /iPad|iPhone|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1);
 }
@@ -57,6 +58,7 @@ export async function pickFileToOpen(): Promise<PickedFile | null> {
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file';
+    // iOS cannot filter by custom extensions (files would be greyed out), so it gets no filter.
     if (!isIOS()) input.accept = `${FILE_EXTENSION},.json,application/json`;
     input.style.display = 'none';
     input.dataset.testid = 'open-file-input';
@@ -114,17 +116,24 @@ export function canShareFile(file: File): boolean {
 export type ShareResult = 'shared' | 'cancelled' | 'refused';
 
 /**
- * Open the share sheet. Chrome on Android accepts only some file types and says so only here, not
- * in `canShare`, so callers need another way to hand over a refused file.
+ * Open the share sheet. The browser allows it only shortly after a tap. Only the file is passed:
+ * with a title, some apps on iOS save a second item. Chrome on Android accepts only some file types
+ * and says so only here, not in `canShare`, so callers need another way to hand over a refused file.
  */
 export async function shareFile(file: File): Promise<ShareResult> {
   try {
-    await navigator.share({ files: [file], title: file.name });
+    await navigator.share({ files: [file] });
     return 'shared';
   } catch (e) {
     return isAbort(e) ? 'cancelled' : 'refused';
   }
 }
+
+/** Long enough for Safari's question whether to allow the download, which waits for an answer. */
+const URL_LIFETIME_MS = 5 * 60_000;
+
+export const releaseLater = (url: string) =>
+  setTimeout(() => URL.revokeObjectURL(url), URL_LIFETIME_MS);
 
 export function downloadFile(file: File): void {
   const url = URL.createObjectURL(file);
@@ -135,7 +144,7 @@ export function downloadFile(file: File): void {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  releaseLater(url);
 }
 
 /** "PDS_DELA-CRUZ_Juan.govtrabaho": safe on every OS. */
