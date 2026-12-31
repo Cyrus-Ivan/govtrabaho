@@ -24,9 +24,8 @@ export async function exportXlsx(options: {
   profile: Profile;
   layout: Layout;
   model: RenderModel;
-  assetUrls: Record<string, string>;
 }): Promise<void> {
-  const { profile, layout, model, assetUrls } = options;
+  const { profile, layout, model } = options;
   const version = profile.meta.pdsVersion;
   const res = await fetch(TEMPLATES[version]);
   if (!res.ok) throw new Error('Could not load the official workbook');
@@ -39,8 +38,8 @@ export async function exportXlsx(options: {
     model,
     paper: profile.meta.paper,
     images: await loadImages(
+      profile.id,
       model.pages.flatMap((p) => p.images.map((i) => i.assetId)),
-      assetUrls,
     ),
     applicant: applicantName(profile),
     date: formatDate(profile.declaration.dateAccomplished, VERSION_INFO[version].dateFormat),

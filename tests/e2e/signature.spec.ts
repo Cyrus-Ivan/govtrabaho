@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type { Locator, Page } from '@playwright/test';
 import {
   closePreview,
@@ -5,7 +6,9 @@ import {
   expectAccessible,
   expectNoHorizontalScroll,
   openPreview,
+  previewDialog,
   startAt,
+  takeFile,
   test,
 } from './fixtures';
 
@@ -105,6 +108,19 @@ test('add a cropped photo and a drawn e-signature, see them on page 4, and keep 
 
   await expectNoHorizontalScroll(page);
   await expectAccessible(page);
+
+  // Every export can read the pictures under the live site's security policy.
+  await openPreview(page, 4);
+  for (const [option, pictures] of [
+    ['PDS - PDF document (.pdf)', /\/Subtype\s*\/Image/],
+    ['PDS - Official Excel workbook (.xlsx)', /xl\/media\//],
+    ['WES - Word document (.docx)', /word\/media\//],
+  ] as const) {
+    await previewDialog(page).getByRole('button', { name: 'Export' }).click();
+    await page.getByRole('menuitem', { name: option }).click();
+    const file = await takeFile(page, page.getByRole('button', { name: 'Export anyway' }));
+    expect(await readFile(await file.path(), 'latin1')).toMatch(pictures);
+  }
 });
 
 test('the signature pad is labelled and offers upload as the keyboard alternative', async ({
