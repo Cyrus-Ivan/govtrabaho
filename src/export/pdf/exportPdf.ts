@@ -10,7 +10,7 @@ import type { Layout } from '@/forms/layouts/types';
 import type { RenderModel } from '@/forms/render/model';
 import { needsExtendedFont } from '@/lib/printable';
 import type { Profile } from '@/model/profile';
-import { downloadFile } from '@/session/fileSystem';
+import { deliverFile } from '@/session/deliver';
 import { exportFileName, type ExportDoc } from '../fileName';
 import { loadImages } from '../images';
 import { unpackWoff } from './woff';
@@ -123,5 +123,5 @@ export async function exportPdf(options: {
   const { profile, parts, doc, assetUrls } = options;
   const pdf = await build(await Promise.all(parts.map((p) => toInput(profile, p, assetUrls))));
   const name = exportFileName(profile, doc);
-  downloadFile(new File([pdf as BlobPart], name, { type: 'application/pdf' }));
+  await deliverFile(new File([pdf as BlobPart], name, { type: 'application/pdf' }));
 }

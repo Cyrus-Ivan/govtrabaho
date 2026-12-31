@@ -77,6 +77,15 @@ const fil: Messages = {
       'May personal na impormasyon mo ang file na ito. Ingatan ito at ibahagi lamang sa mga taong pinagkakatiwalaan mo.',
     save_picker: 'Pumili kung saan ise-save',
     save_download: 'I-download ang file',
+    save_create: 'Gawin ang file',
+    ready_title: 'Handa na ang file mo',
+    ready_lead:
+      'I-tap ang “Ibahagi / I-save sa…” at piliin ang “Save to Files” para maitago ito, o ipadala sa ibang app.',
+    ready_leadDownload: 'I-tap ang “I-download ang file” para i-save ito sa device na ito.',
+    ready_downloaded:
+      'Kung magtanong ang browser, i-tap ang Download. Makikita ang file sa Files app, sa Downloads.',
+    ready_refused: 'Hindi gumana ang pag-share. Gamitin ang “I-download ang file”.',
+    ready_done: 'Tapos na',
     save_share: 'Ibahagi / I-save sa…',
     inAppBrowser:
       'Maaaring i-block ng browser sa loob ng app na ito ang mga download. Buksan ang menu nito, piliin ang “Open in browser”, at magpatuloy sa Chrome o Safari. Hindi kasamang lilipat ang mga sagot mo, kaya gawin ito bago magsimula.',

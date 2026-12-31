@@ -8,6 +8,9 @@ import {
   test,
   startBlankPds,
   editorUrl,
+  backUpButton,
+  takeFile,
+  isIPhone,
 } from './fixtures';
 
 /**
@@ -59,10 +62,7 @@ async function saveFile(
     await dialog.getByLabel('Passphrase', { exact: true }).fill(opts.passphrase);
     await dialog.getByLabel('Confirm passphrase').fill(opts.passphrase);
   }
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    dialog.getByRole('button', { name: 'Download file' }).click(),
-  ]);
+  const download = await takeFile(page, backUpButton(dialog));
   await expect(dialog).toBeHidden();
   const path = await download.path();
   return { name: download.suggestedFilename(), content: await readFile(path, 'utf8') };
@@ -205,7 +205,7 @@ test('keyboard shortcut opens Save, and the dialog is accessible', async ({ page
 
   await dialog.getByLabel('Protect with a passphrase').check();
   await dialog.getByLabel('Passphrase', { exact: true }).fill('short');
-  await dialog.getByRole('button', { name: 'Download file' }).click();
+  await backUpButton(dialog).click();
   await expect(dialog.getByText('Use at least 8 characters.')).toBeVisible();
 
   const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze();
@@ -252,10 +252,7 @@ test('the document name is the file name, for .govtrabaho files and PDFs', async
   await expect(dialog.getByText('.govtrabaho', { exact: true })).toBeVisible();
   await dialog.getByLabel('File name').fill('PDS for DOH v2.govtrabaho');
   await expect(dialog.getByLabel('File name')).toHaveValue('PDS for DOH v2');
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    dialog.getByRole('button', { name: 'Download file' }).click(),
-  ]);
+  const download = await takeFile(page, backUpButton(dialog));
   expect(withSpaces(page, download.suggestedFilename())).toBe('PDS for DOH v2.govtrabaho');
   await expect(title).toHaveValue('PDS for DOH v2');
   await expect(page.getByTestId('file-status')).toHaveAccessibleName('Backed up');
@@ -269,9 +266,8 @@ test('the document name is the file name, for .govtrabaho files and PDFs', async
     .getByRole('button', { name: 'Export' })
     .click();
   await page.getByRole('menuitem', { name: 'PDS - PDF document (.pdf)' }).click();
-  const pdf = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Export anyway' }).click();
-  expect(withSpaces(page, (await pdf).suggestedFilename())).toBe('PDS for DOH v2.pdf');
+  const pdf = await takeFile(page, page.getByRole('button', { name: 'Export anyway' }));
+  expect(withSpaces(page, pdf.suggestedFilename())).toBe('PDS for DOH v2.pdf');
 });
 
 test('opening a file names the document after it', async ({ page, browser }) => {
@@ -317,10 +313,7 @@ test('the backup state follows the changes, and every save makes a new file', as
   await page.keyboard.press('ControlOrMeta+s');
   const dialog = page.getByRole('dialog', { name: 'Back up your PDS' });
   await expect(dialog).toContainText('A backup you can open on any device.');
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    dialog.getByRole('button', { name: 'Download file' }).click(),
-  ]);
+  const download = await takeFile(page, backUpButton(dialog));
   expect(download.suggestedFilename()).toBe(first.name);
   await expect(status).toHaveAccessibleName('Backed up');
 });
@@ -335,10 +328,7 @@ test('saving from Export also updates the file state', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Backup file (.govtrabaho)' }).click();
   const dialog = page.getByRole('dialog', { name: 'Back up your PDS' });
   await expect(dialog.getByLabel('Protect with a passphrase')).toBeVisible();
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    dialog.getByRole('button', { name: 'Download file' }).click(),
-  ]);
+  const download = await takeFile(page, backUpButton(dialog));
   expect(download.suggestedFilename()).toBe('PDS_RAMOS.govtrabaho');
   await expect(dialog).toBeHidden();
   await expect(status).toHaveAttribute('data-state', 'saved');
@@ -348,6 +338,7 @@ test('saving from Export also updates the file state', async ({ page }) => {
 });
 
 test('the backup dialog makes downloading the main action', async ({ page }) => {
+  test.skip(await isIPhone(page), 'iPhones make the file first: see ios.spec.ts');
   // A computer browser that can choose a location; the picker is stubbed and the user cancels it.
   await page.addInitScript(() => {
     const w = window as unknown as {

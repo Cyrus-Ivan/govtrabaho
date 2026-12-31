@@ -19,6 +19,8 @@ export type FileDialog =
       fileUpdatedAt: string;
       resolve: (c: ConflictChoice | null) => void;
     }
+  /** A finished file waiting for a tap (iPhones and iPads). `url` is its object URL. */
+  | { kind: 'ready'; file: File; url: string; resolve: (delivered: boolean) => void }
   | { kind: 'error'; problem: FileProblem };
 
 interface FileUiState {
@@ -31,18 +33,26 @@ interface FileUiState {
   setDragging: (dragging: boolean) => void;
 }
 
+/** Leaving a question without answering counts as "cancel". */
+function cancel(d: FileDialog | null) {
+  if (d?.kind === 'passphrase' || d?.kind === 'conflict') d.resolve(null);
+  if (d?.kind === 'ready') d.resolve(false);
+}
+
 /** UI state for Open/Save dialogs. Kept tiny: the dialogs themselves are lazy-loaded. */
 export const useFileUi = create<FileUiState>((set, get) => ({
   dialog: null,
   busy: false,
   dragging: false,
-  show: (dialog) => set({ dialog }),
+  show: (dialog) => {
+    // First, because answering a question also closes its dialog.
+    cancel(get().dialog);
+    set({ dialog });
+  },
   close: () => {
     const d = get().dialog;
     set({ dialog: null });
-    // Closing a question without answering counts as "cancel".
-    if (d?.kind === 'passphrase') d.resolve(null);
-    if (d?.kind === 'conflict') d.resolve(null);
+    cancel(d);
   },
   setBusy: (busy) => set({ busy }),
   setDragging: (dragging) => set({ dragging }),
@@ -76,6 +86,21 @@ export function askConflict(
       resolve: (c) => {
         useFileUi.setState({ dialog: null });
         resolve(c);
+      },
+    }),
+  );
+}
+
+/** Offer a finished file to share or download. Resolves to whether the user took it. */
+export function askDelivery(file: File, url: string): Promise<boolean> {
+  return new Promise((resolve) =>
+    useFileUi.getState().show({
+      kind: 'ready',
+      file,
+      url,
+      resolve: (delivered) => {
+        useFileUi.setState({ dialog: null });
+        resolve(delivered);
       },
     }),
   );

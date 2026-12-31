@@ -7,6 +7,8 @@ import {
   expectNoHorizontalScroll,
   startBlankPds,
   test,
+  backUpButton,
+  takeFile,
 } from './fixtures';
 
 /** The documents page lists documents as links named after them. */
@@ -99,10 +101,7 @@ test('download a document as a .govtrabaho file from the list', async ({ page })
   await page.getByRole('menuitem', { name: 'Back up to a file…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Back up your PDS' });
   await expect(dialog.getByLabel('File name')).toHaveValue('PDS_AQUINO');
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    dialog.getByRole('button', { name: 'Download file' }).click(),
-  ]);
+  const download = await takeFile(page, backUpButton(dialog));
   expect(download.suggestedFilename()).toBe('PDS_AQUINO.govtrabaho');
   await expect(dialog).toBeHidden();
   await expect(row).toContainText('Backed up in PDS_AQUINO.govtrabaho');

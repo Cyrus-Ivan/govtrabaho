@@ -1,5 +1,5 @@
 import type { Profile } from '@/model/profile';
-import { downloadFile } from '@/session/fileSystem';
+import { deliverFile } from '@/session/deliver';
 import { loadImages } from '../images';
 import { exportFileName } from '../fileName';
 import { writeWesDocx } from './writeWesDocx';
@@ -13,7 +13,7 @@ export async function exportWesDocx(options: {
   const id = profile.declaration.signatureAssetId;
   const images = await loadImages(id ? [id] : [], assetUrls);
   const docx = await writeWesDocx(profile, id ? images[id] : undefined);
-  downloadFile(
+  await deliverFile(
     new File([docx as BlobPart], exportFileName(profile, 'wes', 'docx'), {
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     }),
