@@ -214,15 +214,14 @@ export function PreviewModal({
           profile,
           parts: ready,
           doc: action === 'both' ? 'both' : action === 'wesPdf' ? 'wes' : 'pds',
-          assetUrls,
         });
       } else if (action === 'xlsx') {
         if (!pds) throw new Error('The form is not loaded yet');
         const { exportXlsx } = await import('@/export/xlsx/exportXlsx');
-        await exportXlsx({ profile, ...pds, assetUrls });
+        await exportXlsx({ profile, ...pds });
       } else {
         const { exportWesDocx } = await import('@/export/docx/exportWesDocx');
-        await exportWesDocx({ profile, assetUrls });
+        await exportWesDocx(profile);
       }
     } catch {
       setExportError(true);
